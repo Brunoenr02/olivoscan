@@ -1,0 +1,270 @@
+// ============================================================
+// ARCHIVO: hooks/useAuth.js
+// MODULO: Autenticacion
+// DESCRIPCION: Hook personalizado y proveedor de contexto para
+//              gestionar la sesion del usuario, el perfil y las
+//              operaciones de autenticacion con Supabase Auth.
+// SPRINT: 1
+// RF: RF-009, RF-010
+// ============================================================
+
+'use client'
+
+import { createContext, useContext, useEffect, useState } from 'react'
+import { supabase } from '@/lib/supabase'
+
+// Creacion del contexto de autenticacion
+const AuthContext = createContext({})
+
+// Proveedor de autenticacion que envuelve la aplicacion
+export function AuthProvider({ children }) {
+  // Estado para la sesion del usuario de Supabase Auth
+  const [objUsuario, setObjUsuario] = useState(null)
+  
+  // Estado para el perfil adicional del usuario en la tabla publica usuarios
+  const [objPerfil, setObjPerfil] = useState(null)
+  
+  // Estado para indicar si hay un proceso de carga en curso (inicializacion o peticiones)
+  const [cargando, setCargando] = useState(true)
+  
+  // Estado para almacenar y propagar mensajes de error amigables
+  const [errorAuth, setErrorAuth] = useState(null)
+
+  // Efecto para escuchar los cambios en el estado de autenticacion de Supabase
+  useEffect(() => {
+    // Verificar sesion activa al cargar la aplicacion
+    async function inicializarSesion() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.user) {
+          setObjUsuario(session.user)
+          await obtenerPerfil(session.user.id)
+        } else {
+          setObjUsuario(null)
+          setObjPerfil(null)
+        }
+      } catch (error) {
+        console.error('Error al inicializar la sesion:', error)
+      } finally {
+        setCargando(false)
+      }
+    }
+
+    inicializarSesion()
+
+    // Suscribirse a cambios del estado de autenticacion (signin, signout, token refrescado)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (evento, session) => {
+        setCargando(true)
+        if (session?.user) {
+          setObjUsuario(session.user)
+          await obtenerPerfil(session.user.id)
+        } else {
+          setObjUsuario(null)
+          setObjPerfil(null)
+        }
+        setCargando(false)
+      }
+    )
+
+    // Limpiar suscripcion al desmontar el componente
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  // Funcion interna para obtener los datos de perfil desde la base de datos publica
+  // Recibe el identificador unico del usuario (uuid)
+  async function obtenerPerfil(userId) {
+    try {
+      const { data, error } = await supabase
+        .from('usuarios')
+        .select('*')
+        .eq('id', userId)
+        .single()
+
+      if (error) {
+        // Si el perfil aun no existe (p. ej., retraso del trigger), reintentamos despues
+        console.warn('Perfil no encontrado, es posible que el trigger este en proceso:', error.message)
+        setObjPerfil(null)
+      } else {
+        setObjPerfil(data)
+      }
+    } catch (error) {
+      console.error('Error de red al obtener perfil:', error)
+    }
+  }
+
+  // Funcion para iniciar sesion con correo y contraseña
+  async function iniciarSesion(email, contrasena) {
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password: contrasena,
+      })
+
+      if (error) {
+        // Traducir codigos de error comunes de Supabase a mensajes amigables
+        if (error.status === 400) {
+          throw new Error('Credenciales incorrectas. Verifique su correo o contrasena.')
+        } else {
+          throw new Error('No se pudo iniciar sesion. Intente nuevamente mas tarde.')
+        }
+      }
+      return data
+    } catch (error) {
+      console.error('Error al iniciar sesion:', error)
+      setErrorAuth(error.message)
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Funcion para registrar un nuevo usuario con correo, contraseña, nombre y zona
+  async function registrarse(email, contrasena, nombre, zonaGeografica) {
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password: contrasena,
+        options: {
+          data: {
+            nombre,
+            zona_geografica: zonaGeografica,
+          },
+        },
+      })
+
+      if (error) {
+        if (error.message.includes('already registered')) {
+          throw new Error('El correo electronico ya esta registrado.')
+        } else {
+          throw new Error('No se pudo completar el registro. Intente de nuevo.')
+        }
+      }
+      return data
+    } catch (error) {
+      console.error('Error al registrar usuario:', error)
+      setErrorAuth(error.message)
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Funcion para cerrar la sesion actual del usuario
+  async function cerrarSesion() {
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) throw error
+      setObjUsuario(null)
+      setObjPerfil(null)
+    } catch (error) {
+      console.error('Error al cerrar sesion:', error)
+      setErrorAuth('No se pudo cerrar la sesion de manera segura.')
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Funcion para actualizar los datos del perfil (nombre, zona geografica)
+  async function actualizarPerfil(nombre, zonaGeografica) {
+    if (!objUsuario) throw new Error('No hay una sesion activa de usuario.')
+    
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { data, error } = await supabase
+        .from('usuarios')
+        .update({
+          nombre,
+          zona_geografica: zonaGeografica,
+        })
+        .eq('id', objUsuario.id)
+        .select()
+        .single()
+
+      if (error) throw new Error('No se pudo guardar la informacion del perfil.')
+      
+      setObjPerfil(data)
+      return data
+    } catch (error) {
+      console.error('Error al actualizar perfil:', error)
+      setErrorAuth(error.message)
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Funcion para cambiar la contraseña de la cuenta activa
+  async function cambiarContrasena(nuevaContrasena) {
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: nuevaContrasena,
+      })
+
+      if (error) throw new Error('No se pudo actualizar la contrasena. Intente nuevamente.')
+    } catch (error) {
+      console.error('Error al cambiar contrasena:', error)
+      setErrorAuth(error.message)
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Funcion para enviar correo de restablecimiento de contraseña
+  async function recuperarContrasena(email) {
+    setCargando(true)
+    setErrorAuth(null)
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/login?recovery=true`,
+      })
+
+      if (error) throw new Error('No se pudo enviar el correo de restablecimiento.')
+    } catch (error) {
+      console.error('Error al enviar recuperacion:', error)
+      setErrorAuth(error.message)
+      throw error
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  // Retorno del proveedor de contexto con los estados y metodos expuestos
+  return (
+    <AuthContext.Provider
+      value={{
+        objUsuario,
+        objPerfil,
+        cargando,
+        errorAuth,
+        iniciarSesion,
+        registrarse,
+        cerrarSesion,
+        actualizarPerfil,
+        cambiarContrasena,
+        recuperarContrasena,
+        obtenerPerfil: () => obtenerPerfil(objUsuario?.id),
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+// Hook de acceso directo al contexto de autenticacion
+export function useAuth() {
+  return useContext(AuthContext)
+}
