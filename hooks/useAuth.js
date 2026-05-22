@@ -162,14 +162,15 @@ export function AuthProvider({ children }) {
     setErrorAuth(null)
     try {
       const { error } = await supabase.auth.signOut()
-      if (error) throw error
+      if (error) {
+        console.warn('Advertencia al cerrar sesion en Supabase:', error.message)
+      }
+    } catch (error) {
+      console.error('Error de red/servidor al cerrar sesion:', error)
+    } finally {
+      // Siempre limpiar el estado local del cliente, garantizando el cierre de sesion en la interfaz
       setObjUsuario(null)
       setObjPerfil(null)
-    } catch (error) {
-      console.error('Error al cerrar sesion:', error)
-      setErrorAuth('No se pudo cerrar la sesion de manera segura.')
-      throw error
-    } finally {
       setCargando(false)
     }
   }

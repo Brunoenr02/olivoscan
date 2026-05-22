@@ -8,7 +8,7 @@
 // ============================================================
 
 import React, { useState, useRef, useEffect } from 'react'
-import { Upload, Camera, Video, VideoOff, RefreshCw, AlertCircle, Image } from 'lucide-react'
+import { Upload, Camera, AlertCircle, Image } from 'lucide-react'
 
 // Limite maximo de tamaño de archivo: 10 MB para no saturar el servidor
 const LIMITE_TAMANO_ARCHIVO = 10 * 1024 * 1024
@@ -17,26 +17,15 @@ function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
   // Estado para la pestaña activa ('archivo' para subir o 'camara' para capturar en vivo)
   const [tabActiva, setTabActiva] = useState('archivo')
   
-  // Estado de carga y control de la camara
-  const [camaraActiva, setCamaraActiva] = useState(false)
-  const [cargandoCamara, setCargandoCamara] = useState(false)
+  // Estado para almacenar y propagar mensajes de error amigables
   const [errorMensaje, setErrorMensaje] = useState(null)
 
   // Estado para almacenar el archivo de imagen seleccionado y su URL de previsualizacion temporal
   const [archivoSeleccionado, setArchivoSeleccionado] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
   
-  // Referencias HTML para interactuar con la camara y capturar el frame
-  const refVideo = useRef(null)
-  const refStream = useRef(null)
+  // Referencia HTML para el input de tipo file
   const refInputArchivo = useRef(null)
-
-  // Desconectar la camara al desmontar el componente para liberar memoria y recursos de hardware
-  useEffect(() => {
-    return () => {
-      desactivarCamara()
-    }
-  }, [])
 
   // Efecto para revocar el URL de previsualizacion temporal y evitar fugas de memoria
   useEffect(() => {
@@ -46,108 +35,6 @@ function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
       }
     }
   }, [previewUrl])
-
-  // Detener la transmision de video y liberar el sensor de la camara
-  function desactivarCamara() {
-    if (refStream.current) {
-      const objPistas = refStream.current.getTracks()
-      objPistas.forEach((pista) => pista.stop())
-      refStream.current = null
-    }
-    setCamaraActiva(false)
-    setCargandoCamara(false)
-  }
-
-  // Solicitar permiso e inicializar la transmision de video de la camara
-  async function activarCamara() {
-    setErrorMensaje(null)
-    setCargandoCamara(true)
-    
-    // Validar compatibilidad del navegador con mediaDevices
-    if (typeof window === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setErrorMensaje('Su navegador o dispositivo no soporta el acceso a la camara en vivo.')
-      setCargandoCamara(false)
-      return
-    }
-
-    try {
-      // Solicitar preferentemente la camara trasera ('environment') para capturar hojas de olivo
-      const objTransmision = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        },
-        audio: false
-      })
-
-      refStream.current = objTransmision
-      
-      if (refVideo.current) {
-        refVideo.current.srcObject = objTransmision
-        refVideo.current.play()
-      }
-      
-      setCamaraActiva(true)
-    } catch (error) {
-      console.error('Error al acceder a la camara:', error)
-      setErrorMensaje('No se pudo acceder a la camara. Verifique los permisos de su navegador.')
-    } finally {
-      setCargandoCamara(false)
-    }
-  }
-
-  // Capturar el cuadro actual del elemento video y transformarlo a archivo File
-  function capturarFoto() {
-    if (!refVideo.current || !refStream.current) return
-
-    try {
-      const videoElemento = refVideo.current
-      const canvasElemento = document.createElement('canvas')
-      
-      // Ajustar dimensiones del canvas para que coincida con el video
-      canvasElemento.width = videoElemento.videoWidth
-      canvasElemento.height = videoElemento.videoHeight
-      
-      const contexto = canvasElemento.getContext('2d')
-      contexto.drawImage(videoElemento, 0, 0, canvasElemento.width, canvasElemento.height)
-      
-      // Convertir el canvas a Blob y luego a File
-      canvasElemento.toBlob(async (blob) => {
-        if (!blob) {
-          setErrorMensaje('No se pudo capturar la imagen del video.')
-          return
-        }
-        
-        // Generar archivo unico simulando captura de camara
-        const objArchivoCapturado = new File(
-          [blob],
-          `captura_${Date.now()}.jpg`,
-          { type: 'image/jpeg' }
-        )
-        
-        // Apagar la camara tras la captura exitosa para ahorrar energia
-        desactivarCamara()
-
-        try {
-          // Comprimir la imagen capturada para asegurar el tamaño ideal en móviles
-          const objArchivoComprimido = await comprimirImagen(objArchivoCapturado)
-          const url = URL.createObjectURL(objArchivoComprimido)
-          setArchivoSeleccionado(objArchivoComprimido)
-          setPreviewUrl(url)
-        } catch (errCompresion) {
-          console.error('Error al comprimir captura de camara:', errCompresion)
-          const url = URL.createObjectURL(objArchivoCapturado)
-          setArchivoSeleccionado(objArchivoCapturado)
-          setPreviewUrl(url)
-        }
-      }, 'image/jpeg', 0.95)
-
-    } catch (error) {
-      console.error('Error al capturar fotografia:', error)
-      setErrorMensaje('Ocurrio un error al capturar la fotografia de la hoja.')
-    }
-  }
 
   // Comprime y redimensiona una imagen en el cliente para optimizar la transferencia en navegadores moviles.
   // Limita el ancho o alto maximo a 1200px y reduce la calidad JPEG al 85%.
@@ -252,11 +139,6 @@ function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
     setArchivoSeleccionado(null)
     setPreviewUrl(null)
     setErrorMensaje(null)
-    
-    // Si la pestaña activa es camara, reiniciamos el stream para que el usuario capture nuevamente
-    if (tabActiva === 'camara') {
-      activarCamara()
-    }
   }
 
   // Confirmar el envio de la imagen previsualizada para realizar el analisis
@@ -291,7 +173,6 @@ function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
           <button
             type="button"
             onClick={() => {
-              desactivarCamara()
               setTabActiva('archivo')
             }}
             className={`flex-1 flex justify-center items-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
@@ -412,75 +293,25 @@ function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
           {/* Contenedor Tab 2: Camara en vivo */}
           {tabActiva === 'camara' && (
             <div className="flex flex-col items-center gap-4 w-full">
-              {!camaraActiva ? (
-                <div className="flex flex-col items-center justify-center gap-4 w-full h-72 bg-olive-50/50 rounded-2xl border border-olive-100">
-                  <Camera className="w-12 h-12 text-olive-400 animate-pulse" />
-                  <p className="text-sm font-medium text-olive-700">
-                    La cámara en vivo requiere permisos de acceso
-                  </p>
-                  
-                  {/* Fallback movil nativo directo por si la camara en vivo falla o no se desea activar */}
-                  <label className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-olive-100/30 text-olive-700 hover:text-olive-900 text-xs font-semibold rounded-lg border border-olive-200 shadow-sm cursor-pointer transition-all duration-200">
-                    <Upload className="w-3.5 h-3.5" />
-                    Usar cámara del celular
-                    <input
-                      type="file"
-                      accept="image/jpeg, image/png"
-                      capture="environment"
-                      onChange={alCambiarArchivo}
-                      className="hidden"
-                    />
-                  </label>
-
-                  <button
-                    type="button"
-                    disabled={cargandoCamara}
-                    onClick={activarCamara}
-                    className="px-5 py-2.5 bg-olive-500 hover:bg-olive-600 disabled:bg-olive-400 text-white text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
-                  >
-                    {cargandoCamara ? 'Activando cámara...' : 'Activar cámara'}
-                  </button>
-                </div>
-              ) : (
-                <div className="relative w-full h-80 bg-black rounded-2xl overflow-hidden border border-olive-200 shadow-md">
-                  <video
-                    ref={refVideo}
-                    className="w-full h-full object-cover"
-                    playsInline
-                    muted
+              <div className="flex flex-col items-center justify-center gap-4 w-full h-72 bg-olive-50/50 rounded-2xl border border-olive-100 p-6 text-center">
+                <Camera className="w-12 h-12 text-olive-400" />
+                <p className="text-sm font-medium text-olive-750 max-w-sm">
+                  Utilice la cámara de su dispositivo móvil para capturar una fotografía directamente.
+                </p>
+                
+                {/* Boton para abrir la camara nativa del celular */}
+                <label className="flex items-center gap-2 px-5 py-2.5 bg-olive-600 hover:bg-olive-700 text-white text-sm font-semibold rounded-lg shadow-sm hover:shadow-md cursor-pointer transition-all duration-200">
+                  <Camera className="w-4 h-4" />
+                  Usar cámara del celular
+                  <input
+                    type="file"
+                    accept="image/jpeg, image/png"
+                    capture="environment"
+                    onChange={alCambiarArchivo}
+                    className="hidden"
                   />
-                  
-                  {/* Controles flotantes de la camara */}
-                  <div className="absolute bottom-4 left-0 right-0 flex justify-center items-center gap-4 px-4">
-                    <button
-                      type="button"
-                      onClick={desactivarCamara}
-                      className="p-3 bg-red-600 hover:bg-red-700 text-white rounded-full shadow-lg transition-transform hover:scale-105"
-                      title="Apagar Cámara"
-                    >
-                      <VideoOff className="w-5 h-5" />
-                    </button>
-                    
-                    <button
-                      type="button"
-                      onClick={capturarFoto}
-                      className="p-4 bg-white hover:bg-olive-50 text-olive-800 rounded-full border-4 border-olive-500 shadow-lg transition-transform hover:scale-110 active:scale-95"
-                      title="Tomar Foto"
-                    >
-                      <div className="w-6 h-6 bg-olive-600 rounded-full" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={activarCamara}
-                      className="p-3 bg-olive-700 hover:bg-olive-800 text-white rounded-full shadow-lg transition-transform hover:scale-105"
-                      title="Reiniciar Cámara"
-                    >
-                      <RefreshCw className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
-              )}
+                </label>
+              </div>
             </div>
           )}
         </>
