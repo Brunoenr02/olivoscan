@@ -16,6 +16,9 @@ El aporte técnico central del proyecto es el entrenamiento del modelo de detecc
 ### RF-001 — Interfaz de captura y subida de imagen
 **Prioridad:** Alta
 El usuario puede cargar una fotografía desde la galería del dispositivo o capturarla en tiempo real desde la cámara. Es el punto de entrada del flujo principal del sistema.
+* **Restricciones de archivos**: Solo se aceptan formatos JPG y PNG con un tamaño máximo de 10 MB. Se mostrará una advertencia clara y no se permitirá la subida si no cumple con estas reglas.
+* **Optimización para móviles**: Dado que el sistema se usará en navegadores móviles en el campo, el frontend realizará una compresión y redimensión automática de la imagen (resolución máxima de 1200px en su lado más largo, formato JPEG con calidad del 85%) antes de subirla al servidor. Esto reduce drásticamente el peso del archivo (de megabytes a menos de 400KB), ahorrando datos y acelerando la subida, sin perjudicar la precisión de la inferencia de la IA.
+* **Confirmación previa**: Al arrastrar, subir o capturar la imagen, el sistema no la enviará automáticamente para análisis. En su lugar, esta se previsualizará en el mismo campo donde se arrastraba y se mostrará un botón que diga **Analizar** (como una última verificación antes de enviar esa imagen para que el usuario esté seguro) y una opción para **Cambiar imagen** por si desea seleccionar o capturar otra.
 
 ---
 
@@ -38,7 +41,7 @@ El sistema integra el modelo entrenado desplegado en Hugging Face Spaces para pr
 
 ### RF-003 — Diagnóstico completo y feedback del usuario
 **Prioridad:** Alta
-El sistema muestra el tipo de plaga detectada, el porcentaje de confianza del modelo, una descripción textual y el nivel de severidad clasificado en leve, moderado y grave. El usuario puede validar si el resultado fue correcto o indicar la plaga real para retroalimentar el modelo. Adicionalmente puede agregar notas de campo como condiciones climáticas o estado general de la planta.
+El sistema muestra el tipo de plaga detectada, el porcentaje de confianza del modelo, una descripción textual y el nivel de severidad clasificado en leve, moderado y grave. El usuario puede validar si el resultado fue correcto o indicar la plaga real para retroalimentar el modelo, y agregar notas de campo (clima, estado general de la planta, etc.). Esta retroalimentación y notas de campo son completamente opcionales, permitiendo al usuario omitirlas o guardar únicamente notas sin calificar el diagnóstico de la IA.
 
 ---
 

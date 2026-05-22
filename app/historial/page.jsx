@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, History } from 'lucide-react'
 
-function clsHistorialPage() {
+function ClsHistorialPage() {
   const { objUsuario, cargando } = useAuth()
   const router = useRouter()
 
@@ -58,4 +58,4 @@ function clsHistorialPage() {
   )
 }
 
-export default clsHistorialPage
+export default ClsHistorialPage

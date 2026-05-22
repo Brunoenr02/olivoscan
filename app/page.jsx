@@ -13,7 +13,7 @@ import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, ShieldAlert, Cpu, History, ArrowRight, Activity, Award, CheckCircle } from 'lucide-react'
 
-function clsInicioPage() {
+function ClsInicioPage() {
   const { objUsuario } = useAuth()
 
   return (
@@ -176,4 +176,4 @@ function clsInicioPage() {
   )
 }
 
-export default clsInicioPage
+export default ClsInicioPage

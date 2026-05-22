@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent and context files
+.agent/
+CONTEXT.md
+CLAUDE.md
+AGENTS.md
+*.sql

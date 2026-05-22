@@ -12,7 +12,7 @@
 import { useState } from 'react'
 import { Lock, CheckCircle, AlertCircle } from 'lucide-react'
 
-function clsPerfilCambiarContrasena({ cambiarContrasena }) {
+function ClsPerfilCambiarContrasena({ cambiarContrasena }) {
   // Estados locales para los campos de contraseñas
   const [contrasenaNueva, setContrasenaNueva] = useState('')
   const [contrasenaConfirmar, setContrasenaConfirmar] = useState('')
@@ -139,4 +139,4 @@ function clsPerfilCambiarContrasena({ cambiarContrasena }) {
   )
 }
 
-export default clsPerfilCambiarContrasena
+export default ClsPerfilCambiarContrasena

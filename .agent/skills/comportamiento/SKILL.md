@@ -19,12 +19,12 @@
 ## CONVENCION DE NOMBRES
 
 # Clases y Componentes React
-# Usar prefijo cls seguido del nombre en PascalCase
+# Usar prefijo Cls en PascalCase (primera letra en mayuscula para compatibilidad con JSX)
 # Ejemplos:
-#   clsSubirImagen
-#   clsResultadoDiagnostico
-#   clsHistorialAnalisis
-#   clsDashboard
+#   ClsSubirImagen
+#   ClsResultadoDiagnostico
+#   ClsHistorialAnalisis
+#   ClsDashboard
 
 # Objetos y variables que representan entidades del sistema
 # Usar prefijo obj seguido del nombre en camelCase
@@ -33,6 +33,12 @@
 #   objUsuario
 #   objPlaga
 #   objNotificacion
+# Para listas, arreglos o colecciones de objetos, mantener el prefijo obj y usar el sustantivo en plural:
+# Ejemplos:
+#   objUsuarios
+#   objPlagas
+#   objNotificaciones
+#   objAnalisisLista (o objAnalisis en plural cuando se entienda por contexto)
 
 # Funciones
 # Usar verbos en camelCase que describan claramente la accion
@@ -126,7 +132,7 @@
 #    - Luego librerias externas
 #    - Luego utilidades y lib
 # 3. Definicion de constantes del componente
-# 4. Definicion del componente con nombre en PascalCase + prefijo cls
+# 4. Definicion del componente con nombre en PascalCase + prefijo Cls (primera letra en mayuscula)
 # 5. Variables de estado con useState
 # 6. Efectos con useEffect
 # 7. Funciones del componente
@@ -155,7 +161,7 @@
 #   grave: 'red'
 # }
 #
-# function clsAnalisisResultado({ objAnalisis }) {
+# function ClsAnalisisResultado({ objAnalisis }) {
 #
 #   // Estado para saber si el PDF se esta generando
 #   const [generandoPDF, setGenerandoPDF] = useState(false)
@@ -166,7 +172,7 @@
 #   return ( ... )
 # }
 #
-# export default clsAnalisisResultado
+# export default ClsAnalisisResultado
 
 ---
 

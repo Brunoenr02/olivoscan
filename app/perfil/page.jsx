@@ -12,11 +12,11 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
-import clsPerfilFormulario from '@/components/perfil/PerfilFormulario'
-import clsPerfilCambiarContrasena from '@/components/perfil/PerfilCambiarContrasena'
+import ClsPerfilFormulario from '@/components/perfil/PerfilFormulario'
+import ClsPerfilCambiarContrasena from '@/components/perfil/PerfilCambiarContrasena'
 import { User, Shield, Sprout } from 'lucide-react'
 
-function clsPerfilPage() {
+function ClsPerfilPage() {
   const { objUsuario, objPerfil, actualizarPerfil, cambiarContrasena, cargando } = useAuth()
   const router = useRouter()
 
@@ -76,7 +76,7 @@ function clsPerfilPage() {
             <User className="w-5 h-5 text-olive-500" />
             <span>Información de Contacto</span>
           </div>
-          <clsPerfilFormulario
+          <ClsPerfilFormulario
             objPerfil={objPerfil}
             actualizarPerfil={actualizarPerfil}
           />
@@ -88,7 +88,7 @@ function clsPerfilPage() {
             <Shield className="w-5 h-5 text-olive-500" />
             <span>Seguridad</span>
           </div>
-          <clsPerfilCambiarContrasena
+          <ClsPerfilCambiarContrasena
             cambiarContrasena={cambiarContrasena}
           />
         </div>
@@ -97,4 +97,4 @@ function clsPerfilPage() {
   )
 }
 
-export default clsPerfilPage
+export default ClsPerfilPage

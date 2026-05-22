@@ -15,7 +15,7 @@ import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, Activity, History, BookOpen, User, Bell } from 'lucide-react'
 
-function clsDashboardPage() {
+function ClsDashboardPage() {
   const { objUsuario, objPerfil, cargando } = useAuth()
   const router = useRouter()
 
@@ -115,4 +115,4 @@ function clsDashboardPage() {
   )
 }
 
-export default clsDashboardPage
+export default ClsDashboardPage

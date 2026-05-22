@@ -12,7 +12,7 @@
 import { useState, useEffect } from 'react'
 import { User, MapPin, CheckCircle, AlertCircle } from 'lucide-react'
 
-function clsPerfilFormulario({ objPerfil, actualizarPerfil }) {
+function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
   // Estados locales para los campos del formulario
   const [nombre, setNombre] = useState('')
   const [zonaGeografica, setZonaGeografica] = useState('')
@@ -132,4 +132,4 @@ function clsPerfilFormulario({ objPerfil, actualizarPerfil }) {
   )
 }
 
-export default clsPerfilFormulario
+export default ClsPerfilFormulario

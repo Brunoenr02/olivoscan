@@ -10,7 +10,7 @@
 
 import { Geist, Geist_Mono } from 'next/font/google'
 import { AuthProvider } from '@/hooks/useAuth'
-import clsNavbar from '@/components/ui/Navbar'
+import ClsNavbar from '@/components/ui/Navbar'
 import './globals.css'
 
 // Cargar fuentes Geist desde Google Fonts
@@ -31,7 +31,7 @@ export const metadata = {
   keywords: ['olivo', 'agricultura', 'plagas', 'inteligencia artificial', 'fitosanitario', 'deteccion de plagas'],
 }
 
-function clsRootLayout({ children }) {
+function ClsRootLayout({ children }) {
   return (
     <html
       lang="es"
@@ -40,7 +40,7 @@ function clsRootLayout({ children }) {
       <body className="min-h-full flex flex-col bg-olive-50 text-olive-900 font-sans">
         <AuthProvider>
           {/* Barra de navegacion superior */}
-          <clsNavbar />
+          <ClsNavbar />
           
           {/* Contenido principal de la pagina */}
           <main className="flex-grow">
@@ -57,4 +57,4 @@ function clsRootLayout({ children }) {
   )
 }
 
-export default clsRootLayout
+export default ClsRootLayout

@@ -1,61 +1,153 @@
 // ============================================================
 // ARCHIVO: app/analisis/page.jsx
 // MODULO: Analisis
-// DESCRIPCION: Pagina para iniciar y visualizar nuevos diagnosticos.
-// SPRINT: 1 (Estructura y redireccionamiento) / 2 (Implementacion del flujo de analisis)
-// RF: RF-001, RF-002, RF-003, RF-004
+// DESCRIPCION: Pagina principal del modulo de analisis. Orquesta
+//              el flujo desde la seleccion/captura de la imagen de
+//              la hoja de olivo, el procesamiento con el modelo
+//              de IA y la muestra de resultados con feedback.
+// SPRINT: 2
+// RF: RF-001, RF-002, RF-003
 // ============================================================
 
 'use client'
 
-import { useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@/hooks/useAuth'
-import { Sprout } from 'lucide-react'
+import { Sprout, AlertCircle, Loader2 } from 'lucide-react'
 
-function clsAnalisisPage() {
-  const { objUsuario, cargando } = useAuth()
+// Importaciones de hooks de negocio
+import { useAuth } from '@/hooks/useAuth'
+import { useAnalisis } from '@/hooks/useAnalisis'
+
+// Importaciones de componentes de UI de analisis
+import ClsAnalisisSubirImagen from '@/components/analisis/AnalisisSubirImagen'
+import ClsAnalisisResultado from '@/components/analisis/AnalisisResultado'
+
+function ClsAnalisisPage() {
+  // Obtener estado del usuario autenticado para proteccion de ruta
+  const { objUsuario, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
-  // Proteger la ruta
+  // Inicializar hook del modulo de analisis para llamadas a API
+  const { cargando: analizando, errorAnalisis, crearAnalisis, guardarFeedback } = useAnalisis()
+
+  // Estados locales para la orquestacion del flujo de pantallas
+  // Etapas validas: 'seleccionar' (captura), 'analizando' (pantalla de espera), 'resultado' (diagnostico)
+  const [etapa, setEtapa] = useState('seleccionar')
+  const [objAnalisis, setObjAnalisis] = useState(null)
+  const [errorLocal, setErrorLocal] = useState(null)
+
+  // Efecto para proteger la ruta y forzar inicio de sesion si no existe token activo
   useEffect(() => {
-    if (!cargando && !objUsuario) {
+    if (!cargandoUsuario && !objUsuario) {
       router.push('/login')
     }
-  }, [objUsuario, cargando, router])
+  }, [objUsuario, cargandoUsuario, router])
 
-  if (cargando || !objUsuario) {
+  // Desencadenar el proceso de subida y diagnostico con la imagen elegida por el usuario
+  async function alSeleccionarImagen(objArchivo) {
+    setErrorLocal(null)
+    setEtapa('analizando')
+
+    try {
+      // Enviar el archivo binario al backend. Sube a Cloudinary/local y corre la IA
+      const objResultado = await crearAnalisis(objArchivo)
+      
+      if (objResultado) {
+        setObjAnalisis(objResultado)
+        setEtapa('resultado')
+      } else {
+        throw new Error('No se recibieron datos validos del diagnostico.')
+      }
+    } catch (error) {
+      console.error('Error durante la solicitud de analisis:', error)
+      // Mostrar el error propagado por el hook o un fallback en español
+      setErrorLocal(error.message || 'No se pudo completar el diagnostico de la imagen. Intente de nuevo.')
+      setEtapa('seleccionar')
+    }
+  }
+
+  // Reiniciar el modulo para permitir un nuevo analisis de hoja
+  function alReiniciarFlujo() {
+    setObjAnalisis(null)
+    setErrorLocal(null)
+    setEtapa('seleccionar')
+  }
+
+  // Mostrar indicador de carga del modulo mientras se verifica la sesion del agricultor
+  if (cargandoUsuario || !objUsuario) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
-        <p className="mt-4 text-sm font-medium text-olive-700">
-          Cargando modulo de analisis...
+        <p className="mt-4 text-sm font-medium text-olive-750">
+          Cargando módulo de análisis...
         </p>
       </div>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8 text-center space-y-6">
-      <div className="bg-white p-8 rounded-2xl shadow-glass border border-olive-100 max-w-xl mx-auto space-y-4">
-        <div className="w-16 h-16 bg-olive-100 text-olive-600 rounded-full flex items-center justify-center mx-auto border border-olive-200">
-          <Sprout className="w-8 h-8" />
+    <div className="w-full min-h-[calc(100vh-8rem)] bg-olive-50/30 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-8">
+        
+        {/* Encabezado Principal de la Seccion */}
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-extrabold tracking-tight text-olive-950 sm:text-4xl">
+            Diagnóstico de Plagas
+          </h1>
+          <p className="text-sm sm:text-base text-olive-700 max-w-xl mx-auto">
+            Capture o suba una foto detallada de la hoja del olivo para detectar plagas y enfermedades de forma automatizada mediante Inteligencia Artificial.
+          </p>
         </div>
-        <h2 className="text-2xl font-bold text-olive-950">Módulo de Análisis</h2>
-        <p className="text-sm text-olive-700 leading-relaxed">
-          Este modulo estara disponible en el **Sprint 2**, permitiendo capturar y subir fotos de las hojas de olivo para ser analizadas con el modelo de Inteligencia Artificial.
-        </p>
-        <div className="pt-4">
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="px-5 py-2.5 bg-olive-500 hover:bg-olive-600 text-white text-sm font-semibold rounded-lg shadow-sm transition-all"
-          >
-            Volver al Dashboard
-          </button>
-        </div>
+
+        {/* Visualizacion de Errores Críticos durante el flujo */}
+        {(errorLocal || errorAnalisis) && (
+          <div className="flex items-center gap-3 p-4 bg-red-50 text-red-800 border border-red-100 rounded-xl text-sm font-medium max-w-2xl mx-auto">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600" />
+            <span>{errorLocal || errorAnalisis}</span>
+          </div>
+        )}
+
+        {/* ========================================== */}
+        {/* RENDERIZADO CONDICIONAL DE ETAPAS DEL FLUJO */}
+        {/* ========================================== */}
+
+        {/* Etapa 1: Formulario de Subida o Captura */}
+        {etapa === 'seleccionar' && (
+          <ClsAnalisisSubirImagen onImagenSeleccionada={alSeleccionarImagen} />
+        )}
+
+        {/* Etapa 2: Espera de procesamiento de IA (Spinner premium) */}
+        {etapa === 'analizando' && (
+          <div className="flex flex-col items-center justify-center gap-6 w-full max-w-2xl mx-auto h-80 bg-white rounded-2xl border border-olive-100 shadow-glass">
+            <div className="relative">
+              <Loader2 className="w-12 h-12 text-olive-600 animate-spin" />
+              <Sprout className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 text-olive-500" />
+            </div>
+            
+            <div className="text-center space-y-2">
+              <h3 className="text-lg font-bold text-olive-950">
+                Procesando fotografía...
+              </h3>
+              <p className="text-xs text-olive-600 max-w-xs mx-auto leading-relaxed">
+                Subiendo la imagen a los servidores de análisis y ejecutando la detección del modelo de IA. Esto tomará aproximadamente 2 segundos.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Etapa 3: Visualizacion del Resultado del Analisis + Retroalimentacion */}
+        {etapa === 'resultado' && objAnalisis && (
+          <ClsAnalisisResultado
+            objAnalisis={objAnalisis}
+            onReiniciar={alReiniciarFlujo}
+            guardarFeedbackHook={guardarFeedback}
+          />
+        )}
+
       </div>
     </div>
   )
 }
 
-export default clsAnalisisPage
+export default ClsAnalisisPage

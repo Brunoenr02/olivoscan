@@ -15,7 +15,7 @@ import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, Mail, Lock, User, MapPin, AlertCircle, CheckCircle } from 'lucide-react'
 
-function clsLoginPageContent() {
+function ClsLoginPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { objUsuario, iniciarSesion, registrarse, recuperarContrasena } = useAuth()
@@ -426,7 +426,7 @@ function clsLoginPageContent() {
   )
 }
 
-function clsLoginPage() {
+function ClsLoginPage() {
   return (
     <Suspense fallback={
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] bg-gradient-to-br from-olive-50 via-white to-olive-100/50">
@@ -434,9 +434,9 @@ function clsLoginPage() {
         <p className="mt-4 text-sm font-medium text-olive-700">Cargando formulario...</p>
       </div>
     }>
-      <clsLoginPageContent />
+      <ClsLoginPageContent />
     </Suspense>
   )
 }
 
-export default clsLoginPage
+export default ClsLoginPage
