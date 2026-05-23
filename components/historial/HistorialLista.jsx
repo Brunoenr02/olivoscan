@@ -104,7 +104,7 @@ function ClsHistorialLista({
             <div className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               
               {/* Contenido Visual e Info Basica */}
-              <div className="flex items-center gap-4 min-w-0">
+              <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto">
                 
                 {/* Selector de Comparar */}
                 <div className="flex items-center justify-center">
@@ -128,27 +128,41 @@ function ClsHistorialLista({
                 </div>
 
                 {/* Titulos */}
-                <div className="space-y-0.5 min-w-0">
+                <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-base font-bold text-olive-950 truncate">
+                    <h4 className="text-base font-bold text-olive-950 break-words whitespace-normal leading-snug">
                       {plagaNombre}
                     </h4>
                     {objAnalisis.plaga_corregida && (
-                      <span className="text-[9px] font-bold bg-earth-50 text-earth-700 border border-earth-150 px-2 py-0.5 rounded-full">
+                      <span className="text-[9px] font-bold bg-earth-50 text-earth-700 border border-earth-150 px-2 py-0.5 rounded-full shrink-0">
                         Corregido
                       </span>
                     )}
                   </div>
+                  
+                  {/* Fecha */}
                   <span className="block text-xs text-olive-400 font-medium">
                     {strFecha}
                   </span>
+
+                  {/* Severidad y Confianza en móvil */}
+                  <div className="flex items-center gap-2 mt-1 sm:hidden">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider shrink-0 ${
+                      COLORES_SEVERIDAD[objAnalisis.severidad] || 'bg-gray-50 text-gray-700 border-gray-200'
+                    }`}>
+                      {objAnalisis.severidad}
+                    </span>
+                    <span className="text-[10px] text-olive-650 font-bold bg-olive-50/80 px-2 py-0.5 rounded border border-olive-100/50">
+                      {Number(objAnalisis.confianza).toFixed(1)}% Confianza
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Badges e Indicadores */}
-              <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap">
-                {/* Confianza */}
-                <div className="text-right hidden md:block">
+              {/* Badges e Indicadores (Desktop) y Botonera (Adaptable) */}
+              <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto border-t border-olive-100/60 pt-3 sm:pt-0 sm:border-0">
+                {/* Confianza (Solo Desktop) */}
+                <div className="text-right hidden sm:block">
                   <span className="block text-xs font-bold text-olive-850">
                     {Number(objAnalisis.confianza).toFixed(1)}%
                   </span>
@@ -157,47 +171,47 @@ function ClsHistorialLista({
                   </span>
                 </div>
 
-                {/* Badge Severidad */}
-                <span className={`px-2.5 py-1 rounded-full text-xs font-bold border uppercase tracking-wider shrink-0 ${
+                {/* Badge Severidad (Solo Desktop) */}
+                <span className={`hidden sm:inline-block px-2.5 py-1 rounded-full text-xs font-bold border uppercase tracking-wider shrink-0 ${
                   COLORES_SEVERIDAD[objAnalisis.severidad] || 'bg-gray-50 text-gray-700 border-gray-200'
                 }`}>
                   {objAnalisis.severidad}
                 </span>
 
                 {/* Acciones principales */}
-                <div className="flex items-center gap-1 border-l border-olive-100 pl-3">
+                <div className="flex items-center justify-between sm:justify-end gap-1 w-full sm:w-auto sm:border-l sm:border-olive-100 sm:pl-3">
                   {/* Detalles */}
                   <button
                     type="button"
                     onClick={() => alternarExpansion(objAnalisis.id)}
-                    className="p-2 text-olive-600 hover:text-olive-900 hover:bg-olive-50 rounded-lg transition-colors cursor-pointer"
+                    className="p-2.5 sm:p-2 text-olive-600 hover:text-olive-900 hover:bg-olive-50 rounded-lg transition-colors cursor-pointer"
                     title={esExpandido ? 'Ocultar detalles' : 'Ver recomendaciones y notas'}
                   >
-                    {esExpandido ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {esExpandido ? <EyeOff className="w-4.5 h-4.5 sm:w-4 sm:h-4" /> : <Eye className="w-4.5 h-4.5 sm:w-4 sm:h-4" />}
                   </button>
 
                   {/* Exportar PDF */}
                   <button
                     type="button"
                     onClick={() => generarPDF(objAnalisis, nombreUsuario)}
-                    className="p-2 text-olive-650 hover:text-olive-950 hover:bg-olive-50 rounded-lg transition-colors cursor-pointer"
+                    className="p-2.5 sm:p-2 text-olive-650 hover:text-olive-950 hover:bg-olive-50 rounded-lg transition-colors cursor-pointer"
                     title="Exportar a PDF"
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
                   </button>
 
                   {/* Compartir Enlace */}
                   <button
                     type="button"
                     onClick={() => copiarEnlaceCompartido(objAnalisis.id)}
-                    className={`p-2 rounded-lg transition-colors cursor-pointer relative ${
+                    className={`p-2.5 sm:p-2 rounded-lg transition-colors cursor-pointer relative ${
                       strCopiaExitoId === objAnalisis.id
                         ? 'text-green-600 bg-green-50 hover:bg-green-100'
                         : 'text-olive-650 hover:text-olive-950 hover:bg-olive-50'
                     }`}
                     title="Copiar enlace para compartir"
                   >
-                    {strCopiaExitoId === objAnalisis.id ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                    {strCopiaExitoId === objAnalisis.id ? <Check className="w-4.5 h-4.5 sm:w-4 sm:h-4" /> : <Share2 className="w-4.5 h-4.5 sm:w-4 sm:h-4" />}
                     {strCopiaExitoId === objAnalisis.id && (
                       <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-green-600 text-white text-[9px] px-2 py-0.5 rounded shadow-sm whitespace-nowrap z-10 animate-bounce">
                         ¡Copiado!
@@ -213,10 +227,10 @@ function ClsHistorialLista({
                         alEliminar(objAnalisis.id)
                       }
                     }}
-                    className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    className="p-2.5 sm:p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     title="Eliminar del historial"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4.5 h-4.5 sm:w-4 sm:h-4" />
                   </button>
                 </div>
 

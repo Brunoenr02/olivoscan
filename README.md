@@ -1,39 +1,39 @@
-# OlivoScan — Detección Temprana de Plagas en el Olivo
+# 🫒 OlivoScan — Detección Temprana de Plagas en el Olivo
 
-OlivoScan es una plataforma web premium diseñada para agricultores y técnicos agrónomos que facilita la detección temprana de plagas y enfermedades en el cultivo del olivo mediante el análisis visual de fotografías con Inteligencia Artificial. El sistema procesa imágenes foliares en tiempo real, emite diagnósticos automáticos clasificados por nivel de severidad y confianza, y proporciona recomendaciones de tratamientos personalizados generadas por IA Generativa.
-
----
-
-## Características Principales
-
-* **Subida y Optimización Móvil**: Interfaz adaptada para smartphones de campo que realiza una compresión y redimensión automática de las capturas (calidad JPEG 85%, máximo 1200px) en el cliente antes de ser enviadas. Esto minimiza el consumo de datos móviles y acelera el procesamiento sin perjudicar la precisión del diagnóstico.
-* **Diagnóstico de Plagas por Visión Artificial**: Integración con un modelo de visión por computadora (CNN/YOLO) capaz de detectar afecciones comunes como *Bactrocera oleae* (Mosca del olivo), *Prays oleae* (Polilla), *Saissetia oleae* (Cochinilla tiznada) y *Spilocaea oleagina* (Repilo del olivo), además de identificar hojas sanas.
-* **Tratamientos Personalizados**: Generación dinámica de recomendaciones preventivas y curativas (tanto en opciones orgánicas como tratamientos químicos de síntesis) adaptadas a la plaga y nivel de severidad detectado.
-* **Historial Fitosanitario Completo**: Panel histórico de diagnósticos con herramientas de búsqueda textual, filtros por severidad, plagas y rangos de fecha.
-* **Comparador de Hojas**: Interfaz evolutiva que permite seleccionar exactamente dos análisis de un mismo olivar y compararlos lado a lado para evaluar visualmente el desarrollo de la afección o la efectividad del tratamiento.
-* **Exportación en PDF Vectorial**: Generación directa en el cliente de reportes técnicos oficiales con formato premium, incluyendo los datos del agricultor, miniatura del análisis y tratamiento detallado.
-* **Enlaces Compartidos para Agrónomos**: Generación de un enlace público único por diagnóstico para que especialistas o agrónomos externos consulten los detalles técnicos sin necesidad de registrarse o iniciar sesión.
-* **Panel de Control (Dashboard)**: Centro de mando con tarjetas métricas consolidadas (Total de análisis, zonas en riesgo activo en los últimos 30 días, y conteo de casos graves) junto con un gráfico interactivo hecho a medida con SVG para ver la evolución mensual de hojas sanas vs plagas.
-* **Catálogo Educativo**: Fichas técnicas completas de plagas, síntomas y alertas estacionales activas basadas en la zona geográfica del agricultor.
+OlivoScan es una plataforma web premium diseñada para agricultores y técnicos agrónomos que facilita la detección temprana de plagas y enfermedades en el cultivo del olivo mediante el análisis visual de fotografías con Inteligencia Artificial. El sistema procesa imágenes foliares en tiempo real, emite diagnósticos automáticos clasificados por nivel de severidad y confianza, y proporciona recomendaciones de tratamientos personalizados generadas por IA Generativa. 🚀
 
 ---
 
-## Stack Tecnológico
+## 🌟 Características Principales
+
+* 📱 **Subida y Optimización Móvil**: Interfaz adaptada para smartphones de campo que realiza una compresión y redimensión automática de las capturas (calidad JPEG 85%, máximo 1200px) en el cliente antes de ser enviadas. Esto minimiza el consumo de datos móviles y acelera el procesamiento sin perjudicar la precisión del diagnóstico.
+* 🔍 **Diagnóstico de Plagas por Visión Artificial**: Integración con un modelo de visión por computadora (CNN/YOLO) capaz de detectar afecciones comunes como *Bactrocera oleae* (Mosca del olivo), *Prays oleae* (Polilla), *Saissetia oleae* (Cochinilla tiznada) y *Spilocaea oleagina* (Repilo del olivo), además de identificar hojas sanas.
+* 💡 **Tratamientos Personalizados**: Generación dinámica de recomendaciones preventivas y curativas (tanto en opciones orgánicas como tratamientos químicos de síntesis) adaptadas a la plaga y nivel de severidad detectado.
+* 📂 **Historial Fitosanitario Completo**: Panel histórico de diagnósticos con herramientas de búsqueda textual, filtros por severidad, plagas y rangos de fecha.
+* ⚖️ **Comparador de Hojas**: Interfaz evolutiva que permite seleccionar exactamente dos análisis de un mismo olivar y compararlos lado a lado para evaluar visualmente el desarrollo de la afección o la efectividad del tratamiento.
+* 📄 **Exportación en PDF Vectorial**: Generación directa en el cliente de reportes técnicos oficiales con formato premium, incluyendo los datos del agricultor, miniatura del análisis y tratamiento detallado.
+* 🔗 **Enlaces Compartidos para Agrónomos**: Generación de un enlace público único por diagnóstico para que especialistas o agrónomos externos consulten los detalles técnicos sin necesidad de registrarse o iniciar sesión.
+* 📊 **Panel de Control (Dashboard)**: Centro de mando con tarjetas métricas consolidadas (Total de análisis, zonas en riesgo activo en los últimos 30 días, y conteo de casos graves) junto con un gráfico interactivo hecho a medida con SVG para ver la evolución mensual de hojas sanas vs plagas.
+* 📚 **Catálogo Educativo**: Fichas técnicas completas de plagas, síntomas y alertas estacionales activas basadas en la zona geográfica del agricultor.
+
+---
+
+## 🛠️ Stack Tecnológico
 
 | Capa | Tecnología | Propósito |
 |---|---|---|
-| **Frontend & Backend** | [Next.js](https://nextjs.org/) (App Router) | Arquitectura y Server Routes |
-| **Estilos** | [Tailwind CSS](https://tailwindcss.com/) | Diseño visual adaptativo y premium |
-| **Tipografía** | [Roboto](https://fonts.google.com/specimen/Roboto) | Legibilidad y estética |
-| **Base de Datos & Auth** | [Supabase](https://supabase.com/) | PostgreSQL, Autenticación y RLS |
-| **Almacenamiento** | [Cloudinary](https://cloudinary.com/) | Guardado persistente de imágenes de hojas |
-| **Modelo de Visión** | [Hugging Face Spaces](https://huggingface.co/spaces) | Hospedaje e inferencia del modelo YOLO |
-| **IA Generativa** | [Anthropic Claude](https://www.anthropic.com/) / [OpenAI](https://openai.com/) | Redacción de sugerencias de tratamiento |
-| **Generación PDF** | [jsPDF](https://github.com/parallax/jsPDF) | Renderizado y maquetado de reportes en el cliente |
+| 💻 **Frontend & Backend** | [Next.js](https://nextjs.org/) (App Router) | Arquitectura y Server Routes |
+| 🎨 **Estilos** | [Tailwind CSS](https://tailwindcss.com/) | Diseño visual adaptativo y premium |
+| 🔤 **Tipografía** | [Roboto](https://fonts.google.com/specimen/Roboto) | Legibilidad y estética |
+| 🗄️ **Base de Datos & Auth** | [Supabase](https://supabase.com/) | PostgreSQL, Autenticación y RLS |
+| ☁️ **Almacenamiento** | [Cloudinary](https://cloudinary.com/) | Guardado persistente de imágenes de hojas |
+| 🤖 **Modelo de Visión** | [Hugging Face Spaces](https://huggingface.co/spaces) | Hospedaje e inferencia del modelo YOLO |
+| 🧠 **IA Generativa** | [Anthropic Claude](https://www.anthropic.com/) / [OpenAI](https://openai.com/) | Redacción de sugerencias de tratamiento |
+| 🖨️ **Generación PDF** | [jsPDF](https://github.com/parallax/jsPDF) | Renderizado y maquetado de reportes en el cliente |
 
 ---
 
-## Estructura de Carpetas del Proyecto
+## 📁 Estructura de Carpetas del Proyecto
 
 El proyecto sigue una estructura limpia y modular bajo Next.js App Router:
 

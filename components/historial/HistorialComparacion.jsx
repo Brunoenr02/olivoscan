@@ -79,7 +79,7 @@ function ClsHistorialComparacion({
             </div>
 
             {/* Imagen Principal */}
-            <div className="aspect-video w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
+            <div className="aspect-square md:aspect-[4/3] max-h-72 w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
               <img
                 src={objPrimero.imagen_url}
                 alt="Estado Anterior"
@@ -131,7 +131,7 @@ function ClsHistorialComparacion({
             </div>
 
             {/* Imagen Principal */}
-            <div className="aspect-video w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
+            <div className="aspect-square md:aspect-[4/3] max-h-72 w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
               <img
                 src={objSegundo.imagen_url}
                 alt="Estado Reciente"

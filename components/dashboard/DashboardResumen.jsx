@@ -74,11 +74,11 @@ function ClsDashboardResumen({ objStats }) {
         }`}>
           <Clock className="w-6 h-6" />
         </div>
-        <div className="space-y-0.5">
-          <span className="block text-xl font-bold text-olive-950 truncate max-w-[150px]">
+        <div className="space-y-0.5 min-w-0 flex-1">
+          <span className="block text-xl font-bold text-olive-950 break-words whitespace-normal leading-tight">
             {alertas > 0 ? `${alertas} Activas` : 'Ninguna'}
           </span>
-          <span className="text-xs font-semibold text-olive-600">
+          <span className="text-xs font-semibold text-olive-650 block mt-0.5">
             Casos Graves Detectados
           </span>
         </div>
@@ -89,11 +89,11 @@ function ClsDashboardResumen({ objStats }) {
         <div className="p-3.5 bg-olive-50 text-olive-650 rounded-xl border border-olive-100/50">
           <UserCheck className="w-6 h-6" />
         </div>
-        <div className="space-y-0.5 min-w-0">
-          <span className="block text-sm font-bold text-olive-950 truncate leading-tight">
+        <div className="space-y-0.5 min-w-0 flex-1">
+          <span className="block text-sm font-bold text-olive-950 break-words whitespace-normal leading-tight">
             {strUltimoDetalle}
           </span>
-          <span className="text-xs font-semibold text-olive-600 block mt-0.5">
+          <span className="text-xs font-semibold text-olive-650 block mt-0.5">
             Último Diagnóstico
           </span>
         </div>
