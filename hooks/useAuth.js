@@ -38,7 +38,8 @@ export function AuthProvider({ children }) {
         const { data: { session } } = await supabase.auth.getSession()
         if (session?.user) {
           setObjUsuario(session.user)
-          await obtenerPerfil(session.user.id)
+          // Obtenemos el perfil en segundo plano para no bloquear el renderizado inicial de la aplicacion
+          obtenerPerfil(session.user.id)
         } else {
           setObjUsuario(null)
           setObjPerfil(null)
@@ -65,7 +66,8 @@ export function AuthProvider({ children }) {
             }
             return session.user
           })
-          await obtenerPerfil(session.user.id)
+          // Solicitamos el perfil en segundo plano de manera no bloqueante
+          obtenerPerfil(session.user.id)
         } else {
           setObjUsuario(null)
           setObjPerfil(null)
