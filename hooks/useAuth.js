@@ -55,9 +55,16 @@ export function AuthProvider({ children }) {
     // Suscribirse a cambios del estado de autenticacion (signin, signout, token refrescado)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (evento, session) => {
-        setCargando(true)
+        // Evitamos llamar a setCargando(true) en eventos de fondo para impedir parpadeos de UI
+        // y bucles infinitos de renderizado al refrescar tokens.
         if (session?.user) {
-          setObjUsuario(session.user)
+          // Solo actualizamos el estado si el ID del usuario cambio, rompiendo la referencia ciclica
+          setObjUsuario(prevUser => {
+            if (prevUser?.id === session.user.id) {
+              return prevUser
+            }
+            return session.user
+          })
           await obtenerPerfil(session.user.id)
         } else {
           setObjUsuario(null)
@@ -88,7 +95,18 @@ export function AuthProvider({ children }) {
         console.warn('Perfil no encontrado, es posible que el trigger este en proceso:', error.message)
         setObjPerfil(null)
       } else {
-        setObjPerfil(data)
+        // Evitamos re-renders si el contenido del perfil no ha cambiado en absoluto
+        setObjPerfil(prevPerfil => {
+          if (
+            prevPerfil?.id === data.id &&
+            prevPerfil?.nombre === data.nombre &&
+            prevPerfil?.foto_url === data.foto_url &&
+            prevPerfil?.zona_geografica === data.zona_geografica
+          ) {
+            return prevPerfil
+          }
+          return data
+        })
       }
     } catch (error) {
       console.error('Error de red al obtener perfil:', error)
@@ -161,14 +179,17 @@ export function AuthProvider({ children }) {
     setCargando(true)
     setErrorAuth(null)
     try {
-      const { error } = await supabase.auth.signOut()
-      if (error) {
+      // Disparamos signOut de forma asincrona sin await. Si el URL es placeholder
+      // o la conexion es lenta, esto fallara en segundo plano pero no bloqueara
+      // el flujo de salida del usuario en la aplicacion.
+      supabase.auth.signOut().catch(error => {
         console.warn('Advertencia al cerrar sesion en Supabase:', error.message)
-      }
+      })
     } catch (error) {
       console.error('Error de red/servidor al cerrar sesion:', error)
     } finally {
-      // Siempre limpiar el estado local del cliente, garantizando el cierre de sesion en la interfaz
+      // Siempre limpiamos de inmediato los estados locales para garantizar que la
+      // interfaz de usuario responda al instante y redirija.
       setObjUsuario(null)
       setObjPerfil(null)
       setCargando(false)

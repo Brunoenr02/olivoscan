@@ -421,6 +421,16 @@ function ClsLoginPageContent() {
           </form>
         )}
 
+        {/* Enlace para volver a la pagina de inicio */}
+        <div className="pt-4 border-t border-olive-100 text-center">
+          <Link
+            href="/"
+            className="text-xs font-semibold text-olive-600 hover:text-olive-800 transition-colors inline-flex items-center gap-1.5"
+          >
+            <span>&larr; Volver a la página de inicio</span>
+          </Link>
+        </div>
+
       </div>
     </div>
   )
