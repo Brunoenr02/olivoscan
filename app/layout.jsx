@@ -8,20 +8,17 @@
 // RF: RF-009, RF-010
 // ============================================================
 
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Roboto } from 'next/font/google'
 import { AuthProvider } from '@/hooks/useAuth'
 import ClsNavbar from '@/components/ui/Navbar'
 import './globals.css'
 
-// Cargar fuentes Geist desde Google Fonts
-const fuenteGeistSans = Geist({
-  variable: '--font-geist-sans',
+// Cargar fuente Roboto desde Google Fonts
+const fuenteRoboto = Roboto({
+  weight: ['300', '400', '500', '700', '900'],
   subsets: ['latin'],
-})
-
-const fuenteGeistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+  variable: '--font-roboto',
+  display: 'swap',
 })
 
 // Metadatos SEO generales para la aplicacion OlivoScan
@@ -35,7 +32,7 @@ function ClsRootLayout({ children }) {
   return (
     <html
       lang="es"
-      className={`${fuenteGeistSans.variable} ${fuenteGeistMono.variable} h-full antialiased`}
+      className={`${fuenteRoboto.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-olive-50 text-olive-900 font-sans">
         <AuthProvider>

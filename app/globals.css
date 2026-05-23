@@ -11,6 +11,9 @@
 @import "tailwindcss";
 
 @theme {
+  /* Definir Roboto como fuente predeterminada para font-sans */
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+
   /* Paleta de colores personalizados inspirados en el olivar */
   --color-olive-50: #f4f6f0;
   --color-olive-100: #e6ebda;
