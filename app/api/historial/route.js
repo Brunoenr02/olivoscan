@@ -8,6 +8,7 @@
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'
+import { eliminarImagen } from '@/lib/cloudinary'
 
 // GET /api/historial
 // Retorna la lista de diagnosticos del usuario autenticado ordenados por fecha descendente.
@@ -132,7 +133,28 @@ export async function DELETE(request) {
     // Inicializar cliente administrativo de Supabase para saltarse las politicas RLS
     const supabaseAdmin = createClient(urlSupabase, serviceRoleKey)
 
-    // Realizar la eliminacion del registro asegurando que pertenece al usuario autenticado
+    // 3. Consultar el registro antes de borrarlo para extraer la URL de la imagen en Cloudinary
+    const { data: objAnalisis, error: selectError } = await supabaseAdmin
+      .from('analisis')
+      .select('imagen_url')
+      .eq('id', idAnalisis)
+      .eq('usuario_id', user.id)
+      .single()
+
+    if (selectError || !objAnalisis) {
+      console.warn(`No se encontro el analisis con ID: ${idAnalisis} para eliminar.`)
+      return Response.json(
+        { datos: null, error: 'El diagnostico solicitado no existe o no pertenece al usuario.' },
+        { status: 404 }
+      )
+    }
+
+    // 4. Eliminar fisicamente la imagen de Cloudinary
+    if (objAnalisis.imagen_url) {
+      await eliminarImagen(objAnalisis.imagen_url)
+    }
+
+    // 5. Realizar la eliminacion del registro en la base de datos
     const { error: dbError } = await supabaseAdmin
       .from('analisis')
       .delete()
