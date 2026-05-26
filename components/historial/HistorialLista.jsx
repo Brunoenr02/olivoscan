@@ -9,7 +9,7 @@
 // ============================================================
 
 import React, { useState } from 'react'
-import { FileText, Share2, Trash2, Eye, EyeOff, Check, Clipboard } from 'lucide-react'
+import { FileText, Share2, Trash2, Eye, EyeOff, Check, Clipboard, AlertTriangle } from 'lucide-react'
 import { generarPDF } from '@/lib/pdf'
 
 // Colores asociados a cada nivel de severidad para pintar insignias (Badges)
@@ -31,6 +31,9 @@ function ClsHistorialLista({
 
   // Estado local para notificar la copia exitosa del enlace compartido
   const [strCopiaExitoId, setStrCopiaExitoId] = useState(null)
+
+  // Estado local para controlar el analisis seleccionado a eliminar para el modal de confirmacion
+  const [idAnalisisAEliminar, setIdAnalisisAEliminar] = useState(null)
 
   // Alterna la visualizacion de detalles adicionales en la tarjeta (Notas, Recomendaciones)
   function alternarExpansion(id) {
@@ -222,11 +225,7 @@ function ClsHistorialLista({
                   {/* Eliminar */}
                   <button
                     type="button"
-                    onClick={() => {
-                      if (confirm('¿Estás seguro de que deseas eliminar este diagnóstico del historial?')) {
-                        alEliminar(objAnalisis.id)
-                      }
-                    }}
+                    onClick={() => setIdAnalisisAEliminar(objAnalisis.id)}
                     className="p-2.5 sm:p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     title="Eliminar del historial"
                   >
@@ -286,6 +285,48 @@ function ClsHistorialLista({
           </div>
         )
       })}
+      {/* Modal Popup de Confirmacion antes de Eliminar un Analisis */}
+      {idAnalisisAEliminar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
+          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-red-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
+            {/* Icono de Alerta sin emojis */}
+            <div className="flex items-center justify-center w-14 h-14 bg-red-50 text-red-500 rounded-full border border-red-100 shadow-sm">
+              <AlertTriangle className="w-8 h-8" />
+            </div>
+
+            {/* Titulo y Mensaje */}
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-bold text-red-950">
+                ¿Eliminar Diagnóstico?
+              </h3>
+              <p className="text-sm text-olive-750 leading-relaxed">
+                ¿Esta seguro de que desea eliminar este diagnostico del historial? Esta accion no se puede deshacer.
+              </p>
+            </div>
+
+            {/* Botones de Accion */}
+            <div className="flex gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => setIdAnalisisAEliminar(null)}
+                className="flex-1 py-2.5 bg-white hover:bg-olive-50 text-olive-750 text-sm font-semibold rounded-xl border border-olive-200 transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  alEliminar(idAnalisisAEliminar)
+                  setIdAnalisisAEliminar(null)
+                }}
+                className="flex-1 py-2.5 bg-red-500 hover:bg-red-600 active:bg-red-750 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
