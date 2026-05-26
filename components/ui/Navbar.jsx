@@ -14,7 +14,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
-import { Sprout, User, LogOut, History, LayoutDashboard, BookOpen, Menu, X, Bell, AlertTriangle } from 'lucide-react'
+import { Sprout, User, LogOut, History, LayoutDashboard, BookOpen, Menu, X, Bell, AlertTriangle, Activity } from 'lucide-react'
 
 function ClsNavbar() {
   const { objUsuario, objPerfil, cerrarSesion } = useAuth()
@@ -152,6 +152,7 @@ function ClsNavbar() {
   const enlacesNavegacion = [
     { nombre: 'Dashboard', ruta: '/dashboard', icono: LayoutDashboard },
     { nombre: 'Análisis', ruta: '/analisis', icono: Sprout },
+    { nombre: 'Comparar', ruta: '/comparar', icono: Activity },
     { nombre: 'Historial', ruta: '/historial', icono: History },
     { nombre: 'Catálogo', ruta: '/catalogo', icono: BookOpen },
   ]
