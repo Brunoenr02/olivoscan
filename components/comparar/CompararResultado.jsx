@@ -73,18 +73,11 @@ function ClsCompararResultado({
     mensajeEvolucion = `Se detecta una transición en el diagnóstico de la planta. Pasó de "${objAnalisisOriginal.plaga_detectada}" a "${objAnalisisNuevo.plaga_detectada}".`
   }
 
-  // Manejar el submit del formulario de guardado
-  function manejarSubmit(e) {
-    e.preventDefault()
-    setMostrarConfirmacion(true)
-  }
-
   // Confirmar el guardado y llamar al callback
   async function confirmarGuardado() {
     setMostrarConfirmacion(false)
     try {
-      const valorPlagaCorregida = diagnosticoCorrecto === false ? plagaCorregida : null
-      await alGuardarNotas(valorPlagaCorregida, notas)
+      await alGuardarNotas(null, null)
       setMostrarExito(true)
     } catch (error) {
       console.error('Error al confirmar guardado en CompararResultado:', error)
@@ -229,100 +222,26 @@ function ClsCompararResultado({
         </div>
       </div>
 
-      {/* Formulario de Notas y Feedback para el Nuevo Análisis */}
-      <form onSubmit={manejarSubmit} className="bg-white p-6 rounded-2xl border border-olive-100 shadow-sm space-y-6">
-        <div className="space-y-1">
+      {/* Seccion del boton de confirmacion de guardado directo */}
+      <div className="bg-white p-6 rounded-2xl border border-olive-100 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="text-left space-y-1">
           <h4 className="text-sm font-bold text-olive-950">
-            Registro de Campo para el Nuevo Análisis
+            Confirmar y finalizar comparación
           </h4>
-          <p className="text-[11px] text-olive-600">
-            Guarde notas adicionales sobre este estado de seguimiento o valide si el diagnóstico fue acertado.
+          <p className="text-[11px] text-olive-650">
+            Haga clic en Guardar para registrar este análisis de seguimiento en su historial de diagnósticos y finalizar el proceso.
           </p>
         </div>
-
-        <hr className="border-olive-100" />
-
-        {/* Validacion del Diagnostico */}
-        <div className="space-y-3">
-          <label className="text-xs font-bold text-olive-800 flex items-center gap-1.5">
-            <HelpCircle className="w-4 h-4 text-olive-600" />
-            ¿Es correcto el diagnóstico del modelo de IA?
-          </label>
-          <div className="flex gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                setDiagnosticoCorrecto(true)
-                setPlagaCorregida('')
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                diagnosticoCorrecto === true
-                  ? 'bg-olive-600 text-white border-olive-600 shadow-sm'
-                  : 'bg-white text-olive-700 border-olive-200 hover:bg-olive-50'
-              }`}
-            >
-              Sí, es correcto
-            </button>
-            <button
-              type="button"
-              onClick={() => setDiagnosticoCorrecto(false)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                diagnosticoCorrecto === false
-                  ? 'bg-earth-500 text-white border-earth-500 shadow-sm'
-                  : 'bg-white text-olive-700 border-olive-200 hover:bg-olive-50'
-              }`}
-            >
-              No, es incorrecto
-            </button>
-          </div>
-        </div>
-
-        {/* Desplegable si es incorrecto */}
-        {diagnosticoCorrecto === false && (
-          <div className="space-y-2 max-w-md animate-slideDown">
-            <label className="text-[11px] font-bold text-olive-750 block">
-              Seleccione la plaga correcta que observa en las hojas:
-            </label>
-            <select
-              value={plagaCorregida}
-              onChange={(e) => setPlagaCorregida(e.target.value)}
-              required
-              className="w-full px-3 py-2 text-xs bg-white border border-olive-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-500/25 transition-all text-olive-900 font-medium"
-            >
-              <option value="" disabled>Seleccione una opción...</option>
-              {OPCIONES_PLAGAS.map((plaga) => (
-                <option key={plaga} value={plaga}>{plaga}</option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Notas de Campo */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-olive-800 block">
-            Notas de campo de seguimiento (opcional)
-          </label>
-          <textarea
-            rows={4}
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-            placeholder="Escriba aquí los tratamientos aplicados, riego, clima o cualquier observación relevante sobre la hoja analizada..."
-            className="w-full p-4 text-xs bg-olive-50/20 border border-olive-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-500/25 transition-all text-olive-950 font-medium placeholder-olive-400 leading-relaxed"
-          ></textarea>
-        </div>
-
-        {/* Boton Guardar */}
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={cargandoGuardado || (diagnosticoCorrecto === false && !plagaCorregida)}
-            className="px-6 py-3 bg-olive-500 hover:bg-olive-600 disabled:bg-olive-300 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            {cargandoGuardado ? 'Guardando...' : 'Guardar y Finalizar'}
-          </button>
-        </div>
-      </form>
+        <button
+          type="button"
+          onClick={() => setMostrarConfirmacion(true)}
+          disabled={cargandoGuardado}
+          className="px-6 py-3 bg-olive-500 hover:bg-olive-600 disabled:bg-olive-300 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
+        >
+          <Save className="w-4 h-4" />
+          {cargandoGuardado ? 'Guardando...' : 'Guardar y Finalizar'}
+        </button>
+      </div>
 
       {/* ============================================================ */}
       {/* MODAL POPUP: CONFIRMACIÓN DE GUARDADO (Estilo premium sin emojis) */}
