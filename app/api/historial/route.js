@@ -1,8 +1,8 @@
 // ============================================================
 // ARCHIVO: app/api/historial/route.js
 // MODULO: Historial
-// DESCRIPCION: Endpoint GET para obtener el historial de analisis
-//              realizados por el usuario autenticado.
+// DESCRIPCION: Endpoints GET y DELETE para obtener y eliminar
+//              el historial de analisis del usuario.
 // SPRINT: 4
 // RF: RF-005
 // ============================================================
@@ -71,3 +71,91 @@ export async function GET(request) {
     )
   }
 }
+
+// DELETE /api/historial
+// Elimina un diagnostico del historial si pertenece al usuario autenticado.
+// Recibe el ID del analisis en los query params.
+// Devuelve el objeto del analisis eliminado o un mensaje de error.
+export async function DELETE(request) {
+  try {
+    // 1. Validar autenticacion mediante Token Bearer
+    const authHeader = request.headers.get('authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
+        { status: 401 }
+      )
+    }
+
+    const token = authHeader.split(' ')[1]
+    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+    if (!serviceRoleKey) {
+      console.error('Error: SUPABASE_SERVICE_ROLE_KEY no esta configurada en el servidor.')
+      return Response.json(
+        { datos: null, error: 'Configuracion de seguridad incompleta en el servidor.' },
+        { status: 500 }
+      )
+    }
+
+    // Inicializar cliente temporal de Supabase con el token del usuario para validar su sesion
+    const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    })
+
+    // Validar token y obtener informacion del usuario activo
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser()
+    if (authError || !user) {
+      return Response.json(
+        { datos: null, error: 'Token invalido o sesion expirada.' },
+        { status: 401 }
+      )
+    }
+
+    // 2. Obtener el ID del analisis a eliminar desde los parametros de la URL
+    const { searchParams } = new URL(request.url)
+    const idAnalisis = searchParams.get('id')
+
+    if (!idAnalisis) {
+      return Response.json(
+        { datos: null, error: 'Falta el identificador unico del analisis.' },
+        { status: 400 }
+      )
+    }
+
+    // Inicializar cliente administrativo de Supabase para saltarse las politicas RLS
+    const supabaseAdmin = createClient(urlSupabase, serviceRoleKey)
+
+    // Realizar la eliminacion del registro asegurando que pertenece al usuario autenticado
+    const { error: dbError } = await supabaseAdmin
+      .from('analisis')
+      .delete()
+      .eq('id', idAnalisis)
+      .eq('usuario_id', user.id)
+
+    if (dbError) {
+      console.error('Error al eliminar el analisis de la base de datos:', dbError)
+      return Response.json(
+        { datos: null, error: 'Error al eliminar el analisis de la base de datos.' },
+        { status: 500 }
+      )
+    }
+
+    // 3. Retornar respuesta exitosa con el id del analisis eliminado
+    return Response.json({ datos: { id: idAnalisis }, error: null })
+
+  } catch (error) {
+    console.error('Error critico en DELETE /api/historial:', error)
+    return Response.json(
+      { datos: null, error: 'Ocurrio un error inesperado al eliminar el analisis.' },
+      { status: 500 }
+    )
+  }
+}
+

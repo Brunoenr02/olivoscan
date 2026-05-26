@@ -69,19 +69,28 @@ export function useHistorial() {
     setCargando(true)
     setErrorHistorial(null)
     try {
-      // Eliminar el registro directamente de la tabla en Supabase.
-      // Las politicas RLS impediran borrar registros pertenecientes a otros usuarios.
-      const { error: dbError } = await supabase
-        .from('analisis')
-        .delete()
-        .eq('id', idAnalisis)
-
-      if (dbError) {
-        console.error('Error de Supabase al eliminar analisis:', dbError)
-        throw new Error('No se pudo eliminar el registro en el servidor.')
+      // 1. Extraer la sesion activa de Supabase para adjuntar el access_token
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      
+      if (sessionError || !session) {
+        throw new Error('Debe iniciar sesión para realizar esta operación.')
       }
 
-      // Actualizar la lista en el estado local de forma optimista
+      // 2. Realizar peticion DELETE al API Route de historial para eliminar en DB de forma segura
+      const response = await fetch(`/api/historial?id=${idAnalisis}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      })
+
+      const resJson = await response.json()
+
+      if (!response.ok || resJson.error) {
+        throw new Error(resJson.error || 'Ocurrió un error inesperado al eliminar el análisis.')
+      }
+
+      // 3. Actualizar la lista en el estado local de forma optimista
       setObjAnalisisLista((prevLista) => prevLista.filter((item) => item.id !== idAnalisis))
 
     } catch (error) {

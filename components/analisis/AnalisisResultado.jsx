@@ -48,6 +48,8 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
 
       // Invocar la funcion del hook useAnalisis para persistir en Supabase
       await guardarFeedbackHook(objAnalisis.id, valorPlagaCorregida, notas)
+      
+      // Activar el estado de exito para desplegar el modal popup
       setGuardadoExitoso(true)
     } catch (error) {
       console.error('Error al guardar retroalimentacion en componente:', error)
@@ -256,6 +258,40 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
           </div>
         </form>
       </div>
+
+      {/* Modal Popup de Confirmacion de Guardado Exitoso */}
+      {guardadoExitoso && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
+          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-150 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
+            {/* Icono de Confirmacion sin emojis */}
+            <div className="flex items-center justify-center w-14 h-14 bg-olive-50 text-olive-500 rounded-full border border-olive-100 shadow-sm">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+
+            {/* Titulo y Mensaje */}
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-bold text-olive-950">
+                Guardado Exitoso
+              </h3>
+              <p className="text-sm text-olive-750 leading-relaxed">
+                El diagnostico y tus notas de campo han sido registrados correctamente en el historial.
+              </p>
+            </div>
+
+            {/* Accion de Aceptar y Redireccionar */}
+            <button
+              type="button"
+              onClick={() => {
+                setGuardadoExitoso(false)
+                onReiniciar()
+              }}
+              className="w-full py-3 bg-olive-500 hover:bg-olive-600 active:bg-olive-750 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
+            >
+              Aceptar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

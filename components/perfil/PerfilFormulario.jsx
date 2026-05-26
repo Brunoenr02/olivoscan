@@ -22,6 +22,9 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
   const [mensajeExito, setMensajeExito] = useState(null)
   const [estaCargando, setEstaCargando] = useState(false)
 
+  // Estado local para controlar la visibilidad del modal de confirmacion
+  const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
+
   // Cargar datos actuales del perfil cuando esten disponibles
   useEffect(() => {
     if (objPerfil) {
@@ -30,17 +33,25 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
     }
   }, [objPerfil])
 
-  // Manejar el envio del formulario de actualizacion
-  async function manejarGuardarPerfil(evento) {
+  // Manejar el envio del formulario de actualizacion (abre el popup de confirmacion)
+  function manejarGuardarPerfil(evento) {
     evento.preventDefault()
     setMensajeError(null)
     setMensajeExito(null)
 
-    if (!nombre) {
+    // Validacion previa al guardado
+    if (!nombre.trim()) {
       setMensajeError('El nombre no puede estar vacio.')
       return
     }
 
+    // Abrir modal de confirmacion
+    setMostrarConfirmacion(true)
+  }
+
+  // Ejecutar la actualizacion del perfil tras confirmar la accion en el popup
+  async function confirmarYGuardarPerfil() {
+    setMostrarConfirmacion(false)
     setEstaCargando(true)
     try {
       await actualizarPerfil(nombre, zonaGeografica)
@@ -128,6 +139,46 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
           </button>
         </div>
       </form>
+
+      {/* Modal Popup de Confirmacion antes de Guardar */}
+      {mostrarConfirmacion && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
+          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-150 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
+            {/* Icono del Perfil sin emojis */}
+            <div className="flex items-center justify-center w-14 h-14 bg-olive-50 text-olive-500 rounded-full border border-olive-100 shadow-sm">
+              <User className="w-8 h-8" />
+            </div>
+
+            {/* Titulo y Mensaje */}
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-bold text-olive-950">
+                Confirmar Cambios
+              </h3>
+              <p className="text-sm text-olive-750 leading-relaxed">
+                ¿Esta seguro de que desea guardar las modificaciones realizadas en su perfil?
+              </p>
+            </div>
+
+            {/* Botones de Accion */}
+            <div className="flex gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => setMostrarConfirmacion(false)}
+                className="flex-1 py-2.5 bg-white hover:bg-olive-50 text-olive-750 text-sm font-semibold rounded-xl border border-olive-200 transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmarYGuardarPerfil}
+                className="flex-1 py-2.5 bg-olive-500 hover:bg-olive-600 active:bg-olive-750 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+              >
+                Confirmar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
