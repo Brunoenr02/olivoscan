@@ -232,7 +232,8 @@ function ClsNavbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-olive-100 shadow-sm">
+    <>
+      <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-olive-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           {/* Lado izquierdo: Logotipo y enlaces para pantallas grandes */}
@@ -447,51 +448,52 @@ function ClsNavbar() {
           )}
         </div>
       )}
+    </nav>
 
-      {/* Modal Popup de Confirmacion antes de Salir */}
-      {mostrarConfirmarSalir && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
-          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-earth-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
-            {/* Icono de Salida sin emojis */}
-            <div className="flex items-center justify-center w-14 h-14 bg-earth-50 text-earth-500 rounded-full border border-earth-100 shadow-sm">
-              <LogOut className="w-8 h-8" />
-            </div>
+    {/* Modal Popup de Confirmacion antes de Salir */}
+    {mostrarConfirmarSalir && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
+        <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-earth-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
+          {/* Icono de Salida sin emojis */}
+          <div className="flex items-center justify-center w-14 h-14 bg-earth-50 text-earth-500 rounded-full border border-earth-100 shadow-sm">
+            <LogOut className="w-8 h-8" />
+          </div>
 
-            {/* Titulo y Mensaje */}
-            <div className="text-center space-y-2">
-              <h3 className="text-xl font-bold text-earth-900">
-                Cerrar Sesión
-              </h3>
-              <p className="text-sm text-olive-750 leading-relaxed">
-                ¿Esta seguro de que desea salir y cerrar su sesion actual en OlivoScan?
-              </p>
-            </div>
+          {/* Titulo y Mensaje */}
+          <div className="text-center space-y-2">
+            <h3 className="text-xl font-bold text-earth-900">
+              Cerrar Sesión
+            </h3>
+            <p className="text-sm text-olive-750 leading-relaxed">
+              ¿Esta seguro de que desea salir y cerrar su sesion actual en OlivoScan?
+            </p>
+          </div>
 
-            {/* Botones de Accion */}
-            <div className="flex gap-3 w-full">
-              <button
-                type="button"
-                onClick={() => setMostrarConfirmarSalir(false)}
-                className="flex-1 py-2.5 bg-white hover:bg-olive-50 text-olive-750 text-sm font-semibold rounded-xl border border-olive-200 transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMostrarConfirmarSalir(false)
-                  manejarCierreSesion()
-                }}
-                className="flex-1 py-2.5 bg-earth-500 hover:bg-earth-600 active:bg-earth-750 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
-              >
-                Salir
-              </button>
-            </div>
+          {/* Botones de Accion */}
+          <div className="flex gap-3 w-full">
+            <button
+              type="button"
+              onClick={() => setMostrarConfirmarSalir(false)}
+              className="flex-1 py-2.5 bg-white hover:bg-olive-50 text-olive-750 text-sm font-semibold rounded-xl border border-olive-200 transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMostrarConfirmarSalir(false)
+                manejarCierreSesion()
+              }}
+              className="flex-1 py-2.5 bg-earth-500 hover:bg-earth-600 active:bg-earth-750 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              Salir
+            </button>
           </div>
         </div>
-      )}
-    </nav>
-  )
+      </div>
+    )}
+  </>
+)
 }
 
 export default ClsNavbar
