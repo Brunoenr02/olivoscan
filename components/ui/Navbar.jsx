@@ -27,7 +27,8 @@ function ClsNavbar() {
   // Estados para notificaciones
   const [notificaciones, setNotificaciones] = useState([])
   const [dropdownNotifAbierto, setDropdownNotifAbierto] = useState(false)
-  const dropdownRef = useRef(null)
+  const dropdownRefDesktop = useRef(null)
+  const dropdownRefMobile = useRef(null)
 
   // Estado local para el modal de confirmacion de salida de sesion
   const [mostrarConfirmarSalir, setMostrarConfirmarSalir] = useState(false)
@@ -107,7 +108,10 @@ function ClsNavbar() {
   // Escuchar clicks externos para cerrar el dropdown de notificaciones
   useEffect(() => {
     function manejarClickAfuera(evento) {
-      if (dropdownRef.current && !dropdownRef.current.contains(evento.target)) {
+      const clickEnDesktop = dropdownRefDesktop.current && dropdownRefDesktop.current.contains(evento.target)
+      const clickEnMobile = dropdownRefMobile.current && dropdownRefMobile.current.contains(evento.target)
+      
+      if (!clickEnDesktop && !clickEnMobile) {
         setDropdownNotifAbierto(false)
       }
     }
@@ -273,7 +277,7 @@ function ClsNavbar() {
             {objUsuario ? (
               <div className="flex items-center gap-3">
                 {/* Campana de Notificaciones */}
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative" ref={dropdownRefDesktop}>
                   <button
                     onClick={() => setDropdownNotifAbierto(!dropdownNotifAbierto)}
                     className={`p-2 text-olive-750 hover:bg-olive-50 hover:text-olive-950 rounded-full relative transition-all cursor-pointer ${
@@ -341,7 +345,7 @@ function ClsNavbar() {
           {/* Boton de menu para dispositivos moviles */}
           <div className="flex items-center gap-2 md:hidden">
             {objUsuario && (
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative" ref={dropdownRefMobile}>
                 <button
                   onClick={() => setDropdownNotifAbierto(!dropdownNotifAbierto)}
                   className="p-2 text-olive-750 hover:bg-olive-50 hover:text-olive-950 rounded-full relative transition-all cursor-pointer"
