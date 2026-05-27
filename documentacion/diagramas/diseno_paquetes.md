@@ -1,123 +1,192 @@
 # Diseño de Software — Diagrama de Paquetes de la Estructura Implementada
 
-Este documento detalla en **lenguaje técnico** ("cómo está construido" por dentro) el Diagrama de Paquetes físico del software, representando fielmente la estructura de carpetas implementada en **OlivoScan** y las dependencias de importación entre ellas.
+Este documento detalla en **lenguaje técnico** la arquitectura modular física del software, representando la estructura de carpetas implementada en **OlivoScan** y las dependencias de importación entre ellas, estructuradas bajo un modelo de 5 capas.
 
 ---
 
-## 1. Estructura de Paquetes e Importaciones (Lenguaje Técnico)
+## 1. Estructura de Paquetes y Capas de Software
 
-La arquitectura de la aplicación en Next.js (App Router) se descompone en cinco paquetes técnicos principales, cada uno con responsabilidades específicas:
+La arquitectura de la aplicación en Next.js se descompone en cinco capas lógicas y físicas de software para garantizar el desacoplamiento de la interfaz con los servicios externos:
 
-1. **Paquete `app` (App Router y Controladores de Ruta)**: 
-   - **Frontend Pages**: Maneja el enrutamiento y sirve como punto de entrada de cada vista.
-   - **Backend API Routes (`app/api/`)**: Actúa como la capa de controladores backend, exponiendo endpoints HTTP (REST) que procesan las peticiones del frontend.
-2. **Paquete `components` (Capa de Presentación React)**:
-   - Contiene componentes especializados divididos por módulo (`analisis`, `catalogo`, `dashboard`, `perfil`, `historial`) y componentes generales (`ui`).
-3. **Paquete `hooks` (Capa de Lógica de Presentación y Estado)**:
-   - Contiene hooks personalizados (`useAuth`, `useAnalisis`) que encapsulan el estado reactivo, aíslan la lógica del UI y realizan peticiones a la API.
-4. **Paquete `lib` (Capa de Integración y Servicios)**:
-   - Contiene las librerías de infraestructura y configuración de SDKs externos (Supabase, Cloudinary, Hugging Face, IA Generativa). Aísla la lógica técnica del backend/frontend de Next.js de los proveedores de servicios en la nube.
-5. **Paquete `public` (Capa de Recursos Estáticos)**:
-   - Almacena las imágenes locales y archivos estáticos requeridos por el navegador.
+* **Capa 1: Enrutamiento e Inyección (`app/`)**: Define las páginas de frontend y enruta las vistas principales de la aplicación.
+* **Capa 2: Componentes UI de Presentación (`components/`)**: Elementos visuales modulares y reutilizables en React clasificados por módulo de negocio.
+* **Capa 3: Lógica de Presentación y Estado (`hooks/`)**: Hooks personalizados encargados del estado reactivo de la UI y del envío de peticiones REST al servidor.
+* **Capa 4: Controladores de Negocio Backend (`app/api/`)**: API Routes que actúan como controladores backend, aislando los tokens y claves del cliente.
+* **Capa 5: Adaptadores de Infraestructura (`lib/`)**: Adaptadores y clientes locales para consumir APIs y servicios de terceros.
+* **Capa Transversal (Seguridad)**: Control de accesos de sesión y políticas RLS.
+* **Infraestructura Externa**: Microservicios en la nube y base de datos relacional.
 
 ---
 
 ## 2. Diagrama de Paquetes Técnico (PlantUML)
 
-A continuación, se define el diagrama de paquetes que muestra las dependencias y el flujo de llamadas entre los directorios del proyecto.
+A continuación se define el diagrama de paquetes técnico que representa la estructura implementada en el proyecto con sus 5 capas de software:
 
 ```plantuml
-@startuml "Diagrama de Paquetes Implementado"
-skinparam packageStyle rect
-skinparam handwritten false
-skinparam roundcorner 5
+@startuml "Diagrama de Paquetes Técnico de 5 Capas - OlivoScan"
+skinparam packageStyle rectangle
+skinparam roundcorner 10
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
 
-' Colores técnicos
+' ── PALETA DE COLORES ORDENADA POR CAPAS ─────────────────
 skinparam package {
-    BackgroundColor<<Carpeta>> #FFFFFF
-    BorderColor<<Carpeta>> #37474F
-    ArrowColor #263238
+    BackgroundColor<<capa1>>     #E3F2FD  ' Capa 1: Celeste
+    BorderColor<<capa1>>         #0D47A1
+    FontColor<<capa1>>           #0D47A1
+
+    BackgroundColor<<capa2>>     #F3E5F5  ' Capa 2: Morado
+    BorderColor<<capa2>>         #4A148C
+    FontColor<<capa2>>           #4A148C
+
+    BackgroundColor<<capa3>>     #E0F2F1  ' Capa 3: Verde/Menta
+    BorderColor<<capa3>>         #004D40
+    FontColor<<capa3>>           #004D40
+
+    BackgroundColor<<capa4>>     #FFF8E1  ' Capa 4: Amarillo/Crema
+    BorderColor<<capa4>>         #F57F17
+    FontColor<<capa4>>           #F57F17
+
+    BackgroundColor<<capa5>>     #FBE9E7  ' Capa 5: Naranja/Salmón
+    BorderColor<<capa5>>         #D84315
+    FontColor<<capa5>>           #D84315
+
+    BackgroundColor<<transversal>> #FCE4EC ' Transversal: Rosa
+    BorderColor<<transversal>>   #880E4F
+    FontColor<<transversal>>     #880E4F
+
+    BackgroundColor<<externa>>   #ECEFF1  ' Externa: Gris
+    BorderColor<<externa>>       #37474F
+    FontColor<<externa>>         #37474F
 }
 
-package "olivoscan/ (Raíz del Proyecto)" as Raiz {
+skinparam arrow {
+    Color #546E7A
+    FontColor #37474F
+    FontSize 10
+}
 
-    ' Capa de Presentación (Frontend Pages)
-    package "app/ (Páginas del Enrutador)" as AppFolder <<Carpeta>> #ECEFF1 {
-        package "app/login" as AppLogin
-        package "app/analisis" as AppAnalisis
-        package "app/historial" as AppHistorial
-        package "app/catalogo" as AppCatalogo
-        package "app/dashboard" as AppDashboard
-        package "app/perfil" as AppPerfil
-        file "page.jsx (Home)" as PageHome
+' ── ESTRUCTURA DEL SISTEMA OLIVOSCAN ───────────────────────
+rectangle "Arquitectura de 5 Capas — OlivoScan" #F9FBE7 {
+
+    ' Capa 1: Enrutamiento y Presentación
+    package "Capa 1: Enrutamiento e Inyección\n(app/) — Next.js App Router" as Capa1 <<capa1>> {
+        package "app/login (Vista)" as AppLogin
+        package "app/dashboard (Vista)" as AppDashboard
+        package "app/analisis (Vista)" as AppAnalisis
+        package "app/historial (Vista)" as AppHistorial
+        package "app/catalogo (Vista)" as AppCatalogo
+        package "app/perfil (Vista)" as AppPerfil
+        package "app/comparar (Vista)" as AppComparar
         file "layout.jsx (Global)" as LayoutGlobal
+        file "page.jsx (Inicio)" as PageHome
     }
 
-    ' Capa de Controladores (Backend API)
-    package "app/api/ (Endpoints REST)" as APIFolder <<Carpeta>> #FFF9C4 {
-        package "api/auth" as APIAuth
-        package "api/analisis" as APIAnalisis
-        package "api/historial" as APIHistorial
-        package "api/catalogo" as APICatalogo
-        package "api/dashboard" as APIDashboard
-        package "api/notificaciones" as APINotif
+    ' Capa 2: Componentes UI de Presentación
+    package "Capa 2: Componentes UI de Presentación\n(components/) — React Components" as Capa2 <<capa2>> {
+        package "components/ui (Navbar, Button, Card, Badge)" as CompUI
+        package "components/analisis (SubirImagen, Resultado, Notas)" as CompAnalisis
+        package "components/historial (Lista, Filtros)" as CompHistorial
+        package "components/catalogo (Ficha, Alerta)" as CompCatalogo
+        package "components/dashboard (Resumen, Gráfico)" as CompDashboard
+        package "components/perfil (Formulario, Contraseña)" as CompPerfil
+        package "components/comparar (Seleccion, Evolucion)" as CompComparar
     }
 
-    ' Capa de Componentes de Interfaz de Usuario
-    package "components/ (Componentes React)" as ComponentsFolder <<Carpeta>> #E8F5E9 {
-        package "components/ui" as CompUI
-        package "components/analisis" as CompAnalisis
-        package "components/historial" as CompHistorial
-        package "components/catalogo" as CompCatalogo
-        package "components/dashboard" as CompDashboard
-        package "components/perfil" as CompPerfil
+    ' Capa 3: Lógica de Presentación y Estado
+    package "Capa 3: Lógica de Presentación y Estado\n(hooks/) — Custom Hooks" as Capa3 <<capa3>> {
+        file "useAuth.js (Sesión y Perfil)" as HookAuth
+        file "useAnalisis.js (Inferencia y Feedback)" as HookAnalisis
+        file "useHistorial.js (Búsqueda y Filtros)" as HookHistorial
     }
 
-    ' Capa de Estado Reactivo y Custom Hooks
-    package "hooks/ (Hooks de Estado)" as HooksFolder <<Carpeta>> #E0F2F1 {
-        file "useAuth.js" as HookAuth
-        file "useAnalisis.js" as HookAnalisis
+    ' Capa 4: Controladores Backend
+    package "Capa 4: Controladores de Negocio Backend\n(app/api/) — Next.js API Routes" as Capa4 <<capa4>> {
+        package "api/auth (Login/Registro)" as APIAuth
+        package "api/analisis (Inferencia y Cloudinary)" as APIAnalisis
+        package "api/historial (Historial y Borrado)" as APIHistorial
+        package "api/catalogo (Fichas)" as APICatalogo
+        package "api/dashboard (Métricas)" as APIDashboard
+        package "api/notificaciones (Alertas)" as APINotif
     }
 
-    ' Capa de Integraciones y Clientes
-    package "lib/ (Servicios de Infraestructura)" as LibFolder <<Carpeta>> #E1BEE7 {
-        file "supabase.js" as LibSupabase
-        file "cloudinary.js" as LibCloudinary
-        file "huggingface.js" as LibHF
-        file "ia-generativa.js" as LibIAGen
+    ' Capa 5: Adaptadores de Infraestructura
+    package "Capa 5: Adaptadores de Infraestructura\n(lib/) — Services & Clients" as Capa5 <<capa5>> {
+        file "supabase.js (Cliente DB/Auth)" as LibSupabase
+        file "cloudinary.js (Gestión de Media)" as LibCloudinary
+        file "huggingface.js (Conexión YOLOv8)" as LibHF
+        file "ia-generativa.js (Claude / OpenAI)" as LibIAGen
+        file "pdf.js (Generador jsPDF)" as LibPDF
     }
 }
 
-' ---- REGELAS DE DEPENDENCIAS E IMPORTACIONES (Acoplamiento) ----
+' Capa Transversal (Seguridad)
+package "Capa Transversal: Seguridad\n(Auth Check & RLS)" as CapaTrans <<transversal>> {
+    file "Session Guard & RLS Policies" as SecurityCheck
+}
 
-' Las páginas del enrutador importan componentes específicos y globales (UI)
-AppFolder ..> ComponentsFolder : "<<use>>"
-AppLogin ..> CompUI
+' Infraestructura Externa (Servicios Nube)
+package "Infraestructura Externa (Cloud Services)" as InfraExt <<externa>> {
+    node "Supabase Auth (SSO)" as ExtAuth
+    node "PostgreSQL DB" as ExtDB
+    node "Cloudinary CDN" as ExtCloudinary
+    node "Hugging Face Spaces (YOLOv8)" as ExtYOLO
+    node "OpenAI / Claude API" as ExtLLM
+    node "Resend SMTP Server" as ExtResend
+}
+
+' ── ORDENACIÓN VISUAL (Hidden links para centrar verticalmente) ──
+Capa1 -[hidden]down-> Capa2
+Capa2 -[hidden]down-> Capa3
+Capa3 -[hidden]down-> Capa4
+Capa4 -[hidden]down-> Capa5
+
+' ── RELACIONES E IMPORTACIONES ──────────────────────────
+
+' Frontend: Capa 1 -> Capa 2
+Capa1 ..> Capa2 : "«importa vistas»"
 AppAnalisis ..> CompAnalisis
 AppHistorial ..> CompHistorial
 AppCatalogo ..> CompCatalogo
 AppDashboard ..> CompDashboard
 AppPerfil ..> CompPerfil
+AppComparar ..> CompComparar
+LayoutGlobal ..> CompUI
 
-' Las páginas del enrutador y componentes utilizan hooks de estado reactivo
-AppFolder ..> HooksFolder : "<<use>>"
-ComponentsFolder ..> HooksFolder : "<<use>>"
+' Frontend: Capa 2 -> Capa 3
+Capa2 ..> Capa3 : "«usa hooks para lógica»"
+CompUI ..> HookAuth
+CompAnalisis ..> HookAnalisis
+CompHistorial ..> HookHistorial
+CompPerfil ..> HookAuth
 
-' Los Hooks llaman a las rutas API (vía fetch) y configuran clientes locales
-HooksFolder ..> APIFolder : "<<calls HTTP>>"
-HookAuth ..> LibSupabase : "<<import>>"
+' Comunicación Frontend-Backend: Capa 3 -> Capa 4
+Capa3 ..> Capa4 : "«fetch HTTP REST / JSON»"
 
-' Las API Routes importan librerías en lib/ para interactuar con bases de datos y servicios de terceros
-APIFolder ..> LibFolder : "<<import>>"
+' Backend: Capa 4 -> Capa 5
+Capa4 ..> Capa5 : "«importa adaptadores»"
 APIAuth ..> LibSupabase
 APIAnalisis ..> LibSupabase
 APIAnalisis ..> LibCloudinary
 APIAnalisis ..> LibHF
 APIAnalisis ..> LibIAGen
 APIHistorial ..> LibSupabase
-APICatalogo ..> LibSupabase
-APIDashboard ..> LibSupabase
+APIHistorial ..> LibCloudinary
 APINotif ..> LibSupabase
+
+' Infraestructura: Capa 5 -> Cloud Services
+Capa5 ...> InfraExt : "«conecta vía HTTPS / SDK»"
+LibSupabase --> ExtAuth
+LibSupabase --> ExtDB
+LibCloudinary --> ExtCloudinary
+LibHF --> ExtYOLO
+LibIAGen --> ExtLLM
+
+' Transversal y Seguridad
+CapaTrans ..> Capa1 : "«controla rutas»"
+CapaTrans ..> Capa5 : "«valida JWT y RLS»"
+SecurityCheck --> ExtAuth
 
 @enduml
 ```
