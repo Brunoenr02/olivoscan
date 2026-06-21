@@ -190,17 +190,25 @@ function ClsCatalogoPage() {
             ? 'La nueva plaga se ha registrado correctamente.'
             : 'La ficha tecnica se ha actualizado correctamente.'
         )
+        const formEl = document.getElementById('form-edicion-plaga')
+        if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
+        
         await cargarCatalogo()
         setTimeout(() => {
           setPlagaEditando(null)
           setCreandoNuevaPlaga(false)
         }, 1200)
       } else {
-        setMensajeErrorEdicion(data.error || 'No se pudo guardar la informacion.')
+        console.error('Error al guardar en el servidor:', data)
+        setMensajeErrorEdicion(`Error ${res.status}: ${data.error || 'No se pudo guardar la informacion.'}`)
+        const formEl = document.getElementById('form-edicion-plaga')
+        if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
       }
     } catch (error) {
-      console.error('Error al guardar edicion:', error)
-      setMensajeErrorEdicion('Error de red al conectar con el servidor.')
+      console.error('Error de red al guardar edicion:', error)
+      setMensajeErrorEdicion(`Error de red al conectar con el servidor: ${error.message || error}`)
+      const formEl = document.getElementById('form-edicion-plaga')
+      if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setGuardandoEdicion(false)
     }
