@@ -1,92 +1,121 @@
 # Diseño de Base de Datos — Diagrama de Entidad - Relación (DER)
 
-Este documento presenta en **lenguaje técnico** el Diagrama de Entidad-Relación (ERD) físico de la base de datos PostgreSQL de **Supabase**, detallando las tablas, llaves primarias, foráneas, tipos de datos y cardinalidades implementadas.
+Este documento presenta en **lenguaje técnico** el Diagrama de Entidad-Relación (ERD) físico de la base de datos PostgreSQL de **Supabase** para **OlivoScan**. Detalla las tablas, llaves primarias y foráneas, tipos de datos, restricciones físicas (constraints), triggers y políticas de **RLS (Row Level Security)** que garantizan la integridad y la seguridad del sistema.
 
 ---
 
-## 1. Descripción de las Entidades y Relaciones (Lenguaje Técnico)
+## 1. Definición del Esquema y Políticas RLS (Lenguaje Técnico)
 
-El modelo de datos de **OlivoScan** está estructurado sobre la base de datos relacional de Supabase (PostgreSQL) y consta de cuatro tablas principales y una tabla del esquema nativo de autenticación de Supabase:
+El modelo de persistencia de **OlivoScan** está compuesto por cinco tablas principales distribuidas en dos esquemas de PostgreSQL (`auth` y `public`):
 
 1. **`auth.users` (Esquema Interno de Supabase Auth)**:
-   - Administra el registro de usuarios, correos, hash de contraseñas y metadatos JWT.
+   * **Propósito**: Gestionar credenciales, cifrado de contraseñas y tokens JWT.
+   * **Campos clave**: `id (uuid, PK)`, `email (text)`, `created_at (timestamp)`.
 2. **`public.usuarios` (Perfil Público)**:
-   - Almacena información complementaria del usuario (nombre, foto de perfil en Cloudinary y su zona geográfica para alertas de plagas). Tiene una relación **1 a 1** con `auth.users` mediante un trigger PostgreSQL (`on_auth_user_created`).
-3. **`public.analisis` (Registro de Inferencia)**:
-   - Almacena el histórico de los diagnósticos de hojas de olivo. Tiene una relación **1 a N** con `public.usuarios` (un usuario realiza muchos análisis, un análisis pertenece a un único usuario).
-4. **`public.notificaciones` (Avisos de Sistema)**:
-   - Almacena alertas preventivas y confirmaciones de análisis para cada agricultor. Posee una relación **1 a N** con `public.usuarios` (un usuario recibe muchas notificaciones, una notificación es individual para un usuario).
-5. **`public.plagas_catalogo` (Biblioteca de Plagas)**:
-   - Tabla maestra de consulta para el catálogo educativo de plagas y prevención fitosanitaria. Es independiente de los registros de usuario, aunque se relaciona semánticamente con `analisis.plaga_detectada`.
+   * **Propósito**: Almacena el perfil visible del agricultor y su ubicación para las alertas estacionales.
+   * **Seguridad (RLS)**:
+     * *Select*: `auth.uid() = id` (solo lectura propia).
+     * *Update*: `auth.uid() = id` (solo modificación propia).
+   * **Relación**: 1-a-1 con `auth.users` mediante trigger reactivo.
+3. **`public.analisis` (Histórico de Inferencia e IA)**:
+   * **Propósito**: Almacena la telemetría de imágenes subidas a Cloudinary, resultados del modelo YOLOv8, sugerencias fitosanitarias de la IA generativa y feedback del usuario.
+   * **Seguridad (RLS)**:
+     * *Select / Insert / Update*: `auth.uid() = usuario_id` (aislamiento completo por agricultor).
+4. **`public.notificaciones` (Mensajería y Alertas)**:
+   * **Propósito**: Canal de notificaciones push/in-app para avisar sobre análisis finalizados o alertas biológicas.
+   * **Seguridad (RLS)**:
+     * *Select / Insert / Update*: `auth.uid() = usuario_id`.
+5. **`public.plagas_catalogo` (Biblioteca Fitosanitaria)**:
+   * **Propósito**: Tabla maestra de fichas técnicas para consulta y educación agrónoma.
+   * **Seguridad (RLS)**:
+     * *Select / Insert*: `auth.role() = 'authenticated'` (lectura/escritura abierta a todo usuario registrado).
 
 ---
 
-## 2. Diagrama de Entidad - Relación (PlantUML)
+## 2. Diagrama de Entidad - Relación Técnico (PlantUML)
 
-A continuación, se define el diagrama ERD en sintaxis PlantUML utilizando la notación *Crow's Foot* para representar las cardinalidades exactas.
+A continuación, se define el diagrama ERD físico en sintaxis PlantUML, coloreado de manera consistente con el diseño de módulos y componentes del sistema:
 
 ```plantuml
-@startuml "Diagrama Entidad Relación OlivoScan"
+@startuml "Diagrama Entidad Relación Completo - OlivoScan"
 
 ' Estilos generales del diagrama ERD
 !theme plain
-skinparam roundcorner 5
+skinparam roundcorner 10
 skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+' Colores de bordes y fondos por tabla
 skinparam class {
-    BackgroundColor #FFFFFF
-    BorderColor #37474F
-    ArrowColor #546E7A
+    BackgroundColor<<auth>> #FFF8E1
+    BorderColor<<auth>> #F9A825
+    
+    BackgroundColor<<usuarios>> #E3F2FD
+    BorderColor<<usuarios>> #1565C0
+    
+    BackgroundColor<<analisis>> #E8F5E9
+    BorderColor<<analisis>> #388E3C
+    
+    BackgroundColor<<notificaciones>> #FCE4EC
+    BorderColor<<notificaciones>> #C62828
+    
+    BackgroundColor<<catalogo>> #F3E5F5
+    BorderColor<<catalogo>> #7B1FA2
 }
 
-' Definición de Entidades
-entity "auth.users (Supabase Auth)" as UsersAuth {
-    * id : uuid <<PK>>
+' Definición de Tablas (Entidades Físicas)
+
+entity "auth.users\n(Supabase Auth)" as UsersAuth <<auth>> {
+    * id : uuid [PK]
     --
     email : text
+    encrypted_password : text
     raw_user_meta_data : jsonb
     created_at : timestamp
 }
 
-entity "public.usuarios" as Usuarios {
-    * id : uuid <<PK>> <<FK>>
+entity "public.usuarios\n(Perfiles de Usuario)" as Usuarios <<usuarios>> {
+    * id : uuid [PK] [FK -> auth.users.id]
     --
     nombre : text
     email : text
     foto_url : text
     zona_geografica : text
-    * creado_en : timestamp_tz
+    * creado_en : timestamptz [default: now()]
 }
 
-entity "public.analisis" as Analisis {
-    * id : uuid <<PK>>
+entity "public.analisis\n(Diagnósticos de Inferencia)" as Analisis <<analisis>> {
+    * id : uuid [PK] [default: gen_random_uuid()]
     --
-    * usuario_id : uuid <<FK>>
+    * usuario_id : uuid [FK -> public.usuarios.id]
     * imagen_url : text
     * plaga_detectada : text
     * confianza : numeric
-    * severidad : text <<check ('leve', 'moderado', 'grave')>>
+    * severidad : text [CHECK (leve, moderado, grave)]
     descripcion : text
     recomendacion : text
     plaga_corregida : text
     notas : text
     * modelo_version : text
-    * creado_en : timestamp_tz
+    * creado_en : timestamptz [default: now()]
 }
 
-entity "public.notificaciones" as Notificaciones {
-    * id : uuid <<PK>>
+entity "public.notificaciones\n(Alertas del Sistema)" as Notificaciones <<notificaciones>> {
+    * id : uuid [PK] [default: gen_random_uuid()]
     --
-    * usuario_id : uuid <<FK>>
+    * usuario_id : uuid [FK -> public.usuarios.id]
     * mensaje : text
-    * tipo : text <<check ('alerta', 'analisis_completo')>>
-    * leida : boolean <<default: false>>
-    * creado_en : timestamp_tz
+    * tipo : text [CHECK (alerta, analisis_completo)]
+    * leida : boolean [default: false]
+    * creado_en : timestamptz [default: now()]
 }
 
-entity "public.plagas_catalogo" as PlagasCatalogo {
-    * id : uuid <<PK>>
+entity "public.plagas_catalogo\n(Fichas Fitosanitarias)" as PlagasCatalogo <<catalogo>> {
+    * id : uuid [PK] [default: gen_random_uuid()]
     --
-    * nombre : text <<unique>>
+    * nombre : text [UNIQUE]
     * descripcion : text
     * sintomas : text
     * condiciones : text
@@ -94,31 +123,39 @@ entity "public.plagas_catalogo" as PlagasCatalogo {
     * tratamiento_organico : text
     imagen_referencia_url : text
     * meses_riesgo : text[]
-    * creado_en : timestamp_tz
+    * creado_en : timestamptz [default: now()]
 }
 
-' Relaciones y Cardinalidades
+' Relaciones y Cardinalidades (Crow's Foot notation)
 
-' Un usuario de autenticación tiene exactamente un perfil público (1 a 1)
-UsersAuth ||--|| Usuarios : "extiende perfil vía Trigger"
+' Un usuario de autenticación tiene un único perfil público
+UsersAuth ||--|| Usuarios : "1:1 - Creado vía trigger handle_new_user()"
 
-' Un usuario puede realizar 0 o muchos análisis
-Usuarios ||--o{ Analisis : "realiza"
+' Un usuario tiene de 0 a N análisis en su historial (ON DELETE CASCADE)
+Usuarios ||--o{ Analisis : "1:N - Realiza"
 
-' Un usuario puede recibir 0 o muchas notificaciones
-Usuarios ||--o{ Notificaciones : "recibe"
+' Un usuario recibe de 0 a N notificaciones (ON DELETE CASCADE)
+Usuarios ||--o{ Notificaciones : "1:N - Recibe"
 
-' Relación conceptual implícita (no restrictiva físicamente en DB para permitir IA de texto libre)
-Analisis }o..o| PlagasCatalogo : "corresponde a"
+' Relación semántica e implícita de catálogos con detecciones de plagas
+Analisis }o..o| PlagasCatalogo : "N:1 (Semántica) - Mapea a"
 
 @enduml
 ```
 
 ---
 
-## 3. Integridad Referencial y Reglas de Negocio en la Base de Datos
+## 3. Restricciones e Integridad del Modelo Físico
 
-* **Trigger de Creación de Perfil (`handle_new_user`)**: Cuando un usuario se registra mediante Supabase Auth, se dispara una función plpgsql que inserta automáticamente una fila en `public.usuarios` mapeando los campos `id`, `nombre`, `email`, `foto_url` y `zona_geografica` desde los metadatos de autenticación.
-* **Eliminación en Cascada (`ON DELETE CASCADE`)**: Las llaves foráneas `usuario_id` en las tablas `analisis` y `notificaciones` tienen la regla de integridad `on delete cascade`. Si se elimina un registro de la tabla `usuarios` (o la cuenta de auth), la base de datos purga de manera automática todos sus análisis y alertas asociadas para proteger la privacidad de los datos y evitar registros huérfanos.
-* **Restricción Check en Severidad (`check (severidad in (...))`)**: Garantiza a nivel de base de datos que el campo `severidad` solo tome los valores `'leve'`, `'moderado'` o `'grave'`.
-* **Restricción Check en Tipo de Notificación (`check (tipo in (...))`)**: Asegura que el tipo de notificación sea `'alerta'` o `'analisis_completo'`.
+El motor de base de datos de PostgreSQL (Supabase) valida y ejecuta de manera automatizada las siguientes reglas de integridad:
+
+### A. Triggers e Inserción Automatizada
+* **Trigger `on_auth_user_created`**: Escucha inserciones exitosas en la tabla `auth.users`. Tras registrar un usuario, invoca la función de base de datos `public.handle_new_user()`, la cual extrae el nombre, correo, foto de perfil y zona geográfica desde el JSON `raw_user_meta_data` e inicializa de manera segura el perfil en `public.usuarios`.
+
+### B. Integridad Referencial y Eliminación en Cascada
+* **`ON DELETE CASCADE`**: Las llaves foráneas `usuario_id` en las tablas `public.analisis` y `public.notificaciones` apuntan a `public.usuarios(id)` con la restricción `on delete cascade`. Si se elimina la cuenta de un agricultor en Supabase, el motor de la base de datos purga de forma inmediata y automática todos los análisis, imágenes y notificaciones del usuario de forma atómica.
+
+### C. Restricciones Check y Dominios de Datos
+* **Severidad en Análisis**: `CHECK (severidad in ('leve', 'moderado', 'grave'))` impide la inserción de niveles de daño inválidos generados por fallas del backend o mocks.
+* **Tipo en Notificaciones**: `CHECK (tipo in ('alerta', 'analisis_completo'))` asegura que la mensajería interna corresponda a los canales programados.
+* **Catálogo Único**: `nombre UNIQUE` en la tabla `public.plagas_catalogo` evita fichas de plagas duplicadas en el sistema educativo.

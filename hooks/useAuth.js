@@ -103,7 +103,8 @@ export function AuthProvider({ children }) {
             prevPerfil?.id === data.id &&
             prevPerfil?.nombre === data.nombre &&
             prevPerfil?.foto_url === data.foto_url &&
-            prevPerfil?.zona_geografica === data.zona_geografica
+            prevPerfil?.zona_geografica === data.zona_geografica &&
+            prevPerfil?.rol === data.rol
           ) {
             return prevPerfil
           }

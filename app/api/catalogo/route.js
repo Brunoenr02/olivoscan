@@ -137,3 +137,331 @@ export async function GET(request) {
     )
   }
 }
+
+// ============================================================
+// FUNCION: PUT
+// DESCRIPCION: Permite a los usuarios con rol de administrador
+//              actualizar una ficha tecnica de plaga existente.
+// SPRINT: 3
+// RF: RF-005, RF-006
+// ============================================================
+
+// Funcion PUT que permite a los usuarios con rol de administrador
+// actualizar una ficha tecnica de plaga existente en el catalogo.
+// Recibe los datos actualizados de la plaga en el cuerpo de la peticion.
+// Devuelve la plaga modificada o un mensaje de error en español.
+export async function PUT(request) {
+  try {
+    // 1. Validar autenticacion mediante Token Bearer
+    const authHeader = request.headers.get('authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
+        { status: 401 }
+      )
+    }
+
+    const token = authHeader.split(' ')[1]
+    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    })
+
+    // Obtener informacion del usuario autenticado
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser()
+    if (authError || !user) {
+      return Response.json(
+        { datos: null, error: 'Token invalido o sesion expirada.' },
+        { status: 401 }
+      )
+    }
+
+    // 2. Verificar que el usuario tenga rol de administrador en la tabla public.usuarios
+    const { data: objPerfil, error: errorPerfil } = await userSupabase
+      .from('usuarios')
+      .select('rol')
+      .eq('id', user.id)
+      .single()
+
+    if (errorPerfil || !objPerfil || objPerfil.rol !== 'admin') {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere rol de administrador para modificar el catalogo.' },
+        { status: 403 }
+      )
+    }
+
+    // 3. Obtener y validar datos de la plaga a actualizar
+    const body = await request.json()
+    const {
+      id,
+      nombre,
+      descripcion,
+      sintomas,
+      condiciones,
+      tratamiento_quimico,
+      tratamiento_organico,
+      meses_riesgo,
+      imagen_referencia_url
+    } = body
+
+    if (!id || !nombre || !descripcion || !sintomas || !condiciones || !tratamiento_quimico || !tratamiento_organico) {
+      return Response.json(
+        { datos: null, error: 'Todos los campos basicos son obligatorios para actualizar la plaga.' },
+        { status: 400 }
+      )
+    }
+
+    // 4. Actualizar en la base de datos
+    const { data: plagaActualizada, error: updateError } = await userSupabase
+      .from('plagas_catalogo')
+      .update({
+        nombre,
+        descripcion,
+        sintomas,
+        condiciones,
+        tratamiento_quimico,
+        tratamiento_organico,
+        meses_riesgo: meses_riesgo || [],
+        imagen_referencia_url
+      })
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (updateError) {
+      console.error('Error al actualizar plagas_catalogo:', updateError)
+      return Response.json(
+        { datos: null, error: 'No se pudo guardar la informacion actualizada en el catalogo.' },
+        { status: 500 }
+      )
+    }
+
+    return Response.json({ datos: plagaActualizada, error: null })
+
+  } catch (error) {
+    console.error('Error critico en PUT /api/catalogo:', error)
+    return Response.json(
+      { datos: null, error: 'Ocurrio un error inesperado al actualizar el catalogo.' },
+      { status: 500 }
+    )
+  }
+}
+
+// ============================================================
+// FUNCION: POST
+// DESCRIPCION: Permite a los usuarios con rol de administrador
+//              insertar una nueva ficha tecnica de plaga.
+// SPRINT: 3
+// RF: RF-005, RF-006
+// ============================================================
+
+// Funcion POST que permite a los usuarios con rol de administrador
+// crear una nueva ficha tecnica de plaga en el catalogo.
+// Recibe los datos de la nueva plaga en el cuerpo de la peticion.
+// Devuelve la plaga creada o un mensaje de error en español.
+export async function POST(request) {
+  try {
+    // 1. Validar autenticacion mediante Token Bearer
+    const authHeader = request.headers.get('authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
+        { status: 401 }
+      )
+    }
+
+    const token = authHeader.split(' ')[1]
+    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    })
+
+    // Obtener informacion del usuario autenticado
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser()
+    if (authError || !user) {
+      return Response.json(
+        { datos: null, error: 'Token invalido o sesion expirada.' },
+        { status: 401 }
+      )
+    }
+
+    // 2. Verificar que el usuario tenga rol de administrador en la tabla public.usuarios
+    const { data: objPerfil, error: errorPerfil } = await userSupabase
+      .from('usuarios')
+      .select('rol')
+      .eq('id', user.id)
+      .single()
+
+    if (errorPerfil || !objPerfil || objPerfil.rol !== 'admin') {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere rol de administrador para insertar en el catalogo.' },
+        { status: 403 }
+      )
+    }
+
+    // 3. Obtener y validar datos de la plaga a insertar
+    const body = await request.json()
+    const {
+      nombre,
+      descripcion,
+      sintomas,
+      condiciones,
+      tratamiento_quimico,
+      tratamiento_organico,
+      meses_riesgo,
+      imagen_referencia_url
+    } = body
+
+    if (!nombre || !descripcion || !sintomas || !condiciones || !tratamiento_quimico || !tratamiento_organico) {
+      return Response.json(
+        { datos: null, error: 'Todos los campos basicos son obligatorios para crear la plaga.' },
+        { status: 400 }
+      )
+    }
+
+    // 4. Insertar en la base de datos
+    const { data: plagaInsertada, error: insertError } = await userSupabase
+      .from('plagas_catalogo')
+      .insert({
+        nombre,
+        descripcion,
+        sintomas,
+        condiciones,
+        tratamiento_quimico,
+        tratamiento_organico,
+        meses_riesgo: meses_riesgo || [],
+        imagen_referencia_url: imagen_referencia_url || null
+      })
+      .select()
+      .single()
+
+    if (insertError) {
+      console.error('Error al insertar en plagas_catalogo:', insertError)
+      if (insertError.message && insertError.message.includes('duplicate key')) {
+        return Response.json(
+          { datos: null, error: 'Ya existe una plaga registrada con ese nombre en el catalogo.' },
+          { status: 400 }
+        )
+      }
+      return Response.json(
+        { datos: null, error: 'No se pudo guardar la nueva plaga en el catalogo.' },
+        { status: 500 }
+      )
+    }
+
+    return Response.json({ datos: plagaInsertada, error: null })
+
+  } catch (error) {
+    console.error('Error critico en POST /api/catalogo:', error)
+    return Response.json(
+      { datos: null, error: 'Ocurrio un error inesperado al procesar el catalogo.' },
+      { status: 500 }
+    )
+  }
+}
+
+// ============================================================
+// FUNCION: DELETE
+// DESCRIPCION: Permite a los usuarios con rol de administrador
+//              eliminar una ficha tecnica de plaga del catalogo.
+// SPRINT: 3
+// RF: RF-005, RF-006
+// ============================================================
+
+// Funcion DELETE que permite a los usuarios con rol de administrador
+// eliminar una ficha tecnica de plaga del catalogo en Supabase.
+// Recibe el identificador (id) de la plaga como query param de la URL.
+// Devuelve el id de la plaga eliminada o un mensaje de error en español.
+export async function DELETE(request) {
+  try {
+    // 1. Validar autenticacion mediante Token Bearer
+    const authHeader = request.headers.get('authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
+        { status: 401 }
+      )
+    }
+
+    const token = authHeader.split(' ')[1]
+    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    })
+
+    // Obtener informacion del usuario autenticado
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser()
+    if (authError || !user) {
+      return Response.json(
+        { datos: null, error: 'Token invalido o sesion expirada.' },
+        { status: 401 }
+      )
+    }
+
+    // 2. Verificar que el usuario tenga rol de administrador en la tabla public.usuarios
+    const { data: objPerfil, error: errorPerfil } = await userSupabase
+      .from('usuarios')
+      .select('rol')
+      .eq('id', user.id)
+      .single()
+
+    if (errorPerfil || !objPerfil || objPerfil.rol !== 'admin') {
+      return Response.json(
+        { datos: null, error: 'No autorizado. Se requiere rol de administrador para eliminar del catalogo.' },
+        { status: 403 }
+      )
+    }
+
+    // 3. Obtener el id de la plaga a eliminar desde la URL
+    const { searchParams } = new URL(request.url)
+    const id = searchParams.get('id')
+
+    if (!id) {
+      return Response.json(
+        { datos: null, error: 'Falta el identificador de la plaga a eliminar.' },
+        { status: 400 }
+      )
+    }
+
+    // 4. Eliminar en la base de datos
+    const { error: deleteError } = await userSupabase
+      .from('plagas_catalogo')
+      .delete()
+      .eq('id', id)
+
+    if (deleteError) {
+      console.error('Error al eliminar de plagas_catalogo:', deleteError)
+      return Response.json(
+        { datos: null, error: 'No se pudo eliminar la plaga seleccionada del catalogo.' },
+        { status: 500 }
+      )
+    }
+
+    return Response.json({ datos: { id }, error: null })
+
+  } catch (error) {
+    console.error('Error critico en DELETE /api/catalogo:', error)
+    return Response.json(
+      { datos: null, error: 'Ocurrio un error inesperado al eliminar la plaga del catalogo.' },
+      { status: 500 }
+    )
+  }
+}

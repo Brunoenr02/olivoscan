@@ -8,14 +8,14 @@
 // ============================================================
 
 import React, { useState } from 'react'
-import { Info, AlertTriangle, Activity, FlaskConical, Leaf } from 'lucide-react'
+import { Info, AlertTriangle, Activity, FlaskConical, Leaf, Pencil, Trash2 } from 'lucide-react'
 
 const MESES_ANIO = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ]
 
-function ClsCatalogoFichaPlaga({ plaga }) {
+function ClsCatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) {
   // Pestañas validas: 'info' | 'sintomas' | 'tratamientos'
   const [pestañaActiva, setPestañaActiva] = useState('info')
 
@@ -34,6 +34,26 @@ function ClsCatalogoFichaPlaga({ plaga }) {
     <div className="flex flex-col bg-white rounded-2xl border border-olive-100 overflow-hidden shadow-glass hover:shadow-md transition-all duration-300">
       {/* Cabecera / Imagen de Referencia */}
       <div className="relative h-48 bg-olive-50 overflow-hidden">
+        {esAdmin && (
+          <div className="absolute top-4 right-4 z-10 flex gap-2">
+            <button
+              type="button"
+              onClick={() => onEditar && onEditar(plaga)}
+              className="p-2 bg-white/95 hover:bg-white text-olive-800 hover:text-olive-650 rounded-lg shadow-sm border border-olive-150 backdrop-blur-sm cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center justify-center"
+              title="Editar ficha tecnica"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onEliminar && onEliminar(plaga)}
+              className="p-2 bg-red-500/90 hover:bg-red-650 text-white rounded-lg shadow-sm cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center justify-center border border-red-600"
+              title="Eliminar ficha tecnica"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        )}
         {imagen_referencia_url ? (
           <img
             src={imagen_referencia_url}

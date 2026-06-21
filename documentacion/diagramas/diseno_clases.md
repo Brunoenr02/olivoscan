@@ -1,23 +1,23 @@
 # Diseño de Software — Diagrama de Clases del Sistema
 
-Este documento describe en **lenguaje técnico** la estructura de las clases conceptuales que componen **OlivoScan**. Debido a que el proyecto está desarrollado en JavaScript con React/Next.js, los componentes de interfaz, hooks personalizados, controladores de API y módulos de servicio se modelan como clases bajo estereotipos específicos (`<<Component>>`, `<<Hook>>`, `<<API Route>>`, `<<Service>>`).
+Este documento describe en **lenguaje técnico** la estructura de las clases conceptuales que componen **OlivoScan**. Debido a que el proyecto está desarrollado en JavaScript con React/Next.js (arquitectura orientada a componentes y programación funcional), los componentes de interfaz, hooks personalizados, controladores de API y módulos de servicio se modelan conceptualmente como clases bajo estereotipos específicos (`<<Component>>`, `<<Hook>>`, `<<API Route>>`, `<<Service>>`) para ilustrar el acoplamiento y dependencias lógicas.
 
 ---
 
 ## 1. Relación de Componentes y Clases (Lenguaje Técnico)
 
-El diagrama de clases agrupa las entidades de software en cuatro capas lógicas:
+El diagrama de clases agrupa las entidades de software en cuatro capas lógicas principales:
 
-1. **Capa de Interfaz de Usuario (`<<Component>>`)**: Componentes de React funcionales. Tienen estado interno (propiedades React) e invocan funciones de negocio.
-2. **Capa de Gestión de Estado (`<<Hook>>`)**: Hooks de React que encapsulan el ciclo de vida y la sincronización con el servidor.
-3. **Capa de Controladores API (`<<API Route>>`)**: Rutas API de Next.js que responden a peticiones HTTP asíncronas de manera segura en el servidor.
-4. **Capa de Servicios de Infraestructura (`<<Service>>`)**: Conexiones nativas con Supabase, Cloudinary, Hugging Face y APIs de IA Generativa.
+1. **Capa de Interfaz de Usuario (`<<Component>>`)**: Componentes de React que controlan la interfaz visual. Tienen estado interno (propiedades y hooks reactivos) e invocan funciones de negocio de las capas inferiores.
+2. **Capa de Gestión de Estado (`<<Hook>>`)**: Hooks de React encargados de centralizar la lógica de negocio en el cliente, la mutación de estados y la comunicación asíncrona mediante peticiones HTTP.
+3. **Capa de Controladores API (`<<API Route>>`)**: Endpoints de Next.js (`app/api/`) que gestionan la lógica de servidor, procesan peticiones HTTP (GET, POST, PUT, DELETE) y se encargan del manejo seguro de credenciales.
+4. **Capa de Servicios de Infraestructura (`<<Service>>`)**: Adaptadores y librerías auxiliares (`lib/`) que encapsulan la integración con Supabase, Cloudinary, Hugging Face (YOLOv8) y APIs de IA Generativa.
 
 ---
 
 ## 2. Diagrama de Clases Técnico (PlantUML)
 
-A continuación se muestra el código PlantUML para representar este diagrama:
+A continuación, se define el diagrama de clases completo del sistema:
 
 ```plantuml
 @startuml "Diagrama de Clases OlivoScan"
@@ -188,11 +188,23 @@ RouteAnalisis ..> LibIAGen : "solicita tratamiento"
 
 ## 3. Especificación Detallada de Métodos y Atributos
 
-### Capa de Gestión de Estado (React Hooks)
-* **`HookAuth`**: Expone los objetos reactivos `objUsuario` y `objPerfil`. Implementa `iniciarSesion` y `registrarUsuario`, encapsulando el flujo de token JWT provisto por Supabase Auth.
-* **`HookAnalisis`**: Centraliza el ciclo de vida del análisis actual. Su método `analizarFoto` recibe el archivo precomprimido, realiza un POST asíncrono a `/api/analisis` para la inferencia, y actualiza el estado `datosAnalisis` con el diagnóstico final.
+### Capa de Interfaz de Usuario (`components/`)
+* **`ClsNavbar`**: Controla el estado del menú colapsable para dispositivos móviles y gestiona la visualización del dropdown de notificaciones que expone las alertas en tiempo real.
+* **`ClsAnalisisSubirImagen`**: Implementa la captura y previsualización local. Ejecuta la compresión en el cliente mediante canvas para asegurar el límite de 10 MB antes de activar `HookAnalisis`.
+* **`ClsComparacionAnalisis`**: Permite al agricultor seleccionar un análisis anterior y compararlo con un diagnóstico nuevo de hoja de olivo, calculando y visualizando de forma comparativa la evolución y progreso de la plaga.
+* **`ClsFormularioPerfil` / `ClsCambiarContrasena`**: Controlan la actualización del estado del perfil del agricultor y la validación de contraseñas mediante llamadas seguras de autenticación.
+
+### Capa de Gestión de Estado (Hooks)
+* **`HookAuth`**: Mantiene los datos reactivos del usuario (`objUsuario`) y del perfil (`objPerfil`). Maneja flujos de inicio de sesión, registro y sincronización con Supabase Auth.
+* **`HookAnalisis`**: Mantiene el estado operativo del análisis activo (`cargando`, `error`, `datosAnalisis`). Expone funciones para enviar una foto, registrar el feedback de corrección del usuario y agregar notas técnicas.
+* **`HookHistorial`**: Encapsula el historial del agricultor. Almacena de manera reactiva la lista completa de análisis realizados, aplicando filtros cliente-servidor y la eliminación en cascada.
+
+### Capa de Controladores API (`app/api/`)
+* **`RouteAnalisis`**: Controlador BFF principal. Valida que el token JWT del agricultor sea correcto. Aísla las claves de infraestructura del cliente coordinando el almacenamiento, inferencia YOLOv8, generación de texto para tratamientos e inserción del diagnóstico en base de datos.
+* **`RouteHistorial`**: Expone endpoints de consulta paginada de análisis con filtros avanzados por fecha, severidad y plaga, así como la eliminación segura de registros.
+* **`RouteDashboard`**: Recopila y agrupa métricas estadísticas del olivar, calculando la frecuencia mensual de las plagas y la cantidad de hectáreas/plantas en riesgo.
 
 ### Capa de Servicios (`lib/`)
-* **`LibHF` (Hugging Face)**: Envía la URL de la imagen en Cloudinary al modelo YOLOv8. Si `USAR_MOCKUP` es verdadero, simula una demora de 2000ms mediante una promesa y retorna datos de mockup simulando la estructura del JSON del modelo de IA real.
-* **`LibIAGen` (IA Generativa)**: Se comunica de manera segura con el endpoint de Claude o OpenAI para formatear un plan de tratamiento preventivo y reactivo detallado para el olivo basándose en la plaga y nivel de severidad.
-* **`LibPDF`**: Toma el estado de `objAnalisis`, captura el componente gráfico mediante `html2canvas` y compila un reporte técnico en formato PDF usando la librería `jsPDF`.
+* **`LibHF` (Hugging Face)**: Módulo cliente que realiza la consulta HTTP POST al microservicio FastAPI con PyTorch. Maneja la activación y desactivación de la constante global `USAR_MOCKUP` para alternar entre el mock de desarrollo y el modelo YOLOv8 real.
+* **`LibIAGen` (IA Generativa)**: Wrapper del SDK de Claude o OpenAI encargado de solicitar tratamientos fitosanitarios detallados e interpretaciones del diagnóstico en base a parámetros del cultivo y severidad.
+* **`LibPDF`**: Recibe el estado estructurado del análisis e inicializa de manera dinámica la compilación y exportación de un reporte PDF estructurado con gráficos de severidad.
