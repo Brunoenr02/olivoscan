@@ -404,7 +404,14 @@ function ClsCatalogoPage() {
       {/* Modal Premium de Edicion o Creacion de Plaga (Solo para Administradores) */}
       {plagaEditando && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-all duration-300 animate-fadeIn">
-          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-olive-100 overflow-hidden flex flex-col max-h-[90vh] transition-all transform scale-100 duration-300">
+          <form
+            id="form-edicion-plaga"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setMostrarConfirmarGuardar(true)
+            }}
+            className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-olive-100 overflow-hidden flex flex-col max-h-[90vh] transition-all transform scale-100 duration-300"
+          >
             {/* Cabecera del Modal */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-olive-100 bg-olive-50/50">
               <div>
@@ -425,11 +432,7 @@ function ClsCatalogoPage() {
             </div>
 
             {/* Formulario */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                setMostrarConfirmarGuardar(true)
-              }}
+            <div
               className="flex-1 overflow-y-auto p-6 space-y-6"
             >
               {mensajeErrorEdicion && (
@@ -572,7 +575,7 @@ function ClsCatalogoPage() {
                   })}
                 </div>
               </div>
-            </form>
+            </div>
 
             {/* Pie de Modal / Botones de Accion */}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-olive-100 bg-olive-50/50">
@@ -593,7 +596,7 @@ function ClsCatalogoPage() {
                 <span>{guardandoEdicion ? 'Guardando...' : 'Guardar Cambios'}</span>
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 
