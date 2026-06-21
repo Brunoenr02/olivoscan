@@ -250,7 +250,7 @@ function ClsCatalogoPage() {
 
   // Filtrado de plagas en memoria
   const plagasFiltradas = plagas.filter((p) => {
-    const coincideBusqueda = 
+    const coincideBusqueda =
       p.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
       p.descripcion.toLowerCase().includes(busqueda.toLowerCase())
 
@@ -314,9 +314,9 @@ function ClsCatalogoPage() {
 
       {/* Alertas Estacionales Inteligentes */}
       {!cargandoPlagas && !errorPlagas && plagas.length > 0 && (
-        <ClsCatalogoAlertaEstacional 
-          plagas={plagas} 
-          zonaUsuario={objPerfil?.zona_geografica} 
+        <ClsCatalogoAlertaEstacional
+          plagas={plagas}
+          zonaUsuario={objPerfil?.zona_geografica}
         />
       )}
 
@@ -349,11 +349,10 @@ function ClsCatalogoPage() {
             <button
               key={cat.id}
               onClick={() => setFiltroCategoria(cat.id)}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer border ${
-                filtroCategoria === cat.id
+              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer border ${filtroCategoria === cat.id
                   ? 'bg-olive-500 text-white border-olive-600 shadow-sm'
                   : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
-              }`}
+                }`}
             >
               {cat.etiqueta}
             </button>
@@ -548,11 +547,10 @@ function ClsCatalogoPage() {
                     return (
                       <label
                         key={mes}
-                        className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none ${
-                          seleccionado
+                        className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none ${seleccionado
                             ? 'bg-red-50 text-red-700 border-red-200 shadow-sm'
                             : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
