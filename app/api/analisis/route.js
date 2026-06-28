@@ -105,11 +105,11 @@ export async function POST(request) {
     const biologico = objDiagnostico.recomendaciones?.biologico_ecologico || 'No se detallan controles biológicos específicos.'
     const quimico = objDiagnostico.recomendaciones?.quimico_senasa || 'No se justifica control químico sintético.'
 
-    const recomendacionText = `#### Tratamiento Orgánico y Preventivo
+    const recomendacionText = `#### Tratamiento Organico y Preventivo
 - **Control Cultural y Mecánico**: ${cultural}
 - **Control Biológico y Ecológico**: ${biologico}
 
-#### Tratamiento Químico
+#### Tratamiento Quimico
 - **Control Químico (SENASA)**: ${quimico}
 
 #### Advertencias y Seguridad

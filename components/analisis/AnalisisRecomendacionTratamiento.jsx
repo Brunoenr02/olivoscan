@@ -46,11 +46,11 @@ function parsearRecomendacion(texto) {
       })
 
     if (items.length > 0) {
-      if (cabecera.includes('organico') || cabecera.includes('orgnico') || cabecera.includes('preventivo') || cabecera.includes('mantenimiento')) {
+      if (cabecera.includes('organico') || cabecera.includes('orgánico') || cabecera.includes('orgnico') || cabecera.includes('preventivo') || cabecera.includes('mantenimiento')) {
         organico = items
-      } else if (cabecera.includes('quimico') || cabecera.includes('qumico') || cabecera.includes('manejo')) {
+      } else if (cabecera.includes('quimico') || cabecera.includes('químico') || cabecera.includes('qumico') || cabecera.includes('manejo')) {
         quimico = items
-      } else if (cabecera.includes('advertencia') || cabecera.includes('precaucion') || cabecera.includes('seguridad')) {
+      } else if (cabecera.includes('advertencia') || cabecera.includes('precaucion') || cabecera.includes('precaución') || cabecera.includes('seguridad')) {
         advertencias = items
       }
     }
