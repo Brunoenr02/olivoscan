@@ -10,8 +10,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { subirImagen } from '@/lib/cloudinary'
-import { analizarImagen } from '@/lib/huggingface'
-import { generarRecomendacion } from '@/lib/ia-generativa'
+import { analizarImagenConGemini } from '@/lib/gemini'
 
 export async function POST(request) {
   try {
@@ -66,11 +65,57 @@ export async function POST(request) {
     // 3. Subir la imagen a Cloudinary (o public/uploads local)
     const urlImagen = await subirImagen(fileBuffer, mimeType)
 
-    // 4. Analizar la imagen con Hugging Face (mockup o real)
-    const objDiagnostico = await analizarImagen(urlImagen)
+    // 4. Analizar la imagen con Gemini (soporta API real y mockup local)
+    const objDiagnostico = await analizarImagenConGemini(fileBuffer, mimeType)
 
-    // Generar la recomendacion de tratamiento de IA (real o fallback offline)
-    const recomendacionText = await generarRecomendacion(objDiagnostico.plaga, objDiagnostico.severidad)
+    // Validar si la imagen corresponde a un olivo
+    if (!objDiagnostico.es_olivo) {
+      return Response.json(
+        { datos: null, error: objDiagnostico.mensaje_error || 'La imagen no corresponde a una hoja, rama o fruto de olivo.' },
+        { status: 400 }
+      )
+    }
+
+    // Mapear los nombres de la plaga
+    const plagaDetectada = objDiagnostico.tiene_plaga && objDiagnostico.diagnostico?.plaga_nombre_comun
+      ? objDiagnostico.diagnostico.plaga_nombre_comun
+      : 'Hoja Sana'
+
+    // Mapear confianza
+    const confianzaVal = objDiagnostico.diagnostico?.porcentaje_certeza !== undefined
+      ? objDiagnostico.diagnostico.porcentaje_certeza
+      : 0
+
+    // Mapear nivel de severidad al check constraint de Supabase ('leve', 'moderado', 'grave')
+    let severidadMapeada = 'leve'
+    const nivelSeveridad = objDiagnostico.diagnostico?.nivel_severidad
+    if (nivelSeveridad === 'Moderado') {
+      severidadMapeada = 'moderado'
+    } else if (nivelSeveridad === 'Severo') {
+      severidadMapeada = 'grave'
+    } else {
+      severidadMapeada = 'leve' // "Leve", "Ninguno" o no mapeados
+    }
+
+    // Mapear descripción de síntomas
+    const descripcionVal = objDiagnostico.diagnostico?.sintomas_observados || 'Sin síntomas observados o diagnóstico de hoja sana.'
+
+    // Formatear recomendaciones en la estructura Markdown que el frontend parsea
+    const cultural = objDiagnostico.recomendaciones?.cultural_mecanico || 'No se detallan controles culturales específicos.'
+    const biologico = objDiagnostico.recomendaciones?.biologico_ecologico || 'No se detallan controles biológicos específicos.'
+    const quimico = objDiagnostico.recomendaciones?.quimico_senasa || 'No se justifica control químico sintético.'
+
+    const recomendacionText = `#### Tratamiento Orgánico y Preventivo
+- **Control Cultural y Mecánico**: ${cultural}
+- **Control Biológico y Ecológico**: ${biologico}
+
+#### Tratamiento Químico
+- **Control Químico (SENASA)**: ${quimico}
+
+#### Advertencias y Seguridad
+- **Regulaciones y Seguridad**: Aplicar bajo supervisión de un agrónomo colegiado. Respetar los periodos de carencia e intervalos de seguridad vigentes establecidos por el Servicio Nacional de Sanidad Agraria (SENASA) de Perú. Usar equipo de protección.`
+
+    const modeloVersion = process.env.GEMINI_MODEL || 'gemini-2.0-flash-lite'
 
     // 5. Guardar el analisis en Supabase
     // La RLS de Supabase garantizara que el usuario_id coincida con auth.uid()
@@ -79,12 +124,12 @@ export async function POST(request) {
       .insert({
         usuario_id: user.id,
         imagen_url: urlImagen,
-        plaga_detectada: objDiagnostico.plaga,
-        confianza: objDiagnostico.confianza,
-        severidad: objDiagnostico.severidad,
-        descripcion: objDiagnostico.descripcion,
+        plaga_detectada: plagaDetectada,
+        confianza: confianzaVal,
+        severidad: severidadMapeada,
+        descripcion: descripcionVal,
         recomendacion: recomendacionText,
-        modelo_version: objDiagnostico.modelo_version,
+        modelo_version: modeloVersion,
       })
       .select()
       .single()
@@ -101,17 +146,17 @@ export async function POST(request) {
     const notificacionesAInsertar = [
       {
         usuario_id: user.id,
-        mensaje: `Analisis de salud foliar completado: se ha detectado ${objDiagnostico.plaga} con nivel de severidad ${objDiagnostico.severidad}.`,
+        mensaje: `Análisis de salud foliar completado: se ha detectado ${plagaDetectada} con nivel de severidad ${severidadMapeada}.`,
         tipo: 'analisis_completo',
         leida: false
       }
     ]
 
     // Si la severidad es grave, agregar alerta adicional
-    if (objDiagnostico.severidad === 'grave') {
+    if (severidadMapeada === 'grave') {
       notificacionesAInsertar.push({
         usuario_id: user.id,
-        mensaje: `Alerta de riesgo: se ha detectado la plaga ${objDiagnostico.plaga} con nivel de severidad grave. Tome medidas inmediatas.`,
+        mensaje: `Alerta de riesgo: se ha detectado la plaga ${plagaDetectada} con nivel de severidad grave. Tome medidas inmediatas.`,
         tipo: 'alerta',
         leida: false
       })
