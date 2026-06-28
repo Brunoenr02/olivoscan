@@ -115,7 +115,7 @@ export async function POST(request) {
 #### Advertencias y Seguridad
 - **Regulaciones y Seguridad**: Aplicar bajo supervisión de un agrónomo colegiado. Respetar los periodos de carencia e intervalos de seguridad vigentes establecidos por el Servicio Nacional de Sanidad Agraria (SENASA) de Perú. Usar equipo de protección.`
 
-    const modeloVersion = process.env.GEMINI_MODEL || 'gemini-2.0-flash-lite'
+    const modeloVersion = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite'
 
     // 5. Guardar el analisis en Supabase
     // La RLS de Supabase garantizara que el usuario_id coincida con auth.uid()
@@ -176,7 +176,7 @@ export async function POST(request) {
   } catch (error) {
     console.error('Error critico en API route de analisis:', error)
     return Response.json(
-      { datos: null, error: 'Ocurrio un error inesperado al procesar la solicitud.' },
+      { datos: null, error: error.message || 'Ocurrio un error inesperado al procesar la solicitud.' },
       { status: 500 }
     )
   }
