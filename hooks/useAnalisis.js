@@ -2,7 +2,7 @@
 // NOMBRE OBJETO: hooks/useAnalisis.js
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
-// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen), RF-02, RF-03
+// REQUERIMIENTO: RF-01, RF-02, RF-03
 // DESCRIPCION: Hook personalizado de React para encapsular las peticiones
 //              al endpoint de análisis (/api/analisis) y la gestión
 //              de retroalimentación (feedback) del diagnóstico.
@@ -13,32 +13,39 @@
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
+/**
+ * Hook personalizado para orquestar la inferencia foliar y la retroalimentación.
+ */
 export function useAnalisis() {
-  // Estado local para indicar si hay una peticion de analisis o actualizacion en curso
   const [cargando, setCargando] = useState(false)
-
-  // Estado para capturar y propagar errores amigables en español
   const [errorAnalisis, setErrorAnalisis] = useState(null)
 
-  // Funcion asincrona para enviar la imagen capturada al backend y recibir el diagnostico
-  // Recibe un objeto File (de la galeria o la camara)
-  // Devuelve el objeto del analisis guardado en base de datos
+  /**
+   * Envía el archivo de imagen de la hoja de olivo al backend para su diagnóstico.
+   * @param {File} archivoImagen - Archivo de imagen seleccionado.
+   * @returns {Promise<Object>} Datos del análisis registrado en Supabase.
+   */
   async function crearAnalisis(archivoImagen) {
+    // Fail Fast: Validación temprana de tipo y presencia
+    if (!archivoImagen || !(archivoImagen instanceof File)) {
+      const errorMsg = 'Debe proporcionar un archivo de imagen válido para realizar el análisis.'
+      setErrorAnalisis(errorMsg)
+      throw new Error(errorMsg)
+    }
+
     setCargando(true)
     setErrorAnalisis(null)
+
     try {
-      // 1. Obtener la sesion activa de Supabase para extraer el access_token
       const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-      
+
       if (sessionError || !session) {
         throw new Error('Debe iniciar sesión para realizar un diagnóstico.')
       }
 
-      // 2. Preparar el formulario multipart
       const formData = new FormData()
       formData.append('imagen', archivoImagen)
 
-      // 3. Realizar la peticion al API Route de analisis
       const response = await fetch('/api/analisis', {
         method: 'POST',
         headers: {
@@ -55,48 +62,52 @@ export function useAnalisis() {
 
       return resJson.datos
     } catch (error) {
-      console.error('Error al realizar el análisis:', error)
-      setErrorAnalisis(error.message)
-      throw error
+      const mensaje = error instanceof Error ? error.message : 'Error inesperado durante el análisis.'
+      setErrorAnalisis(mensaje)
+      throw new Error(mensaje)
     } finally {
       setCargando(false)
     }
   }
 
-  // Funcion asincrona para guardar la retroalimentacion (feedback) y notas del agricultor
-  // Recibe el identificador unico del analisis (uuid), la plaga corregida (si aplica) y las notas textuales
-  // Devuelve el objeto del analisis actualizado
+  /**
+   * Persiste la retroalimentación del diagnóstico y las notas de campo en Supabase.
+   * @param {string} idAnalisis - Identificador único UUID del análisis.
+   * @param {string|null} plagaCorregida - Nombre de la plaga seleccionada si hubo corrección.
+   * @param {string} [notas] - Observaciones textuales del cultivo.
+   * @returns {Promise<Object>} Registro actualizado del análisis.
+   */
   async function guardarFeedback(idAnalisis, plagaCorregida, notas) {
+    // Fail Fast: Validación temprana de identificador
+    if (!idAnalisis || typeof idAnalisis !== 'string') {
+      const errorMsg = 'Identificador de análisis inválido o no proporcionado.'
+      setErrorAnalisis(errorMsg)
+      throw new Error(errorMsg)
+    }
+
     setCargando(true)
     setErrorAnalisis(null)
-    try {
-      // Validar que se reciba el identificador del analisis
-      if (!idAnalisis) {
-        throw new Error('Identificador de análisis faltante.')
-      }
 
-      // Actualizar el registro directamente en la tabla publica de Supabase
-      // Las politicas de seguridad RLS aseguraran que el usuario solo edite su propio registro
+    try {
       const { data, error } = await supabase
         .from('analisis')
         .update({
-          plaga_corregida: plagaCorregida || null,
-          notas: notas || null,
+          plaga_corregida: plagaCorregida ? plagaCorregida.trim() : null,
+          notas: notas ? notas.trim() : null,
         })
         .eq('id', idAnalisis)
         .select()
         .single()
 
       if (error) {
-        console.error('Error de base de datos al guardar feedback:', error)
         throw new Error('No se pudo guardar la retroalimentación en el servidor.')
       }
 
       return data
     } catch (error) {
-      console.error('Error al guardar feedback en useAnalisis:', error)
-      setErrorAnalisis(error.message)
-      throw error
+      const mensaje = error instanceof Error ? error.message : 'Error al persistir la retroalimentación.'
+      setErrorAnalisis(mensaje)
+      throw new Error(mensaje)
     } finally {
       setCargando(false)
     }
@@ -109,3 +120,5 @@ export function useAnalisis() {
     guardarFeedback,
   }
 }
+
+export default useAnalisis

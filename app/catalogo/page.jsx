@@ -1,11 +1,10 @@
 // ============================================================
-// ARCHIVO: app/catalogo/page.jsx
-// MODULO: Catalogo
-// DESCRIPCION: Pagina de catalogo interactiva de plagas y alertas estacionales.
-//              Integra busquedas, filtros por tipo (insectos, hongos, sano) y
-//              compara el perfil del usuario con la base de datos de Supabase.
-// SPRINT: 3
-// RF: RF-005, RF-006
+// NOMBRE OBJETO: app/catalogo/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// DESCRIPCION: Página del catálogo interactivo de plagas y alertas estacionales,
+//              con búsqueda, filtrado por categorías y panel CRUD para administradores.
 // ============================================================
 
 'use client'
@@ -15,28 +14,32 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 import { Sprout, BookOpen, Search, Filter, AlertCircle, X, Save, CheckCircle, Plus, Trash2 } from 'lucide-react'
-import ClsCatalogoFichaPlaga from '@/components/catalogo/CatalogoFichaPlaga'
-import ClsCatalogoAlertaEstacional from '@/components/catalogo/CatalogoAlertaEstacional'
+import CatalogoFichaPlaga, { MESES_DEL_ANIO } from '@/components/catalogo/CatalogoFichaPlaga'
+import CatalogoAlertaEstacional from '@/components/catalogo/CatalogoAlertaEstacional'
 
-const MESES_TODOS = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-]
+const TIEMPO_ESPERA_NOTIFICACION_MS = 1200
 
-function ClsCatalogoPage() {
+function desplazarAlInicioFormulario(idElemento = 'form-edicion-plaga') {
+  const elemento = document.getElementById(idElemento)
+  if (elemento) {
+    elemento.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+/**
+ * Página principal del catálogo técnico de plagas del olivo.
+ */
+export default function CatalogoPage() {
   const { objUsuario, objPerfil, cargando } = useAuth()
   const router = useRouter()
 
-  // Estados para datos del catalogo
   const [plagas, setPlagas] = useState([])
   const [cargandoPlagas, setCargandoPlagas] = useState(true)
   const [errorPlagas, setErrorPlagas] = useState(null)
 
-  // Estados de busqueda y filtrado
   const [busqueda, setBusqueda] = useState('')
-  const [filtroCategoria, setFiltroCategoria] = useState('todos') // 'todos' | 'insectos' | 'hongos' | 'sano'
+  const [filtroCategoria, setFiltroCategoria] = useState('todos')
 
-  // Estados para la edicion y creacion (Solo Administradores)
   const [plagaEditando, setPlagaEditando] = useState(null)
   const [creandoNuevaPlaga, setCreandoNuevaPlaga] = useState(false)
   const [nombreEdit, setNombreEdit] = useState('')
@@ -51,13 +54,11 @@ function ClsCatalogoPage() {
   const [mensajeErrorEdicion, setMensajeErrorEdicion] = useState(null)
   const [mensajeExitoEdicion, setMensajeExitoEdicion] = useState(null)
 
-  // Estados para la eliminacion (Solo Administradores)
   const [plagaAEliminar, setPlagaAEliminar] = useState(null)
   const [eliminandoPlaga, setEliminandoPlaga] = useState(false)
   const [mensajeErrorEliminacion, setMensajeErrorEliminacion] = useState(null)
   const [mostrarConfirmarGuardar, setMostrarConfirmarGuardar] = useState(false)
 
-  // Abrir formulario para editar una plaga
   function manejarEditarPlaga(plaga) {
     setPlagaEditando(plaga)
     setCreandoNuevaPlaga(false)
@@ -74,7 +75,6 @@ function ClsCatalogoPage() {
     setMostrarConfirmarGuardar(false)
   }
 
-  // Abrir formulario para crear una nueva plaga
   function manejarAgregarPlaga() {
     setPlagaEditando({ id: 'nuevo' })
     setCreandoNuevaPlaga(true)
@@ -91,13 +91,11 @@ function ClsCatalogoPage() {
     setMostrarConfirmarGuardar(false)
   }
 
-  // Abrir cuadro de confirmacion de eliminacion
   function manejarConfirmarEliminar(plaga) {
     setPlagaAEliminar(plaga)
     setMensajeErrorEliminacion(null)
   }
 
-  // Eliminar la plaga del servidor mediante peticion DELETE
   async function manejarEliminarPlaga() {
     if (!plagaAEliminar) return
     try {
@@ -106,7 +104,7 @@ function ClsCatalogoPage() {
 
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        setMensajeErrorEliminacion('Sesion no valida. Por favor, vuelva a ingresar.')
+        setMensajeErrorEliminacion('Sesión no válida. Por favor vuelva a ingresar.')
         return
       }
 
@@ -122,29 +120,27 @@ function ClsCatalogoPage() {
         await cargarCatalogo()
         setPlagaAEliminar(null)
       } else {
-        setMensajeErrorEliminacion(data.error || 'No se pudo eliminar la plaga del catalogo.')
+        setMensajeErrorEliminacion(data.error || 'No se pudo eliminar la plaga del catálogo.')
       }
-    } catch (error) {
-      console.error('Error al eliminar plaga:', error)
+    } catch {
       setMensajeErrorEliminacion('Error de red al conectar con el servidor.')
     } finally {
       setEliminandoPlaga(false)
     }
   }
 
-  // Agregar o remover un mes del listado de riesgo
   function manejarToggleMes(mes) {
-    setMesesRiesgoEdit((prev) =>
-      prev.includes(mes) ? prev.filter((m) => m !== mes) : [...prev, mes]
+    setMesesRiesgoEdit((listaAnterior) =>
+      listaAnterior.includes(mes) ? listaAnterior.filter((m) => m !== mes) : [...listaAnterior, mes]
     )
   }
 
-  // Guardar los cambios de la edicion o creacion mediante peticion POST/PUT
   async function manejarGuardarEdicion(evento) {
     if (evento) evento.preventDefault()
     setMensajeErrorEdicion(null)
     setMensajeExitoEdicion(null)
 
+    // Fail Fast: Validación de campos obligatorios
     if (!nombreEdit.trim() || !descripcionEdit.trim() || !sintomasEdit.trim() || !condicionesEdit.trim() || !quimicoEdit.trim() || !organicoEdit.trim()) {
       setMensajeErrorEdicion('Por favor, complete todos los campos obligatorios.')
       return
@@ -154,7 +150,7 @@ function ClsCatalogoPage() {
       setGuardandoEdicion(true)
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) {
-        setMensajeErrorEdicion('Sesion no valida. Por favor, vuelva a ingresar.')
+        setMensajeErrorEdicion('Sesión no válida. Por favor vuelva a ingresar.')
         return
       }
 
@@ -188,40 +184,34 @@ function ClsCatalogoPage() {
         setMensajeExitoEdicion(
           creandoNuevaPlaga
             ? 'La nueva plaga se ha registrado correctamente.'
-            : 'La ficha tecnica se ha actualizado correctamente.'
+            : 'La ficha técnica se ha actualizado correctamente.'
         )
-        const formEl = document.getElementById('form-edicion-plaga')
-        if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
+        desplazarAlInicioFormulario()
         
         await cargarCatalogo()
         setTimeout(() => {
           setPlagaEditando(null)
           setCreandoNuevaPlaga(false)
-        }, 1200)
+        }, TIEMPO_ESPERA_NOTIFICACION_MS)
       } else {
-        console.error('Error al guardar en el servidor:', data)
-        setMensajeErrorEdicion(`Error ${res.status}: ${data.error || 'No se pudo guardar la informacion.'}`)
-        const formEl = document.getElementById('form-edicion-plaga')
-        if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
+        setMensajeErrorEdicion(`Error ${res.status}: ${data.error || 'No se pudo guardar la información.'}`)
+        desplazarAlInicioFormulario()
       }
     } catch (error) {
-      console.error('Error de red al guardar edicion:', error)
-      setMensajeErrorEdicion(`Error de red al conectar con el servidor: ${error.message || error}`)
-      const formEl = document.getElementById('form-edicion-plaga')
-      if (formEl) formEl.scrollTo({ top: 0, behavior: 'smooth' })
+      const mensaje = error instanceof Error ? error.message : 'Error de conexión.'
+      setMensajeErrorEdicion(`Error de red al conectar con el servidor: ${mensaje}`)
+      desplazarAlInicioFormulario()
     } finally {
       setGuardandoEdicion(false)
     }
   }
 
-  // Proteger la ruta redirigiendo a login si no hay sesion
   useEffect(() => {
     if (!cargando && !objUsuario) {
       router.push('/login')
     }
   }, [objUsuario, cargando, router])
 
-  // Obtener plagas desde la API (incluye seeding si la tabla esta vacia)
   async function cargarCatalogo() {
     try {
       setCargandoPlagas(true)
@@ -240,10 +230,9 @@ function ClsCatalogoPage() {
       if (res.ok && data.datos) {
         setPlagas(data.datos)
       } else {
-        setErrorPlagas(data.error || 'No se pudo cargar el catalogo de plagas.')
+        setErrorPlagas(data.error || 'No se pudo cargar el catálogo de plagas.')
       }
-    } catch (error) {
-      console.error('Error de red al cargar el catalogo:', error)
+    } catch {
       setErrorPlagas('Error de red al conectar con el servidor.')
     } finally {
       setCargandoPlagas(false)
@@ -256,16 +245,14 @@ function ClsCatalogoPage() {
     }
   }, [objUsuario])
 
-  // Filtrado de plagas en memoria
-  const plagasFiltradas = plagas.filter((p) => {
+  const plagasFiltradas = plagas.filter((plaga) => {
     const coincideBusqueda =
-      p.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      p.descripcion.toLowerCase().includes(busqueda.toLowerCase())
+      plaga.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
+      plaga.descripcion.toLowerCase().includes(busqueda.toLowerCase())
 
     if (!coincideBusqueda) return false
 
-    // Clasificar logicamente por categorias
-    const nombreNormalizado = p.nombre.toLowerCase()
+    const nombreNormalizado = plaga.nombre.toLowerCase()
     if (filtroCategoria === 'insectos') {
       return (
         nombreNormalizado.includes('mosca') ||
@@ -289,7 +276,7 @@ function ClsCatalogoPage() {
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
         <p className="mt-4 text-sm font-medium text-olive-750">
-          Cargando sesion...
+          Cargando sesión...
         </p>
       </div>
     )
@@ -297,15 +284,14 @@ function ClsCatalogoPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8 animate-fadeIn">
-      {/* Encabezado */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold text-olive-950 flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-olive-650" />
-            Catalogo Tecnico de Plagas
+            Catálogo Técnico de Plagas
           </h2>
           <p className="text-xs text-olive-600">
-            Fichas tecnicas de prevencion, sintomas y tratamientos para tu olivar.
+            Fichas técnicas de prevención, síntomas y tratamientos para tu olivar.
           </p>
         </div>
         {objPerfil?.rol === 'admin' && (
@@ -320,29 +306,25 @@ function ClsCatalogoPage() {
         )}
       </div>
 
-      {/* Alertas Estacionales Inteligentes */}
       {!cargandoPlagas && !errorPlagas && plagas.length > 0 && (
-        <ClsCatalogoAlertaEstacional
+        <CatalogoAlertaEstacional
           plagas={plagas}
           zonaUsuario={objPerfil?.zona_geografica}
         />
       )}
 
-      {/* Buscador y Filtros */}
       <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-xl border border-olive-100 shadow-sm justify-between">
-        {/* Input de Busqueda */}
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-3 w-4 h-4 text-olive-400" />
           <input
             type="text"
-            placeholder="Buscar plaga, sintomas o tratamientos..."
+            placeholder="Buscar plaga, síntomas o tratamientos..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             className="w-full pl-9 pr-4 py-2.5 text-sm bg-olive-50/20 text-olive-900 border border-olive-200 rounded-lg focus:border-olive-500 focus:ring-1 focus:ring-olive-500 focus:outline-none placeholder-olive-400"
           />
         </div>
 
-        {/* Botones de Categoria */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-olive-400 mr-1 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" />
@@ -357,10 +339,11 @@ function ClsCatalogoPage() {
             <button
               key={cat.id}
               onClick={() => setFiltroCategoria(cat.id)}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer border ${filtroCategoria === cat.id
+              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer border ${
+                filtroCategoria === cat.id
                   ? 'bg-olive-500 text-white border-olive-600 shadow-sm'
                   : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
-                }`}
+              }`}
             >
               {cat.etiqueta}
             </button>
@@ -368,12 +351,11 @@ function ClsCatalogoPage() {
         </div>
       </div>
 
-      {/* Visualizacion de Datos del Catalogo */}
       {cargandoPlagas ? (
         <div className="flex flex-col items-center justify-center py-16">
           <div className="w-8 h-8 border-4 border-olive-500 border-t-transparent rounded-full animate-spin" />
           <p className="mt-4 text-xs font-semibold text-olive-600">
-            Cargando fichas tecnicas...
+            Cargando fichas técnicas...
           </p>
         </div>
       ) : errorPlagas ? (
@@ -384,13 +366,13 @@ function ClsCatalogoPage() {
       ) : plagasFiltradas.length === 0 ? (
         <div className="text-center py-16 bg-white border border-olive-100 rounded-2xl">
           <p className="text-sm font-semibold text-olive-500">
-            No se encontraron fichas tecnicas que coincidan con los filtros aplicados.
+            No se encontraron fichas técnicas que coincidan con los filtros aplicados.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {plagasFiltradas.map((plaga) => (
-            <ClsCatalogoFichaPlaga
+            <CatalogoFichaPlaga
               key={plaga.id}
               plaga={plaga}
               esAdmin={objPerfil?.rol === 'admin'}
@@ -401,7 +383,6 @@ function ClsCatalogoPage() {
         </div>
       )}
 
-      {/* Modal Premium de Edicion o Creacion de Plaga (Solo para Administradores) */}
       {plagaEditando && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-all duration-300 animate-fadeIn">
           <form
@@ -412,11 +393,10 @@ function ClsCatalogoPage() {
             }}
             className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-olive-100 overflow-hidden flex flex-col max-h-[90vh] transition-all transform scale-100 duration-300"
           >
-            {/* Cabecera del Modal */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-olive-100 bg-olive-50/50">
               <div>
                 <h3 className="text-lg font-bold text-olive-950">
-                  {creandoNuevaPlaga ? 'Registrar Nueva Plaga' : 'Editar Ficha Tecnica'}
+                  {creandoNuevaPlaga ? 'Registrar Nueva Plaga' : 'Editar Ficha Técnica'}
                 </h3>
                 <p className="text-xs text-olive-600">
                   {creandoNuevaPlaga ? 'Añadiendo una nueva ficha técnica al catálogo' : `Modificando la información de: ${plagaEditando.nombre}`}
@@ -431,10 +411,7 @@ function ClsCatalogoPage() {
               </button>
             </div>
 
-            {/* Formulario */}
-            <div
-              className="flex-1 overflow-y-auto p-6 space-y-6"
-            >
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {mensajeErrorEdicion && (
                 <div className="flex items-start gap-2.5 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
                   <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
@@ -449,7 +426,6 @@ function ClsCatalogoPage() {
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Lado izquierdo */}
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-olive-650 mb-1">
@@ -466,7 +442,7 @@ function ClsCatalogoPage() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-olive-650 mb-1">
-                      Descripcion General
+                      Descripción General
                     </label>
                     <textarea
                       rows={5}
@@ -491,11 +467,10 @@ function ClsCatalogoPage() {
                   </div>
                 </div>
 
-                {/* Lado derecho */}
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-olive-650 mb-1">
-                      Sintomas Visuales
+                      Síntomas Visuales
                     </label>
                     <textarea
                       rows={2}
@@ -508,7 +483,7 @@ function ClsCatalogoPage() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-olive-650 mb-1">
-                      Condiciones de Aparicion
+                      Condiciones de Aparición
                     </label>
                     <textarea
                       rows={2}
@@ -521,7 +496,7 @@ function ClsCatalogoPage() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-green-700 mb-1">
-                      Tratamiento Organico / Preventivo
+                      Tratamiento Orgánico / Preventivo
                     </label>
                     <textarea
                       rows={2}
@@ -534,7 +509,7 @@ function ClsCatalogoPage() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
-                      Tratamiento Quimico
+                      Tratamiento Químico
                     </label>
                     <textarea
                       rows={2}
@@ -547,21 +522,21 @@ function ClsCatalogoPage() {
                 </div>
               </div>
 
-              {/* Grid de Meses de Riesgo */}
               <div className="pt-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-olive-650 mb-2">
-                  Meses de Mayor Riesgo de Infeccion
+                  Meses de Mayor Riesgo de Infección
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 bg-olive-50/30 p-4 rounded-xl border border-olive-100">
-                  {MESES_TODOS.map((mes) => {
+                  {MESES_DEL_ANIO.map((mes) => {
                     const seleccionado = mesesRiesgoEdit.includes(mes)
                     return (
                       <label
                         key={mes}
-                        className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none ${seleccionado
+                        className={`flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer select-none ${
+                          seleccionado
                             ? 'bg-red-50 text-red-700 border-red-200 shadow-sm'
                             : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
-                          }`}
+                        }`}
                       >
                         <input
                           type="checkbox"
@@ -577,7 +552,6 @@ function ClsCatalogoPage() {
               </div>
             </div>
 
-            {/* Pie de Modal / Botones de Accion */}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-olive-100 bg-olive-50/50">
               <button
                 type="button"
@@ -600,22 +574,19 @@ function ClsCatalogoPage() {
         </div>
       )}
 
-      {/* Modal Popup de Confirmacion antes de Eliminar (Solo para Administradores) */}
       {plagaAEliminar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-all duration-300 animate-fadeIn">
           <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
-            {/* Icono de Papelera */}
             <div className="flex items-center justify-center w-14 h-14 bg-red-50 text-red-600 rounded-full border border-red-100 shadow-sm">
               <Trash2 className="w-8 h-8" />
             </div>
 
-            {/* Titulo y Mensaje */}
             <div className="text-center space-y-2">
               <h3 className="text-xl font-bold text-olive-950">
                 Eliminar Plaga
               </h3>
               <p className="text-sm text-olive-750 leading-relaxed">
-                ¿Esta seguro de que desea eliminar permanentemente la plaga <strong className="text-olive-950 font-bold">"{plagaAEliminar.nombre}"</strong>? Esta accion no se puede deshacer y se borrara de la base de datos para todos los usuarios.
+                ¿Está seguro de que desea eliminar permanentemente la plaga <strong className="text-olive-950 font-bold">"{plagaAEliminar.nombre}"</strong>? Esta acción no se puede deshacer y se borrará de la base de datos para todos los usuarios.
               </p>
             </div>
 
@@ -626,7 +597,6 @@ function ClsCatalogoPage() {
               </div>
             )}
 
-            {/* Botones de Accion */}
             <div className="flex gap-3 w-full">
               <button
                 type="button"
@@ -649,29 +619,25 @@ function ClsCatalogoPage() {
         </div>
       )}
 
-      {/* Modal Popup de Confirmacion antes de Guardar (Solo para Administradores) */}
       {mostrarConfirmarGuardar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-all duration-300 animate-fadeIn">
-          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300 animate-scaleUp">
-            {/* Icono de Guardado */}
-            <div className="flex items-center justify-center w-14 h-14 bg-olive-50 text-olive-650 rounded-full border border-olive-100 shadow-sm animate-pulse">
+          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-100 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
+            <div className="flex items-center justify-center w-14 h-14 bg-olive-50 text-olive-650 rounded-full border border-olive-100 shadow-sm">
               <Save className="w-6 h-6" />
             </div>
 
-            {/* Titulo y Mensaje */}
             <div className="text-center space-y-2">
               <h3 className="text-xl font-bold text-olive-950">
                 {creandoNuevaPlaga ? 'Registrar Plaga' : 'Guardar Cambios'}
               </h3>
               <p className="text-sm text-olive-750 leading-relaxed">
                 {creandoNuevaPlaga
-                  ? '¿Esta seguro de que desea registrar esta nueva plaga en el catalogo?'
-                  : `¿Esta seguro de que desea guardar los cambios en la ficha tecnica de "${nombreEdit}"?`
+                  ? '¿Está seguro de que desea registrar esta nueva plaga en el catálogo?'
+                  : `¿Está seguro de que desea guardar los cambios en la ficha técnica de "${nombreEdit}"?`
                 }
               </p>
             </div>
 
-            {/* Botones de Accion */}
             <div className="flex gap-3 w-full">
               <button
                 type="button"
@@ -697,5 +663,3 @@ function ClsCatalogoPage() {
     </div>
   )
 }
-
-export default ClsCatalogoPage

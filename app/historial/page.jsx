@@ -1,11 +1,10 @@
 // ============================================================
-// ARCHIVO: app/historial/page.jsx
-// MODULO: Historial
-// DESCRIPCION: Pagina principal del modulo de historial. Orquesta
-//              la consulta de analisis, filtrado reactivo y la
-//              comparacion de hojas enfermas.
-// SPRINT: 4
-// RF: RF-005, RF-006
+// NOMBRE OBJETO: app/historial/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// DESCRIPCION: Página principal del módulo de historial fitosanitario,
+//              con filtros combinados, exportación de reportes y comparación evolutiva.
 // ============================================================
 
 'use client'
@@ -18,82 +17,75 @@ import { Sprout, History, AlertCircle, Loader2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useHistorial } from '@/hooks/useHistorial'
 
-// Componentes del modulo
-import ClsHistorialFiltros from '@/components/historial/HistorialFiltros'
-import ClsHistorialLista from '@/components/historial/HistorialLista'
-import ClsHistorialComparacion from '@/components/historial/HistorialComparacion'
+// Componentes del módulo
+import HistorialFiltros from '@/components/historial/HistorialFiltros'
+import HistorialLista from '@/components/historial/HistorialLista'
+import HistorialComparacion, { LIMITE_MAXIMO_COMPARACION } from '@/components/historial/HistorialComparacion'
 
-function ClsHistorialPage() {
+/**
+ * Página de historial de diagnósticos foliares y comparación evolutiva.
+ */
+export default function HistorialPage() {
   const { objUsuario, objPerfil, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
-  // Hook del historial para peticiones y borrado
-  const { cargando: cargandoHistorial, errorHistorial, objAnalisisLista, cargarHistorial, eliminarAnalisis } = useHistorial()
+  const { cargando: cargandoHistorial, errorHistorial, listaAnalisis, cargarHistorial, eliminarAnalisis } = useHistorial()
 
-  // Estados locales para los filtros
-  const [strBusqueda, setStrBusqueda] = useState('')
-  const [strFiltroSeveridad, setStrFiltroSeveridad] = useState('todos')
-  const [strFiltroPlaga, setStrFiltroPlaga] = useState('todos')
-  const [strFechaInicio, setStrFechaInicio] = useState('')
-  const [strFechaFin, setStrFechaFin] = useState('')
+  const [busqueda, setBusqueda] = useState('')
+  const [filtroSeveridad, setFiltroSeveridad] = useState('todos')
+  const [filtroPlaga, setFiltroPlaga] = useState('todos')
+  const [fechaInicio, setFechaInicio] = useState('')
+  const [fechaFin, setFechaFin] = useState('')
 
-  // Estado para guardar los IDs de los analisis seleccionados para comparar (maximo 2)
-  const [objIdsSeleccionados, setObjIdsSeleccionados] = useState([])
+  const [idsSeleccionados, setIdsSeleccionados] = useState([])
 
-  // Proteger la ruta del historial redireccionando si no existe token
+  // Fail Fast: Proteger ruta redireccionando si no existe sesión
   useEffect(() => {
     if (!cargandoUsuario && !objUsuario) {
       router.push('/login')
     }
   }, [objUsuario, cargandoUsuario, router])
 
-  // Cargar el historial tras verificar la autenticacion del usuario
   useEffect(() => {
     if (objUsuario) {
       cargarHistorial()
     }
   }, [objUsuario, cargarHistorial])
 
-  // Funcion para limpiar todos los filtros de golpe
-  function alLimpiarFiltros() {
-    setStrBusqueda('')
-    setStrFiltroSeveridad('todos')
-    setStrFiltroPlaga('todos')
-    setStrFechaInicio('')
-    setStrFechaFin('')
+  function manejarLimpiarFiltros() {
+    setBusqueda('')
+    setFiltroSeveridad('todos')
+    setFiltroPlaga('todos')
+    setFechaInicio('')
+    setFechaFin('')
   }
 
-  // Filtrado reactivo en memoria
-  const listadoFiltrado = objAnalisisLista.filter((item) => {
-    // 1. Filtro de búsqueda (coincide en plaga original, corregida o notas del agricultor)
-    const coincideBusqueda = strBusqueda
-      ? (item.plaga_detectada.toLowerCase().includes(strBusqueda.toLowerCase()) ||
-         (item.plaga_corregida && item.plaga_corregida.toLowerCase().includes(strBusqueda.toLowerCase())) ||
-         (item.notas && item.notas.toLowerCase().includes(strBusqueda.toLowerCase())))
+  const listadoFiltrado = (listaAnalisis || []).filter((item) => {
+    const coincideBusqueda = busqueda
+      ? (item.plaga_detectada.toLowerCase().includes(busqueda.toLowerCase()) ||
+         (item.plaga_corregida && item.plaga_corregida.toLowerCase().includes(busqueda.toLowerCase())) ||
+         (item.notas && item.notas.toLowerCase().includes(busqueda.toLowerCase())))
       : true
 
-    // 2. Filtro de severidad
-    const coincideSeveridad = strFiltroSeveridad === 'todos' || item.severidad === strFiltroSeveridad
+    const coincideSeveridad = filtroSeveridad === 'todos' || item.severidad === filtroSeveridad
 
-    // 3. Filtro de plaga especifica
-    const coincidePlaga = strFiltroPlaga === 'todos' || 
-      item.plaga_detectada === strFiltroPlaga || 
-      item.plaga_corregida === strFiltroPlaga
+    const coincidePlaga = filtroPlaga === 'todos' || 
+      item.plaga_detectada === filtroPlaga || 
+      item.plaga_corregida === filtroPlaga
 
-    // 4. Filtro por rango de fechas (truncado a horas locales)
     const fechaCreado = new Date(item.creado_en)
     fechaCreado.setHours(0, 0, 0, 0)
     
     let coincideFechaInicio = true
-    if (strFechaInicio) {
-      const fInicio = new Date(strFechaInicio)
+    if (fechaInicio) {
+      const fInicio = new Date(fechaInicio)
       fInicio.setHours(0, 0, 0, 0)
       coincideFechaInicio = fechaCreado >= fInicio
     }
 
     let coincideFechaFin = true
-    if (strFechaFin) {
-      const fFin = new Date(strFechaFin)
+    if (fechaFin) {
+      const fFin = new Date(fechaFin)
       fFin.setHours(23, 59, 59, 999)
       coincideFechaFin = fechaCreado <= fFin
     }
@@ -101,16 +93,14 @@ function ClsHistorialPage() {
     return coincideBusqueda && coincideSeveridad && coincidePlaga && coincideFechaInicio && coincideFechaFin
   })
 
-  // Obtener los objetos completos seleccionados para la comparacion
-  const objAnalisisAComparar1 = objIdsSeleccionados[0] 
-    ? objAnalisisLista.find(item => item.id === objIdsSeleccionados[0]) 
+  const analisisAComparar1 = idsSeleccionados[0] 
+    ? listaAnalisis.find((item) => item.id === idsSeleccionados[0]) 
     : null
     
-  const objAnalisisAComparar2 = objIdsSeleccionados[1] 
-    ? objAnalisisLista.find(item => item.id === objIdsSeleccionados[1]) 
+  const analisisAComparar2 = idsSeleccionados[1] 
+    ? listaAnalisis.find((item) => item.id === idsSeleccionados[1]) 
     : null
 
-  // Mostrar spinner mientras se valida la sesion del agricultor
   if (cargandoUsuario || !objUsuario) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
@@ -124,8 +114,6 @@ function ClsHistorialPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8 animate-fadeIn">
-      
-      {/* Encabezado */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold text-olive-950 flex items-center gap-2">
@@ -138,7 +126,6 @@ function ClsHistorialPage() {
         </div>
       </div>
 
-      {/* Visualizacion de Errores de API */}
       {errorHistorial && (
         <div className="flex items-center gap-3 p-4 bg-red-50 text-red-800 border border-red-100 rounded-xl text-sm font-medium">
           <AlertCircle className="w-5 h-5 text-red-650 flex-shrink-0" />
@@ -146,31 +133,29 @@ function ClsHistorialPage() {
         </div>
       )}
 
-      {/* 1. Módulo de Comparación (Visible únicamente al marcar exactamente 2 análisis) */}
-      {objAnalisisAComparar1 && objAnalisisAComparar2 && (
-        <ClsHistorialComparacion
-          objAnalisis1={objAnalisisAComparar1}
-          objAnalisis2={objAnalisisAComparar2}
-          alCerrar={() => setObjIdsSeleccionados([])}
+      {/* Módulo de Comparación (Visible al marcar exactamente 2 análisis) */}
+      {analisisAComparar1 && analisisAComparar2 && (
+        <HistorialComparacion
+          primerAnalisis={analisisAComparar1}
+          segundoAnalisis={analisisAComparar2}
+          onCerrar={() => setIdsSeleccionados([])}
         />
       )}
 
-      {/* 2. Barra de Filtros */}
-      <ClsHistorialFiltros
-        strBusqueda={strBusqueda}
-        setStrBusqueda={setStrBusqueda}
-        strFiltroSeveridad={strFiltroSeveridad}
-        setStrFiltroSeveridad={setStrFiltroSeveridad}
-        strFiltroPlaga={strFiltroPlaga}
-        setStrFiltroPlaga={setStrFiltroPlaga}
-        strFechaInicio={strFechaInicio}
-        setStrFechaInicio={setStrFechaInicio}
-        strFechaFin={strFechaFin}
-        setStrFechaFin={setStrFechaFin}
-        alLimpiarFiltros={alLimpiarFiltros}
+      <HistorialFiltros
+        busqueda={busqueda}
+        onCambiarBusqueda={setBusqueda}
+        filtroSeveridad={filtroSeveridad}
+        onCambiarFiltroSeveridad={setFiltroSeveridad}
+        filtroPlaga={filtroPlaga}
+        onCambiarFiltroPlaga={setFiltroPlaga}
+        fechaInicio={fechaInicio}
+        onCambiarFechaInicio={setFechaInicio}
+        fechaFin={fechaFin}
+        onCambiarFechaFin={setFechaFin}
+        onLimpiarFiltros={manejarLimpiarFiltros}
       />
 
-      {/* 3. Indicador de Carga del Historial */}
       {cargandoHistorial ? (
         <div className="flex flex-col items-center justify-center py-16 bg-white border border-olive-100 rounded-2xl shadow-glass">
           <Loader2 className="w-8 h-8 text-olive-500 animate-spin" />
@@ -179,18 +164,14 @@ function ClsHistorialPage() {
           </p>
         </div>
       ) : (
-        /* 4. Listado / Grilla de diagnósticos */
-        <ClsHistorialLista
-          objAnalisisLista={listadoFiltrado}
-          objIdsSeleccionados={objIdsSeleccionados}
-          alCambiarSeleccionComparar={setObjIdsSeleccionados}
-          alEliminar={eliminarAnalisis}
+        <HistorialLista
+          listaAnalisis={listadoFiltrado}
+          idsSeleccionados={idsSeleccionados}
+          onCambiarSeleccionComparar={setIdsSeleccionados}
+          onEliminar={eliminarAnalisis}
           nombreUsuario={objPerfil?.nombre || 'Agricultor'}
         />
       )}
-
     </div>
   )
 }
-
-export default ClsHistorialPage

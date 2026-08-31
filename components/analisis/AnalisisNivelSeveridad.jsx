@@ -1,58 +1,51 @@
 // ============================================================
-// ARCHIVO: components/analisis/AnalisisNivelSeveridad.jsx
-// MODULO: Analisis
-// DESCRIPCION: Componente que muestra de forma visual y dinamica
-//              el nivel de severidad de la plaga detectada.
-// SPRINT: 2
-// RF: RF-003
+// NOMBRE OBJETO: components/analisis/AnalisisNivelSeveridad.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: Badge interactivo para visualizar el grado de severidad
+//              fitosanitaria (leve, moderado, grave) de la hoja de olivo.
 // ============================================================
 
 import React from 'react'
 
-// Componente para pintar la etiqueta del nivel de severidad (leve, moderado o grave)
-// Recibe la severidad como una cadena de texto en minusculas
-function ClsAnalisisNivelSeveridad({ severidad = 'leve' }) {
-  // Estandarizar la severidad a minusculas para evitar inconsistencias
-  const severidadNormalizada = severidad.toLowerCase()
+const CONFIGURACION_SEVERIDAD = {
+  grave: {
+    etiqueta: 'Grave',
+    clasesBadge: 'bg-red-100 text-red-800 border-red-200 animate-pulse',
+    clasePunto: 'bg-red-600',
+  },
+  moderado: {
+    etiqueta: 'Moderado',
+    clasesBadge: 'bg-gold-100 text-earth-600 border-gold-200',
+    clasePunto: 'bg-earth-500',
+  },
+  leve: {
+    etiqueta: 'Leve',
+    clasesBadge: 'bg-olive-100 text-olive-800 border-olive-200',
+    clasePunto: 'bg-olive-600',
+  },
+}
 
-  // Determinar los estilos del badge segun el grado de severidad
-  let clasesEstilo = ''
-  let etiquetaTexto = ''
-
-  switch (severidadNormalizada) {
-    case 'grave':
-      // Estilo rojo con un parpadeo de alerta para situaciones criticas
-      clasesEstilo = 'inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 border border-red-200 rounded-full text-xs font-semibold animate-pulse'
-      etiquetaTexto = 'Grave'
-      break
-    case 'moderado':
-      // Estilo amarillo / naranja para advertencias intermedias
-      clasesEstilo = 'inline-flex items-center gap-1.5 px-3 py-1 bg-gold-100 text-earth-600 border border-gold-200 rounded-full text-xs font-semibold'
-      etiquetaTexto = 'Moderado'
-      break
-    case 'leve':
-    default:
-      // Estilo verde para infecciones iniciales o sanas
-      clasesEstilo = 'inline-flex items-center gap-1.5 px-3 py-1 bg-olive-100 text-olive-800 border border-olive-200 rounded-full text-xs font-semibold'
-      etiquetaTexto = 'Leve'
-      break
-  }
+/**
+ * Badge dinámico para representar el grado de severidad fitosanitaria detectada.
+ *
+ * @param {Object} props
+ * @param {('leve'|'moderado'|'grave')} [props.severidad='leve'] - Nivel de severidad registrado.
+ */
+export default function AnalisisNivelSeveridad({ severidad = 'leve' }) {
+  const clave = severidad?.toLowerCase() || 'leve'
+  const config = CONFIGURACION_SEVERIDAD[clave] || CONFIGURACION_SEVERIDAD.leve
 
   return (
     <div className="flex items-center gap-2">
       <span className="text-xs font-semibold uppercase tracking-wider text-olive-800">
         Nivel de Severidad:
       </span>
-      <span className={clasesEstilo}>
-        {/* Circulo indicador de color correspondiente */}
-        <span className={`w-2 h-2 rounded-full ${
-          severidadNormalizada === 'grave' ? 'bg-red-600' :
-          severidadNormalizada === 'moderado' ? 'bg-earth-500' : 'bg-olive-600'
-        }`} />
-        {etiquetaTexto}
+      <span className={`inline-flex items-center gap-1.5 px-3 py-1 border rounded-full text-xs font-semibold ${config.clasesBadge}`}>
+        <span className={`w-2 h-2 rounded-full ${config.clasePunto}`} />
+        {config.etiqueta}
       </span>
     </div>
   )
 }
-
-export default ClsAnalisisNivelSeveridad

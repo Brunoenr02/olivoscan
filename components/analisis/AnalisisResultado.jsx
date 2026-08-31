@@ -1,20 +1,23 @@
 // ============================================================
-// ARCHIVO: components/analisis/AnalisisResultado.jsx
-// MODULO: Analisis
-// DESCRIPCION: Componente que visualiza los resultados del analisis
-//              e integra el formulario para notas y retroalimentacion.
-// SPRINT: 2
-// RF: RF-003
+// NOMBRE OBJETO: components/analisis/AnalisisResultado.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: Componente para visualizar el resultado del diagnóstico,
+//              métricas de confianza, severidad y formulario para
+//              ingresar notas de campo y retroalimentación del agricultor.
 // ============================================================
 
 import React, { useState } from 'react'
 import { CheckCircle2, AlertCircle, Save, ArrowLeft, Info, HelpCircle } from 'lucide-react'
-import ClsAnalisisNivelConfianza from './AnalisisNivelConfianza'
-import ClsAnalisisNivelSeveridad from './AnalisisNivelSeveridad'
-import ClsAnalisisRecomendacionTratamiento from './AnalisisRecomendacionTratamiento'
+import AnalisisNivelConfianza from './AnalisisNivelConfianza'
+import AnalisisNivelSeveridad from './AnalisisNivelSeveridad'
+import AnalisisRecomendacionTratamiento from './AnalisisRecomendacionTratamiento'
 
-// Catalogo predefinido de plagas para que el usuario pueda corregir el diagnostico de IA
-const OPCIONES_PLAGAS = [
+// Constantes de configuración
+const LONGITUD_ID_CORTO = 8
+
+export const OPCIONES_PLAGAS = [
   'Mosca del olivo',
   'Prays del olivo (Polilla)',
   'Cochinilla tiznada (Saissetia oleae)',
@@ -23,37 +26,68 @@ const OPCIONES_PLAGAS = [
   'Otra plaga no identificada'
 ]
 
-function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) {
-  // Estados para gestionar la edicion de la retroalimentacion y notas
-  const [diagnosticoCorrecto, setDiagnosticoCorrecto] = useState(null) // null = sin elegir, true = si, false = no
+/**
+ * Componente principal para visualizar el diagnóstico detallado de la hoja de olivo,
+ * métricas de confianza, severidad, tratamientos y formulario de retroalimentación de campo.
+ *
+ * @param {Object} props
+ * @param {Object} [props.analisis] - Objeto con los datos del análisis registrado.
+ * @param {Object} [props.objAnalisis] - Prop retrocompatible con datos del análisis.
+ * @param {() => void} props.onReiniciar - Callback para regresar y analizar una nueva hoja.
+ * @param {(id: string, plagaCorregida: string|null, notas: string) => Promise<any>} [props.onGuardarFeedback] - Función de persistencia.
+ * @param {(id: string, plagaCorregida: string|null, notas: string) => Promise<any>} [props.guardarFeedbackHook] - Prop retrocompatible de persistencia.
+ */
+export default function AnalisisResultado({
+  analisis,
+  objAnalisis,
+  onReiniciar,
+  onGuardarFeedback,
+  guardarFeedbackHook
+}) {
+  const datosAnalisis = analisis || objAnalisis
+  const guardarFeedbackFn = onGuardarFeedback || guardarFeedbackHook
+
+  const [diagnosticoCorrecto, setDiagnosticoCorrecto] = useState(null)
   const [plagaCorregida, setPlagaCorregida] = useState('')
   const [notas, setNotas] = useState('')
-  
-  // Estados de control para la solicitud de guardado en Supabase
+
   const [guardando, setGuardando] = useState(false)
   const [guardadoExitoso, setGuardadoExitoso] = useState(false)
   const [errorEnvio, setErrorEnvio] = useState(null)
 
-  // Manejar el envio de la retroalimentacion y las notas al servidor
-  async function alGuardarFeedback(evento) {
+  // Fail Fast: Asegurar existencia de datos antes de renderizar
+  if (!datosAnalisis?.id) {
+    return (
+      <div className="flex items-center gap-3 p-4 bg-red-50 text-red-800 border border-red-100 rounded-xl text-sm font-medium">
+        <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600" />
+        <span>No se encontraron datos válidos del diagnóstico.</span>
+      </div>
+    )
+  }
+
+  const idCorto = datosAnalisis.id.substring(0, LONGITUD_ID_CORTO)
+
+  async function manejarGuardarFeedback(evento) {
     evento.preventDefault()
+
+    // Fail Fast: Validar selección de plaga si se marcó como incorrecto
+    if (diagnosticoCorrecto === false && !plagaCorregida.trim()) {
+      setErrorEnvio('Por favor, seleccione la plaga observada antes de guardar.')
+      return
+    }
+
     setGuardando(true)
     setErrorEnvio(null)
     setGuardadoExitoso(false)
 
     try {
-      // Si el diagnostico fue correcto, la plaga corregida debe ser null.
-      // Si fue incorrecto, enviamos la plaga que el usuario selecciono.
       const valorPlagaCorregida = diagnosticoCorrecto === false ? plagaCorregida : null
-
-      // Invocar la funcion del hook useAnalisis para persistir en Supabase
-      await guardarFeedbackHook(objAnalisis.id, valorPlagaCorregida, notas)
-      
-      // Activar el estado de exito para desplegar el modal popup
+      if (guardarFeedbackFn) {
+        await guardarFeedbackFn(datosAnalisis.id, valorPlagaCorregida, notas)
+      }
       setGuardadoExitoso(true)
-    } catch (error) {
-      console.error('Error al guardar retroalimentacion en componente:', error)
-      setErrorEnvio('No se pudo guardar la informacion. Por favor intente nuevamente.')
+    } catch {
+      setErrorEnvio('No se pudo guardar la información. Por favor intente nuevamente.')
     } finally {
       setGuardando(false)
     }
@@ -61,29 +95,25 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto">
-      {/* Cabecera del resultado con boton para volver */}
       <div className="flex items-center justify-between w-full">
         <button
           type="button"
           onClick={onReiniciar}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-olive-700 hover:text-olive-900 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-olive-700 hover:text-olive-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Analizar otra imagen
         </button>
         <span className="text-xs text-olive-600 bg-olive-100/60 px-3 py-1 rounded-full font-medium">
-          ID: {objAnalisis.id.substring(0, 8)}...
+          ID: {idCorto}...
         </span>
       </div>
 
-      {/* Grid principal dividiendo la imagen y los detalles tecnicos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-        {/* Lado Izquierdo: Previsualizacion de la Hoja Analizada */}
         <div className="flex flex-col gap-4 w-full">
           <div className="relative aspect-square w-full bg-olive-50 rounded-2xl overflow-hidden border border-olive-200 shadow-sm">
-            {/* Visualizacion de la imagen subida. Soporta tanto Cloudinary como uploads locales */}
             <img
-              src={objAnalisis.imagen_url}
+              src={datosAnalisis.imagen_url}
               alt="Hoja de olivo analizada"
               className="w-full h-full object-cover"
             />
@@ -91,52 +121,43 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
           <div className="flex gap-2 p-4 bg-olive-50 text-olive-700 border border-olive-100 rounded-xl text-xs leading-relaxed">
             <Info className="w-4 h-4 flex-shrink-0 text-olive-600" />
             <span>
-              La imagen ha sido procesada exitosamente. Los datos corresponden al análisis realizado por el modelo versión: <strong>{objAnalisis.modelo_version}</strong>.
+              La imagen ha sido procesada exitosamente. Modelo utilizado: <strong>{datosAnalisis.modelo_version}</strong>.
             </span>
           </div>
         </div>
 
-        {/* Lado Derecho: Metricas del Diagnostico */}
         <div className="flex flex-col gap-6 w-full bg-white p-6 rounded-2xl border border-olive-100 shadow-glass">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-olive-400">
               Resultado Detectado
             </span>
             <h3 className="text-2xl font-bold text-olive-950">
-              {objAnalisis.plaga_detectada}
+              {datosAnalisis.plaga_detectada}
             </h3>
           </div>
 
           <hr className="border-olive-100" />
-
-          {/* Componente personalizado de confianza */}
-          <ClsAnalisisNivelConfianza confianza={Number(objAnalisis.confianza)} />
+          <AnalisisNivelConfianza confianza={Number(datosAnalisis.confianza)} />
 
           <hr className="border-olive-100" />
-
-          {/* Componente personalizado de severidad */}
-          <ClsAnalisisNivelSeveridad severidad={objAnalisis.severidad} />
+          <AnalisisNivelSeveridad severidad={datosAnalisis.severidad} />
 
           <hr className="border-olive-100" />
-
-          {/* Descripcion de la plaga o estado */}
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-olive-800">
               Detalle y Síntomas del diagnóstico
             </h4>
             <p className="text-sm text-olive-750 leading-relaxed bg-olive-50/50 p-4 rounded-xl border border-olive-100/50">
-              {objAnalisis.descripcion || 'No hay detalles adicionales para este diagnóstico.'}
+              {datosAnalisis.descripcion || 'Sin síntomas observados o diagnóstico de hoja sana.'}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Recomendaciones de Tratamiento de IA */}
-      {objAnalisis.recomendacion && (
-        <ClsAnalisisRecomendacionTratamiento recomendacionRaw={objAnalisis.recomendacion} />
+      {datosAnalisis.recomendacion && (
+        <AnalisisRecomendacionTratamiento recomendacionRaw={datosAnalisis.recomendacion} />
       )}
 
-      {/* Seccion de Notas de Campo y Validacion de Diagnostico */}
       <div className="w-full bg-white p-6 rounded-2xl border border-olive-100 shadow-glass">
         <div className="flex items-center gap-2 mb-6">
           <HelpCircle className="w-5 h-5 text-olive-600" />
@@ -145,7 +166,6 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
           </h3>
         </div>
 
-        {/* Mensajes de exito o error al persistir notas */}
         {guardadoExitoso && (
           <div className="flex items-center gap-3 mb-6 p-4 bg-green-50 text-green-800 border border-green-100 rounded-xl text-sm font-medium">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-green-600" />
@@ -160,8 +180,7 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
           </div>
         )}
 
-        <form onSubmit={alGuardarFeedback} className="space-y-6">
-          {/* Pregunta de validación del diagnóstico del modelo */}
+        <form onSubmit={manejarGuardarFeedback} className="space-y-6">
           <div className="space-y-3">
             <label className="block text-sm font-semibold text-olive-900">
               ¿Consideras que el diagnóstico de la IA fue correcto? (Opcional)
@@ -173,7 +192,7 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
                   setDiagnosticoCorrecto(true)
                   setPlagaCorregida('')
                 }}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all duration-200 ${
+                className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all duration-200 cursor-pointer ${
                   diagnosticoCorrecto === true
                     ? 'bg-olive-500 text-white border-olive-600 shadow-sm'
                     : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
@@ -189,7 +208,7 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
                     setPlagaCorregida(OPCIONES_PLAGAS[0])
                   }
                 }}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all duration-200 ${
+                className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-all duration-200 cursor-pointer ${
                   diagnosticoCorrecto === false
                     ? 'bg-earth-500 text-white border-earth-600 shadow-sm'
                     : 'bg-white text-olive-750 border-olive-200 hover:bg-olive-50/50'
@@ -200,7 +219,6 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
             </div>
           </div>
 
-          {/* Dropdown condicional si el diagnostico es incorrecto */}
           {diagnosticoCorrecto === false && (
             <div className="space-y-2 animate-fadeIn">
               <label htmlFor="plagaCorregida" className="block text-xs font-bold uppercase tracking-wider text-olive-800">
@@ -221,7 +239,6 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
             </div>
           )}
 
-          {/* Area para redactar notas de campo */}
           <div className="space-y-2">
             <label htmlFor="notasCampo" className="block text-xs font-bold uppercase tracking-wider text-olive-800">
               Notas de campo del cultivo
@@ -231,12 +248,11 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
               rows={4}
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
-              placeholder="Escribe detalles adicionales relevantes (clima, estado general del olivo, coordenadas o observaciones específicas de la finca)..."
+              placeholder="Escribe detalles adicionales relevantes (clima, estado general del olivo, observaciones de la finca)..."
               className="block w-full p-3 bg-white text-olive-900 text-sm rounded-lg border border-olive-200 shadow-sm focus:border-olive-500 focus:ring-1 focus:ring-olive-500 focus:outline-none placeholder-olive-400"
             />
           </div>
 
-          {/* Boton para guardar la retroalimentacion */}
           <div className="flex justify-end">
             <button
               type="submit"
@@ -259,26 +275,22 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
         </form>
       </div>
 
-      {/* Modal Popup de Confirmacion de Guardado Exitoso */}
       {guardadoExitoso && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
-          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-150 rounded-2xl shadow-xl transform scale-100 transition-all duration-300">
-            {/* Icono de Confirmacion sin emojis */}
+          <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-150 rounded-2xl shadow-xl">
             <div className="flex items-center justify-center w-14 h-14 bg-olive-50 text-olive-500 rounded-full border border-olive-100 shadow-sm">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
-            {/* Titulo y Mensaje */}
             <div className="text-center space-y-2">
               <h3 className="text-xl font-bold text-olive-950">
                 Guardado Exitoso
               </h3>
               <p className="text-sm text-olive-750 leading-relaxed">
-                El diagnostico y tus notas de campo han sido registrados correctamente en el historial.
+                El diagnóstico y tus notas de campo han sido registrados correctamente en el historial.
               </p>
             </div>
 
-            {/* Accion de Aceptar y Redireccionar */}
             <button
               type="button"
               onClick={() => {
@@ -295,5 +307,3 @@ function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook })
     </div>
   )
 }
-
-export default ClsAnalisisResultado
