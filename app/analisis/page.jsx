@@ -1,12 +1,11 @@
 // ============================================================
-// ARCHIVO: app/analisis/page.jsx
-// MODULO: Analisis
-// DESCRIPCION: Pagina principal del modulo de analisis. Orquesta
-//              el flujo desde la seleccion/captura de la imagen de
-//              la hoja de olivo, el procesamiento con el modelo
-//              de IA y la muestra de resultados con feedback.
-// SPRINT: 2
-// RF: RF-001, RF-002, RF-003
+// NOMBRE OBJETO: app/analisis/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen), RF-02, RF-03
+// DESCRIPCION: Página principal del módulo de análisis foliar que orquesta
+//              el flujo de captura de imagen, subida al backend, estados
+//              de procesamiento asíncrono y renderizado de resultados.
 // ============================================================
 
 'use client'

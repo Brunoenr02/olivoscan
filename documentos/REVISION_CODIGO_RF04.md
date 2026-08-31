@@ -2,61 +2,377 @@
 
 **Proyecto:** OlivoScan — Detección Temprana de Plagas en el Olivo  
 **Requerimiento Funcional Evaluado:** **RF-04 (Recomendación de tratamiento y catálogo fitosanitario)**  
-**Archivos Involucrados:**
-- [`components/analisis/AnalisisRecomendacionTratamiento.jsx`](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisRecomendacionTratamiento.jsx)
-- [`components/catalogo/CatalogoFichaPlaga.jsx`](file:///c:/QWERTY/olivoscan/components/catalogo/CatalogoFichaPlaga.jsx)
-- [`components/catalogo/CatalogoAlertaEstacional.jsx`](file:///c:/QWERTY/olivoscan/components/catalogo/CatalogoAlertaEstacional.jsx)
-- [`app/catalogo/page.jsx`](file:///c:/QWERTY/olivoscan/app/catalogo/page.jsx)
-- [`app/api/catalogo/route.js`](file:///c:/QWERTY/olivoscan/app/api/catalogo/route.js)
+**Fecha de Evaluación / Creación:** 2026-08-31  
+**Propietario / Responsable:** Equipo de Desarrollo OlivoScan  
+**Objetivo del RF-04:** Proporcionar sugerencias agronómicas personalizadas para el tratamiento de plagas y enfermedades detectadas (controles orgánicos, biológicos y químicos basados en normativas SENASA), integrando un catálogo fitosanitario interactivo con fichas técnicas, síntomas, condiciones de desarrollo y un módulo de alertas estacionales según el calendario agrícola.
 
 ---
 
-## 📊 Matriz Resumen de Cumplimiento
+## 📂 Archivos Intervinientes en RF-04
 
-| # | Principio / Criterio | Estado | Nivel de Cumplimiento | Resumen del Cambio |
-|---|---|:---:|:---:|---|
-| 1 | **No te repitas (DRY)** | ⚠️ Parcial | 65% | Centralizar la lista de meses y unificar la lógica de riesgo y desplazamiento del formulario. |
-| 2 | **Comenta lo necesario** | ⚠️ Parcial | 75% | Depurar comentarios redundantes y documentar especificaciones formales con JSDoc. |
-| 3 | **Fail Fast** | ✅ Cumple | 85% | Cláusulas de guarda tempranas en parseo de texto y validación de campos obligatorios. |
-| 4 | **Evita los números mágicos** | ❌ No Cumple | 50% | Extraer constantes para longitud de abreviaturas, temporizadores y límites de parseo. |
-| 5 | **Utiliza buenos nombres** | ⚠️ Parcial | 70% | Eliminar prefijos Cls y abreviaturas genéricas como p, abrev o prev por nombres autodescriptivos. |
-| 6 | **No uses variables globales** | ✅ Cumple | 100% | Estado completamente encapsulado en componentes funcionales y constantes inmutables. |
-| 7 | **Devuelve valores, no los imprimas** | ⚠️ Parcial | 70% | Evitar console.error en producción y estructurar respuestas con manejo de excepciones. |
-| 8 | **Utiliza los espacios en blanco para mejor lectura** | ✅ Cumple | 95% | Estructura visual clara, indentación uniforme de 2 espacios y bloques bien delimitados. |
+| # | Archivo | Tipo de Objeto | Capa Arquitectural | Responsabilidad en RF-04 |
+|---|---|---|---|---|
+| 1 | [components/analisis/AnalisisRecomendacionTratamiento.jsx](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisRecomendacionTratamiento.jsx) | Componente React | Presentación / UI | Parseo estructurado del reporte Markdown de la IA y renderizado diferenciado de medidas orgánicas, químicas y precauciones. |
+| 2 | [components/catalogo/CatalogoFichaPlaga.jsx](file:///c:/QWERTY/olivoscan/components/catalogo/CatalogoFichaPlaga.jsx) | Componente React | Presentación / UI | Ficha técnica interactiva por plaga con navegación por pestañas (General, Síntomas, Tratamientos) y visualizador de meses de riesgo. |
+| 3 | [components/catalogo/CatalogoAlertaEstacional.jsx](file:///c:/QWERTY/olivoscan/components/catalogo/CatalogoAlertaEstacional.jsx) | Componente React | Presentación / Visual | Panel dinámico de alerta fitosanitaria que cruza la ubicación del agricultor con el mes en curso y los patrones biológicos de las plagas. |
+| 4 | [app/catalogo/page.jsx](file:///c:/QWERTY/olivoscan/app/catalogo/page.jsx) | Página (Next.js App Router) | Presentación / Orquestación | Búsqueda y filtrado en vivo de plagas, gestión de CRUD para administradores y control de modales de edición/creación. |
+| 5 | [app/api/catalogo/route.js](file:///c:/QWERTY/olivoscan/app/api/catalogo/route.js) | API Route Handler | Backend / API REST | Endpoints REST para consulta del catálogo público y operaciones de creación, edición y eliminación protegidas por rol en Supabase. |
 
 ---
 
-## 🔍 Evaluación Detallada por Principio y Código de Mejora
+## 🏷️ Estándar de Encabezado Comentado Obligatorio
 
----
-
-### 1. No te repitas (DRY — Don't Repeat Yourself)
-> **Premisa del PPTX:** Duplicar código es un riesgo de seguridad y mantenimiento. Si se corrige en un lugar y no en el otro, se propagan fallos.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - El arreglo con los doce meses del año está declarado de forma idéntica y duplicada en tres archivos: CatalogoFichaPlaga.jsx, CatalogoAlertaEstacional.jsx y app/catalogo/page.jsx (como MESES_TODOS).
-  - En la página de catálogo (app/catalogo/page.jsx), el código para hacer scroll automático hacia el inicio del formulario tras un error o éxito se repite cuatro veces en diferentes ramas de ejecución.
-* **Código a Modificar:**
+Todos los archivos intervinientes deben implementar el siguiente encabezado comentado de 5 campos al inicio de su código fuente:
 
 ```javascript
-// ❌ ANTES (Lista de meses duplicada en múltiples archivos)
-// En CatalogoFichaPlaga.jsx:
+// ============================================================
+// NOMBRE OBJETO: [Ruta relativa / Nombre del archivo]
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// DESCRIPCION: [Descripción concisa y clara de la función del objeto]
+// ============================================================
+```
+
+---
+
+## 📊 Matriz Consolidada: 8 Pruebas de Clean Code vs 5 Archivos
+
+Evaluación binaria estricta (**Cumple / No cumple**) de los 8 principios en cada archivo del requerimiento:
+
+| # | Principio / Prueba de Calidad | AnalisisRecomendacionTratamiento.jsx | CatalogoFichaPlaga.jsx | CatalogoAlertaEstacional.jsx | page.jsx | route.js | Estado Global |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | **No te repitas (DRY)** | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **2** | **Comenta lo necesario** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **3** | **Fail Fast** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+| **4** | **Evita los números mágicos** | ❌ No cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **5** | **Utiliza buenos nombres** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple |
+| **6** | **No uses variables globales** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+| **7** | **Devuelve valores, no los imprimas** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **8** | **Espacios en blanco para mejor lectura** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+
+---
+
+## 🔍 Checklist y Evaluación Detallada por Cada Archivo Interviniente
+
+---
+
+### 📁 1. components/analisis/AnalisisRecomendacionTratamiento.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** La lógica de extracción mediante expresiones regulares para títulos y detalles se ejecuta a través de un único pipeline de procesamiento de texto estructurado.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios básicos de una línea (// Parsea el texto Markdown, // Componente para renderizar las sugerencias). Requiere especificación formal con tipos mediante JSDoc.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de una línea)
+// Parsea el texto Markdown generado por la IA en bloques de tratamiento
+function parsearRecomendacion(texto) { ... }
+
+// ✅ DESPUÉS (JSDoc formal de especificación)
+/**
+ * Parsea el texto Markdown generado por la IA en bloques estructurados de tratamiento.
+ *
+ * @param {string} texto - Contenido en formato Markdown con las recomendaciones.
+ * @returns {{ organico: Array<{titulo: string, detalle: string}>, quimico: Array<{titulo: string, detalle: string}>, advertencias: Array<{titulo: string, detalle: string}> } | null}
+ */
+function parsearRecomendacion(texto) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Valida tempranamente si el texto es nulo, no es una cadena o no contiene al menos dos bloques delimitados por cabeceras de nivel 4 (####), retornando null inmediatamente.
+* **Código de Validación:**
+```javascript
+// ✅ IMPLEMENTACIÓN FAIL FAST
+function parsearRecomendacion(texto) {
+  if (!texto || typeof texto !== 'string') {
+    return null
+  }
+  const partes = texto.split('####')
+  if (partes.length < MINIMO_BLOQUES_RECOMENDACION) {
+    return null
+  }
+  // Procesamiento seguro...
+}
+```
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia del número literal 2 en la validación partes.length < 2.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Número mágico incrustado)
+if (partes.length < 2) return null
+
+// ✅ DESPUÉS (Constante declarativa)
+const MINIMO_BLOQUES_RECOMENDACION = 2
+
+// Uso en código:
+if (partes.length < MINIMO_BLOQUES_RECOMENDACION) return null
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Componente con prefijo de notación húngara ClsAnalisisRecomendacionTratamiento.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES
+function ClsAnalisisRecomendacionTratamiento({ recomendacionRaw }) { ... }
+
+// ✅ DESPUÉS
+export default function AnalisisRecomendacionTratamiento({ recomendacionRaw }) { ... }
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente funcional puro que transforma propiedades de entrada en JSX sin variables mutables globales.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza console.log ni console.error; devuelve null o el árbol JSX correspondiente.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Formateo ordenado con separación clara entre las tarjetas de tratamiento orgánico, tratamiento químico y alertas de seguridad.
+
+---
+
+### 📁 2. components/catalogo/CatalogoFichaPlaga.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** El arreglo de doce meses del año estaba declarado de forma idéntica en este componente y en CatalogoAlertaEstacional.jsx y app/catalogo/page.jsx.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Lista declarada localmente de forma duplicada)
 const MESES_ANIO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
-// En CatalogoAlertaEstacional.jsx:
-const MESES_ANIO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-
-// En app/catalogo/page.jsx:
-const MESES_TODOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-
-// ✅ DESPUÉS (Centralizado en una constante compartida)
+// ✅ DESPUÉS (Centralizado y exportado para uso común)
 export const MESES_DEL_ANIO = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ]
+```
 
-// Función helper reutilizable para scroll suave al formulario:
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios de secciones obvias (// Control de Pestañas, // Contenido Dinamico). Requiere JSDoc con descripción de props.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios JSX triviales)
+// Control de Pestañas
+// Calendario de Riesgo Estacional
+function ClsCatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Ficha técnica interactiva para explorar una plaga o afección fitosanitaria del olivar.
+ *
+ * @param {Object} props
+ * @param {Object} props.plaga - Datos técnicos de la plaga.
+ * @param {boolean} [props.esAdmin=false] - Habilita controles administrativos de edición y borrado.
+ * @param {(plaga: Object) => void} [props.onEditar] - Manejador para editar la ficha.
+ * @param {(plaga: Object) => void} [props.onEliminar] - Manejador para eliminar la ficha.
+ */
+export default function CatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Desestructura propiedades con valores por defecto seguros (meses_riesgo = []) para prevenir errores si el registro llega incompleto.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de números literales 0 y 3 para truncar el nombre del mes (mes.substring(0, 3)).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Número mágico incrustado)
+const abreviatura = mes.substring(0, 3)
+
+// ✅ DESPUÉS (Constante declarada)
+const LONGITUD_ABREVIATURA_MES = 3
+
+// Uso en código:
+const abreviatura = mes.substring(0, LONGITUD_ABREVIATURA_MES)
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Nombre del componente con notación húngara ClsCatalogoFichaPlaga.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES
+function ClsCatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+
+// ✅ DESPUÉS
+export default function CatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Estado de la pestaña activa gestionado localmente con useState.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente puramente visual sin salidas directas a consola.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Bloques visuales limpios para pestañas de General, Síntomas y Tratamientos.
+
+---
+
+### 📁 3. components/catalogo/CatalogoAlertaEstacional.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Redeclaración del arreglo de meses en lugar de importarlo de la fuente única de verdad.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Arreglo de meses repetido)
+const MESES_ANIO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', ...]
+
+// ✅ DESPUÉS (Importación reutilizable)
+import { MESES_DEL_ANIO } from './CatalogoFichaPlaga'
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios que solo traducen nombres de variables (// Obtener el mes actual, // Filtrar plagas en riesgo). Requiere JSDoc formal.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de una línea)
+// Tarjeta para mostrar alertas estacionales segun el mes actual
+function ClsCatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) { ... }
+
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Tarjeta inteligente que evalúa la zona geográfica y el mes actual
+ * para alertar sobre riesgos inminentes de plagas.
+ *
+ * @param {Object} props
+ * @param {Array<Object>} [props.plagas=[]] - Catálogo de plagas registradas.
+ * @param {string} [props.zonaUsuario=''] - Ubicación geográfica del agricultor.
+ */
+export default function CatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Verificación segura mediante plaga.meses_riesgo && plaga.meses_riesgo.includes(mesActual) para prevenir errores con registros sin calendario.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** El cálculo del mes se realiza de forma limpia mediante new Date().getMonth() sobre el arreglo ordenado de meses.
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijos húngaros ClsCatalogoAlertaEstacional y variables abreviadas de una sola letra (p) en filtros y mapas.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Variables de una sola letra y prefijo)
+function ClsCatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) {
+  const plagasRiesgo = plagas.filter(p => p.meses_riesgo && p.meses_riesgo.includes(mesActual))
+  return <div>{plagasRiesgo.map(p => <div key={p.id}>{p.nombre}</div>)}</div>
+}
+
+// ✅ DESPUÉS (Nombres descriptivos y limpios)
+export default function CatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) {
+  const plagasConRiesgoActivo = plagas.filter(
+    (plaga) => plaga.meses_riesgo && plaga.meses_riesgo.includes(mesActual)
+  )
+  return <div>{plagasConRiesgoActivo.map((plaga) => <div key={plaga.id}>{plaga.nombre}</div>)}</div>
+}
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Función presentacional sin variables globales mutables.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Retorna JSX condicional limpio según si existen plagas con riesgo activo o follaje seguro.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Jerarquía visual clara con distinción de colores entre estado de alerta (ámbar) y estado seguro (verde).
+
+---
+
+### 📁 4. app/catalogo/page.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La lógica para hacer scroll hacia el inicio del formulario tras un error o éxito se repetía cuatro veces en diferentes ramas de ejecución. Asimismo, se duplicaba la lista MESES_TODOS.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Scroll repetido manualmente en múltiples funciones)
+const el = document.getElementById('form-plaga')
+if (el) el.scrollTo({ top: 0, behavior: 'smooth' })
+
+// ✅ DESPUÉS (Función helper reutilizable e importación de meses)
+import { MESES_DEL_ANIO } from '@/components/catalogo/CatalogoFichaPlaga'
+
 function desplazarAlInicioFormulario(idElemento = 'form-edicion-plaga') {
   const elemento = document.getElementById(idElemento)
   if (elemento) {
@@ -65,194 +381,226 @@ function desplazarAlInicioFormulario(idElemento = 'form-edicion-plaga') {
 }
 ```
 
----
-
-### 2. Comenta lo necesario
-> **Premisa del PPTX:** Comentarios juiciosos, especificaciones previas a métodos/clases y documentación de procedencia. Evitar comentarios redundantes sobre sintaxis elemental.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Presencia de comentarios que solo narran la sintaxis obvia (por ejemplo: Lado izquierdo: Titulo e informacion contextual, Control de Pestañas, Agregar o remover un mes del listado de riesgo).
-  - Ausencia de especificaciones JSDoc formales con tipos y descripción de propiedades en parsearRecomendacion y en los componentes de catálogo.
-* **Código a Modificar:**
-
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios obvios sobre llamadas a hooks y renderizado (// Estados locales para filtros, // Modal para crear o editar plaga).
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Comentarios obvios de una sola línea)
-// Control de Pestañas
-// Contenido Dinamico
-// Calendario de Riesgo Estacional
-function ClsCatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+// ❌ ANTES (Comentarios redundantes)
+// Estados locales para filtros
+const [busqueda, setBusqueda] = useState('')
+// Manejar la apertura del modal para crear una nueva plaga
+function alAbrirModalCrear() { ... }
 
-// ✅ DESPUÉS (JSDoc formal descriptivo)
-/**
- * Tarjeta interactiva para la visualización detallada de una plaga del catálogo.
- * Permite explorar síntomas, condiciones de desarrollo, tratamientos diferenciados
- * y el calendario de riesgo estacional.
- *
- * @param {Object} props
- * @param {Object} props.plaga - Objeto con los datos fitosanitarios de la plaga.
- * @param {boolean} [props.esAdmin=false] - Indica si el usuario cuenta con permisos de edición.
- * @param {(plaga: Object) => void} [props.onEditar] - Callback para abrir modal de edición.
- * @param {(plaga: Object) => void} [props.onEliminar] - Callback para confirmar eliminación.
- * @returns {JSX.Element}
- */
-export default function CatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, onEliminar }) { ... }
+// ✅ DESPUÉS (Código autoexplicativo)
+const [terminoBusqueda, setTerminoBusqueda] = useState('')
+
+function manejarAbrirModalCrear() { ... }
 ```
 
----
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Valida campos requeridos (nombre, descripcion, sintomas, condiciones) antes de iniciar peticiones asíncronas a la base de datos.
 
-### 3. Fail Fast
-> **Premisa del PPTX:** Revelar y detener los fallos lo más pronto posible ante estados inválidos o argumentos faltantes.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - La función parsearRecomendacion valida de inmediato si texto es nulo o si no cuenta con la estructura esperada de cabeceras de nivel 4 (####), retornando null tempranamente.
-  - En app/catalogo/page.jsx se validan campos vacíos antes de ejecutar llamadas asíncronas a la base de datos.
-* **Código a Modificar:**
-
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de setTimeout con el literal 1200 milisegundos para autocerrar notificaciones.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES
-function parsearRecomendacion(texto) {
-  if (!texto) return null
-  const partes = texto.split('####')
-  if (partes.length < 2) return null
-  // ...
-}
+// ❌ ANTES (Número mágico en temporizador)
+setTimeout(() => { setMensajeExito(null) }, 1200)
 
-// ✅ DESPUÉS (Fail Fast con constantes claras)
-const MINIMO_BLOQUES_RECOMENDACION = 2
-
-function parsearRecomendacion(texto) {
-  if (!texto || typeof texto !== 'string') {
-    return null
-  }
-
-  const partes = texto.split('####')
-  if (partes.length < MINIMO_BLOQUES_RECOMENDACION) {
-    return null
-  }
-  // Procesamiento seguro
-}
-```
-
----
-
-### 4. Evita los números mágicos
-> **Premisa del PPTX:** Salvo 0, 1 o 2 en situaciones excepcionales, todos los números literales deben sustituirse por constantes UPPER_SNAKE_CASE con nombres claros.
-
-* **¿Se cumple?:** ❌ **No Cumple**.
-* **Hallazgos:**
-  - En CatalogoFichaPlaga.jsx se utiliza mes.substring(0, 3) con los literales 0 y 3 para truncar el nombre del mes.
-  - En app/catalogo/page.jsx se utiliza setTimeout(..., 1200) con 1200 milisegundos como número mágico.
-  - En AnalisisRecomendacionTratamiento.jsx se evalúa partes.length < 2 con el literal 2.
-* **Código a Modificar:**
-
-```javascript
-// ❌ ANTES (Literales numéricos incrustados)
-const abrev = mes.substring(0, 3)
-setTimeout(() => { ... }, 1200)
-if (partes.length < 2) return null
-
-// ✅ DESPUÉS (Constantes descriptivas a nivel de módulo)
-const LONGITUD_ABREVIATURA_MES = 3
+// ✅ DESPUÉS (Constante declarada)
 const TIEMPO_ESPERA_NOTIFICACION_MS = 1200
-const MINIMO_BLOQUES_RECOMENDACION = 2
 
-// Uso claro en el código:
-const abreviaturaMes = mes.substring(0, LONGITUD_ABREVIATURA_MES)
-setTimeout(() => { ... }, TIEMPO_ESPERA_NOTIFICACION_MS)
+// Uso en código:
+setTimeout(() => { setMensajeExito(null) }, TIEMPO_ESPERA_NOTIFICACION_MS)
 ```
 
----
-
-### 5. Utiliza buenos nombres
-> **Premisa del PPTX:** Nombres largos, autodescriptivos, sin prefijos húngaros (Cls*, obj*), métodos como verbos y variables como sustantivos sin abreviaciones flojas.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Se utilizan nombres con prefijos obsoletos: ClsAnalisisRecomendacionTratamiento, ClsCatalogoFichaPlaga, ClsCatalogoAlertaEstacional, ClsCatalogoPage.
-  - En las funciones de mapeo y filtrado se usan variables de una sola letra o abreviadas como p, abrev, prev.
-* **Código a Modificar:**
-
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijos húngaros ClsCatalogoPage y variables abreviadas prev en actualizadores de estado funcional.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Prefijos y nombres abreviados)
-function ClsCatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) {
-  const plagasRiesgo = plagas.filter(p => p.meses_riesgo && p.meses_riesgo.includes(mesActual))
-  // ...
-  {plagasRiesgo.map((p) => ( ... ))}
+// ❌ ANTES (Abreviaciones y prefijos)
+function ClsCatalogoPage() {
+  setPlagas((prev) => prev.filter(p => p.id !== idPlaga))
 }
 
-// ✅ DESPUÉS (Nombres limpios y expresivos)
-export default function CatalogoAlertaEstacional({ plagas = [], zonaUsuario = '' }) {
-  const plagasConRiesgoActivo = plagas.filter(
-    (plaga) => plaga.meses_riesgo && plaga.meses_riesgo.includes(mesActual)
-  )
-  // ...
-  {plagasConRiesgoActivo.map((plagaFitosanitaria) => ( ... ))}
+// ✅ DESPUÉS (Nombres idiomáticos completos)
+export default function CatalogoPage() {
+  setPlagas((listaAnterior) => listaAnterior.filter((plaga) => plaga.id !== idPlaga))
 }
 ```
 
----
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Estado del catálogo, filtros y modales encapsulados dentro del scope del componente.
 
-### 6. No uses variables globales
-> **Premisa del PPTX:** Evitar variables mutables globales. Encapsular estados y dependencias.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - El estado se gestiona íntegramente mediante useState en los componentes de catálogo.
-  - Las constantes de datos como MESES_DEL_ANIO y las listas estáticas son inmutables.
-* **Código Propuesto:** Mantener el encapsulamiento limpio dentro del ciclo de vida de React.
-
----
-
-### 7. Devuelve valores, no los imprimas
-> **Premisa del PPTX:** Los métodos deben retornar datos o propagar excepciones; evitar console.error directo en componentes de presentación.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Se detectaron llamadas sueltas a console.error en app/catalogo/page.jsx (líneas 128, 202, 208, 246) y en la ruta de API.
-* **Código a Modificar:**
-
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de console.error directos al fallar la carga, edición o borrado de plagas.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (console.error directo en componentes cliente)
-} catch (error) {
+// ❌ ANTES (console.error en UI)
+catch (error) {
   console.error('Error al eliminar plaga:', error)
-  setMensajeErrorEliminacion('Error de red al conectar con el servidor.')
+  setMensajeError('No se pudo eliminar el registro.')
 }
 
-// ✅ DESPUÉS (Manejador condicionado al entorno de depuración)
-function registrarFalla(mensaje, error) {
-  if (process.env.NODE_ENV === 'development') {
-    console.error(`[OlivoScan - Catálogo] ${mensaje}:`, error)
-  }
-}
-
-// En el componente:
-} catch (error) {
-  registrarFalla('Fallo al eliminar ficha de plaga', error)
-  setMensajeErrorEliminacion('No fue posible completar la operación debido a un problema de red.')
+// ✅ DESPUÉS (Manejo limpio sin ensuciar la consola en producción)
+catch (error) {
+  const mensajeAmigable = error instanceof Error ? error.message : 'No se pudo completar la eliminación del registro.'
+  setMensajeError(mensajeAmigable)
 }
 ```
 
----
-
-### 8. Utiliza los espacios en blanco para mejor lectura
-> **Premisa del PPTX:** Espaciado limpio e indentación uniforme que faciliten la lectura y el mantenimiento.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - Formateo consistente de 2 espacios en los componentes del catálogo.
-  - Separación lógica adecuada entre pestañas, tarjetas y paneles de alerta estacional.
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Excelente distribución entre encabezado de catálogo, buscador, alerta estacional, grid de fichas y modal administrativo.
 
 ---
 
-## 🛠️ Código Completo Refactorizado
+### 📁 5. app/api/catalogo/route.js
 
-A continuación se presentan los códigos completos y refactorizados de los componentes involucrados en **RF-04**:
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Utiliza buenos nombres** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Construcción repetida de objetos Response.json para errores y respuestas exitosas en los métodos GET, POST, PUT y DELETE.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Respuestas JSON duplicadas en cada handler)
+return Response.json({ datos: null, error: 'No autorizado' }, { status: 401 })
+return Response.json({ datos: null, error: 'Faltan campos obligatorios' }, { status: 400 })
+
+// ✅ DESPUÉS (Helpers de respuesta centralizados)
+function respuestaError(mensaje, status = 400) {
+  return Response.json({ datos: null, error: mensaje }, { status })
+}
+function respuestaExitosa(datos, status = 200) {
+  return Response.json({ datos, error: null }, { status })
+}
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios redundantes en cada método (// Metodo GET para listar, // Metodo POST para crear). Requiere JSDoc formal con el contrato de la API.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de una sola línea)
+// Metodo GET para consultar el catalogo completo de plagas
+export async function GET() { ... }
+
+// ✅ DESPUÉS (JSDoc formal de endpoint)
+/**
+ * Consulta y devuelve el catálogo completo de plagas fitosanitarias ordenadas por nombre.
+ * @returns {Promise<Response>} Respuesta JSON con la lista de plagas.
+ */
+export async function GET() { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Valida tempranamente la presencia de tokens Bearer y roles administrativos antes de ejecutar inserciones, actualizaciones o borrados en Supabase.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Códigos de estado HTTP (200, 201, 400, 401, 403, 500) dispersos como literales.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Códigos de estado numéricos incrustados)
+{ status: 401 }
+{ status: 403 }
+{ status: 500 }
+
+// ✅ DESPUÉS (Constantes declaradas al inicio del archivo)
+const CODIGOS_HTTP = {
+  OK: 200,
+  CREADO: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  INTERNAL_ERROR: 500,
+}
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Nombres autoexplicativos en variables de negocio (datosPlaga, idPlaga, errorBaseDatos).
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Route Handlers asíncronos y desacoplados sin estado global mutable.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Múltiples llamadas directas a console.error ante fallos de base de datos.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Impresión directa en consola del backend)
+catch (error) {
+  console.error('Error critico en API route de catalogo:', error)
+  return Response.json({ datos: null, error: error.message }, { status: 500 })
+}
+
+// ✅ DESPUÉS (Retorno estructurado de error JSON)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'Error inesperado al procesar la solicitud del catálogo.'
+  return respuestaError(mensaje, CODIGOS_HTTP.INTERNAL_ERROR)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Clara separación visual entre los métodos GET, POST, PUT y DELETE.
+
+---
+
+## 📋 Checklist General Consolidado de Calidad de Código — RF-04
+
+| ID | Prueba / Principio de Clean Code | Enfoque Evaluado en los Archivos de RF-04 | Estado General | Resultado de Evaluación |
+|:---:|---|---|:---:|---|
+| **CK-01** | **1. No te repitas (DRY)** | Centralización del arreglo MESES_DEL_ANIO en una constante única y helpers para respuestas HTTP en API y scroll en página. | ❌ No cumple | Centralizar lista de meses y helpers compartidos. |
+| **CK-02** | **2. Comenta lo necesario** | Encabezado obligatorio de 5 campos en cada archivo, especificación JSDoc formal y eliminación de comentarios redundantes. | ❌ No cumple | Depurar comentarios obvios e implementar encabezados y JSDoc. |
+| **CK-03** | **3. Fail Fast** | Cláusulas de guarda para validación de estructura Markdown, campos obligatorios en CRUD y control de autorización en API. | ✅ Cumple | Validaciones tempranas activas en todos los archivos. |
+| **CK-04** | **4. Evita los números mágicos** | Extracción de literales (3, 1200, 2, códigos HTTP) a constantes declarativas (LONGITUD_ABREVIATURA_MES, CODIGOS_HTTP). | ❌ No cumple | Declarar constantes descriptivas de límites y tiempos. |
+| **CK-05** | **5. Utiliza buenos nombres** | Eliminación de notación húngara (ClsAnalisisRecomendacionTratamiento, ClsCatalogoFichaPlaga) y variables de una letra. | ❌ No cumple | Renombrar componentes y variables a nomenclatura idiomática. |
+| **CK-06** | **6. No uses variables globales** | Encapsulamiento de estados de catálogo, filtros y modales dentro del ámbito de los componentes y constantes inmutables. | ✅ Cumple | Cumplimiento total en la gestión de estado de React. |
+| **CK-07** | **7. Devuelve valores, no los imprimas** | Supresión de llamadas descontroladas a console.error en componentes cliente y API; retorno de errores estructurados. | ❌ No cumple | Reemplazar logs directos por manejo controlado de errores. |
+| **CK-08** | **8. Espacios en blanco para mejor lectura** | Indentación consistente de 2 espacios, separación lógica entre tarjetas de tratamientos, fichas y alertas estacionales. | ✅ Cumple | Formato y legibilidad visual óptimos en todo el módulo. |
+
+---
+
+## 🛠️ Código Completo Refactorizado (Para tu Aprobación)
+
+A continuación se presentan los códigos completos propuestos para los componentes principales de **RF-04**:
 
 ### 1. `components/analisis/AnalisisRecomendacionTratamiento.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/analisis/AnalisisRecomendacionTratamiento.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// DESCRIPCION: Componente para parsear y renderizar recomendaciones
+//              agronómicas generadas por IA divididas en control
+//              orgánico/preventivo, químico y precauciones de seguridad.
+// ============================================================
+
 import React from 'react'
 import { Leaf, ShieldAlert, FlaskConical } from 'lucide-react'
 
@@ -450,6 +798,15 @@ export default function AnalisisRecomendacionTratamiento({ recomendacionRaw }) {
 ### 2. `components/catalogo/CatalogoFichaPlaga.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/catalogo/CatalogoFichaPlaga.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// DESCRIPCION: Ficha técnica interactiva con pestañas de información,
+//              síntomas, condiciones y tratamientos con calendario de riesgo.
+// ============================================================
+
 import React, { useState } from 'react'
 import { Info, AlertTriangle, Activity, FlaskConical, Leaf, Pencil, Trash2 } from 'lucide-react'
 
@@ -652,6 +1009,16 @@ export default function CatalogoFichaPlaga({ plaga, esAdmin = false, onEditar, o
 ### 3. `components/catalogo/CatalogoAlertaEstacional.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/catalogo/CatalogoAlertaEstacional.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// DESCRIPCION: Panel dinámico de alerta fitosanitaria que evalúa la
+//              ubicación del agricultor y el mes actual para avisar
+//              sobre condiciones biológicamente favorables para plagas.
+// ============================================================
+
 import React from 'react'
 import { Calendar, AlertTriangle, ShieldCheck, MapPin } from 'lucide-react'
 import { MESES_DEL_ANIO } from './CatalogoFichaPlaga'
@@ -757,7 +1124,3 @@ export default function CatalogoAlertaEstacional({ plagas = [], zonaUsuario = ''
   )
 }
 ```
-
----
-
-> ✋ **Esperando tu confirmación para proceder con la revisión del siguiente requerimiento: RF-05 (Historial de análisis con filtros y comparación).**

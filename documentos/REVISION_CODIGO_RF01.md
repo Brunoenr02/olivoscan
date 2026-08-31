@@ -2,45 +2,83 @@
 
 **Proyecto:** OlivoScan — Detección Temprana de Plagas en el Olivo  
 **Requerimiento Funcional Evaluado:** **RF-01 (Interfaz de captura y subida de imagen)**  
-**Archivos Involucrados:**
-- [`components/analisis/AnalisisSubirImagen.jsx`](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisSubirImagen.jsx)
-- [`app/analisis/page.jsx`](file:///c:/QWERTY/olivoscan/app/analisis/page.jsx)
-- [`hooks/useAnalisis.js`](file:///c:/QWERTY/olivoscan/hooks/useAnalisis.js)
-- [`app/api/analisis/route.js`](file:///c:/QWERTY/olivoscan/app/api/analisis/route.js)
-- [`lib/cloudinary.js`](file:///c:/QWERTY/olivoscan/lib/cloudinary.js)
+**Fecha de Evaluación / Creación:** 2026-08-31  
+**Propietario / Responsable:** Equipo de Desarrollo OlivoScan  
+**Objetivo del RF-01:** Permitir al usuario capturar una fotografía en tiempo real desde la cámara del dispositivo móvil o seleccionar/arrastrar una imagen desde la galería en formatos JPG o PNG (máximo 10 MB), realizando previsualización inmediata, compresión en el cliente, subida al almacenamiento y preparación para el diagnóstico.
 
 ---
 
-## 📊 Matriz Resumen de Cumplimiento
+## 📂 Archivos Intervinientes en RF-01
 
-| # | Principio / Criterio | Estado | Nivel de Cumplimiento | Resumen del Cambio |
-|---|---|:---:|:---:|---|
-| 1 | **No te repitas (DRY)** | ⚠️ Parcial | 70% | Centralizar tipos MIME y función de actualización de previsualización. |
-| 2 | **Comenta lo necesario** | ⚠️ Parcial | 75% | Limpiar comentarios obvios e implementar JSDoc formal (`@param`, `@returns`). |
-| 3 | **Fail Fast** | ✅ Cumple | 90% | Cláusula de guarda inicial en `useAnalisis` y validación de payload en backend. |
-| 4 | **Evita los números mágicos** | ❌ No Cumple | 50% | Extraer constantes `CALIDAD_COMPRESION_JPEG`, `RESOLUCION_MAXIMA_PX`, etc. |
-| 5 | **Utiliza buenos nombres** | ⚠️ Parcial | 70% | Eliminar notación húngara (`obj*`, `Cls*`, `ref*`) a nombres idiomáticos. |
-| 6 | **No uses variables globales** | ✅ Cumple | 100% | Mantener encapsulamiento estricto en hooks y módulos. |
-| 7 | **Devuelve valores, no los imprimas** | ⚠️ Parcial | 70% | Propagar excepciones y suprimir `console.log/error` directos en capas intermedias. |
-| 8 | **Utiliza los espacios en blanco para mejor lectura** | ✅ Cumple | 95% | Formateo limpio con espaciado lógico consistente. |
+| # | Archivo | Tipo de Objeto | Capa Arquitectural | Responsabilidad en RF-01 |
+|---|---|---|---|---|
+| 1 | [components/analisis/AnalisisSubirImagen.jsx](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisSubirImagen.jsx) | Componente React | Presentación / UI | Captura con cámara en vivo, selector de galería, Drag & Drop, validación de tipos/tamaño, compresión en Canvas y previsualización. |
+| 2 | [app/analisis/page.jsx](file:///c:/QWERTY/olivoscan/app/analisis/page.jsx) | Página (Next.js App Router) | Presentación / Orquestación | Verificación de sesión de usuario, orquestación de estados (seleccionar, analizando, resultado) y visualización de errores globales. |
+| 3 | [hooks/useAnalisis.js](file:///c:/QWERTY/olivoscan/hooks/useAnalisis.js) | Custom Hook React | Lógica de Negocio / Cliente | Gestión de la llamada asíncrona multipart a /api/analisis, inyección de token Bearer JWT y control de estados de carga/error. |
+| 4 | [app/api/analisis/route.js](file:///c:/QWERTY/olivoscan/app/api/analisis/route.js) | API Route Handler | Backend / API REST | Validación de autenticación en servidor, extracción del binario File en FormData, subida a storage y persistencia en Supabase. |
+| 5 | [lib/cloudinary.js](file:///c:/QWERTY/olivoscan/lib/cloudinary.js) | Módulo de Servicio | Infraestructura / Storage | Carga de buffers a Cloudinary (olivoscan/analisis) con sistema de respaldo local en public/uploads. |
 
 ---
 
-## 🔍 Evaluación Detallada por Principio y Código de Mejora
+## 🏷️ Estándar de Encabezado Comentado Obligatorio
 
----
-
-### 1. No te repitas (DRY — Don't Repeat Yourself)
-> **Premisa del PPTX:** Duplicar código es un riesgo de seguridad y mantenimiento. Si se corrige en un lugar y no en el otro, se propagan fallos.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - En `AnalisisSubirImagen.jsx`, la lista de formatos permitidos (`image/jpeg, image/png`) está repetida en dos inputs (`accept="image/jpeg, image/png"`) y en el array `formatosPermitidos`.
-  - En `procesarArchivo`, la creación de la URL de objeto (`URL.createObjectURL`) y la asignación de estados se duplica en el bloque `try` y en el `catch` de fallback.
-* **Código a Modificar:**
+Todos los archivos intervinientes deben implementar el siguiente encabezado comentado de 5 campos al inicio de su código fuente:
 
 ```javascript
-// ❌ ANTES (Código duplicado en AnalisisSubirImagen.jsx)
+// ============================================================
+// NOMBRE OBJETO: [Ruta relativa / Nombre del archivo]
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen)
+// DESCRIPCION: [Descripción concisa y clara de la función del objeto]
+// ============================================================
+```
+
+---
+
+## 📊 Matriz Consolidada: 8 Pruebas de Clean Code vs 5 Archivos
+
+Evaluación binaria estricta (**Cumple / No cumple**) de los 8 principios en cada archivo del requerimiento:
+
+| # | Principio / Prueba de Calidad | AnalisisSubirImagen.jsx | page.jsx | useAnalisis.js | route.js | lib/cloudinary.js | Estado Global |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | **No te repitas (DRY)** | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **2** | **Comenta lo necesario** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **3** | **Fail Fast** | ✅ Cumple | ✅ Cumple | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple |
+| **4** | **Evita los números mágicos** | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **5** | **Utiliza buenos nombres** | ❌ No cumple | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple |
+| **6** | **No uses variables globales** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+| **7** | **Devuelve valores, no los imprimas** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **8** | **Espacios en blanco para mejor lectura** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+
+---
+
+## 🔍 Checklist y Evaluación Detallada por Cada Archivo Interviniente
+
+---
+
+### 📁 1. components/analisis/AnalisisSubirImagen.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY — Don't Repeat Yourself)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La lista de extensiones y formatos permitidos se repetía en dos inputs HTML (accept="image/jpeg, image/png") y en el array formatosPermitidos. Asimismo, la llamada a URL.createObjectURL y la asignación de estados se duplicaba en el bloque try y en el catch.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Código duplicado en inputs y en try/catch)
 const formatosPermitidos = ['image/jpeg', 'image/jpg', 'image/png']
 // ...
 try {
@@ -49,13 +87,12 @@ try {
   setArchivoSeleccionado(objArchivoComprimido)
   setPreviewUrl(url)
 } catch (error) {
-  console.error('Error al comprimir la imagen:', error)
   const url = URL.createObjectURL(objArchivo)
   setArchivoSeleccionado(objArchivo)
   setPreviewUrl(url)
 }
 
-// ✅ DESPUÉS (Código reutilizable y DRY)
+// ✅ DESPUÉS (Centralizado y reutilizable)
 const FORMATOS_MIME_PERMITIDOS = ['image/jpeg', 'image/jpg', 'image/png']
 const ATRIBUTO_ACCEPT_INPUT = FORMATOS_MIME_PERMITIDOS.join(', ')
 
@@ -67,7 +104,32 @@ function actualizarImagenPrevisualizada(archivoFinal) {
   setArchivoSeleccionado(archivoFinal)
   setPreviewUrl(urlTemporal)
 }
+```
 
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios redundantes que repiten lo evidente (// Boton para abrir la camara, // Limpiar la previsualizacion actual). Requiere documentación formal JSDoc con @param y @returns.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios triviales sin especificación técnica)
+// Comprime y redimensiona una imagen en el cliente para optimizar la transferencia
+function comprimirImagen(objArchivo) { ... }
+
+// ✅ DESPUÉS (JSDoc formal de especificación con tipos y precondiciones)
+/**
+ * Redimensiona y comprime una imagen en el cliente usando HTML5 Canvas.
+ * @param {File} archivo - Archivo de imagen seleccionado por el usuario.
+ * @returns {Promise<File>} Archivo JPEG optimizado.
+ */
+function comprimirImagen(archivo) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Valida tempranamente si el archivo existe, si el formato es admitido y si supera el peso máximo antes de ejecutar Canvas.
+* **Código de Validación:**
+```javascript
+// ✅ IMPLEMENTACIÓN FAIL FAST
 async function procesarArchivo(archivo) {
   setErrorMensaje(null)
   if (!archivo) return
@@ -79,232 +141,563 @@ async function procesarArchivo(archivo) {
     setErrorMensaje('La imagen es demasiado grande. El límite máximo es de 10 MB.')
     return
   }
-
-  try {
-    const archivoComprimido = await comprimirImagen(archivo)
-    actualizarImagenPrevisualizada(archivoComprimido)
-  } catch {
-    // Si falla la compresión, se utiliza el archivo original directamente
-    actualizarImagenPrevisualizada(archivo)
-  }
+  // Continuar con compresión...
 }
 ```
 
----
-
-### 2. Comenta lo necesario
-> **Premisa del PPTX:** Comentarios juiciosos, especificaciones previas a métodos/clases y documentación de procedencia. Evitar comentarios redundantes que solo repitan lo que hace la sintaxis.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Existen comentarios obvios como `// Convertir el archivo a Buffer` o `// Boton para abrir la camara`.
-  - Faltan bloques JSDoc formales con tipos `@param` y `@returns` en las funciones de compresión y subida.
-* **Código a Modificar:**
-
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de números literales sin contexto (0.85, 1200, 10 * 1024 * 1024, 1024).
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Comentarios redundantes y sin tipado)
-// Comprime y redimensiona una imagen en el cliente para optimizar la transferencia en navegadores moviles.
-// Limita el ancho o alto maximo a 1200px y reduce la calidad JPEG al 85%.
-function comprimirImagen(objArchivo) { ... }
-
-// ✅ DESPUÉS (JSDoc formal de especificación)
-/**
- * Redimensiona y comprime una imagen en el cliente usando HTML5 Canvas
- * para optimizar la transferencia en redes móviles.
- *
- * @param {File} archivoOriginal - Archivo de imagen seleccionado por el usuario.
- * @returns {Promise<File>} Archivo JPEG optimizado o el original si ocurre una falla.
- */
-function comprimirImagen(archivoOriginal) {
-  return new Promise((resolve) => {
-    // Lógica autoexplicativa sin comentarios triviales intermedios
-    const lector = new FileReader()
-    lector.onload = (evento) => {
-      const imagen = new window.Image()
-      imagen.onload = () => {
-        // ...
-      }
-      imagen.onerror = () => resolve(archivoOriginal)
-      imagen.src = evento.target.result
-    }
-    lector.onerror = () => resolve(archivoOriginal)
-    lector.readAsDataURL(archivoOriginal)
-  })
-}
-```
-
----
-
-### 3. Fail Fast
-> **Premisa del PPTX:** Revelar y detener los fallos lo más pronto posible mediante cláusulas de guarda (*guard clauses*).
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - `AnalisisSubirImagen.jsx` valida inmediatamente existencia, tipo y tamaño.
-  - Oportunidad en `hooks/useAnalisis.js` y `route.js`: validar tempranamente antes de hacer solicitudes asíncronas innecesarias.
-* **Código a Modificar:**
-
-```javascript
-// ❌ ANTES (En hooks/useAnalisis.js: no validaba el parámetro antes de pedir la sesión)
-async function crearAnalisis(archivoImagen) {
-  setCargando(true)
-  setErrorAnalisis(null)
-  try {
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-    // ...
-  }
-}
-
-// ✅ DESPUÉS (Fail Fast: Validar antes de llamadas a APIs o servicios)
-async function crearAnalisis(archivoImagen) {
-  if (!archivoImagen || !(archivoImagen instanceof File)) {
-    throw new Error('Debe proporcionar un archivo de imagen válido para realizar el análisis.')
-  }
-
-  setCargando(true)
-  setErrorAnalisis(null)
-  try {
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-    if (sessionError || !session) {
-      throw new Error('Debe iniciar sesión para realizar un diagnóstico.')
-    }
-    // ...
-```
-
----
-
-### 4. Evita los números mágicos
-> **Premisa del PPTX:** Reemplazar literales numéricos sin contexto por constantes `UPPER_SNAKE_CASE` autoexplicativas.
-
-* **¿Se cumple?:** ❌ **No Cumple**.
-* **Hallazgos:**
-  - Valores literales `0.85` (calidad JPEG), `1200` (resolución máxima), `1024` (conversión de bytes a KB) presentes directamente en el flujo.
-* **Código a Modificar:**
-
-```javascript
-// ❌ ANTES (Números mágicos incrustados en el código)
+// ❌ ANTES (Números mágicos dispersos en la lógica)
 canvas.toBlob((blob) => { ... }, 'image/jpeg', 0.85)
 const RESOLUCION_MAXIMA = 1200
 {(archivoSeleccionado.size / 1024).toFixed(0)} KB
 
-// ✅ DESPUÉS (Constantes declaradas al inicio del módulo)
+// ✅ DESPUÉS (Constantes declaradas al inicio del archivo)
 const CALIDAD_COMPRESION_JPEG = 0.85
 const RESOLUCION_MAXIMA_PX = 1200
 const BYTES_POR_KILOBYTE = 1024
 const LIMITE_TAMANO_ARCHIVO_BYTES = 10 * 1024 * 1024 // 10 MB
 
-// Uso limpio en el componente:
+// Uso en código:
 canvas.toBlob((blob) => { ... }, 'image/jpeg', CALIDAD_COMPRESION_JPEG)
-const tamanoEnKb = (archivoSeleccionado.size / BYTES_POR_KILOBYTE).toFixed(0)
+const tamanoKb = (archivoSeleccionado.size / BYTES_POR_KILOBYTE).toFixed(0)
 ```
 
----
-
-### 5. Utiliza buenos nombres
-> **Premisa del PPTX:** Nombres descriptivos, sin prefijos innecesarios (`obj*`, `Cls*`, `ref*`), variables como sustantivos y métodos como verbos en `camelCase`.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Presencia de notación húngara (`ClsAnalisisSubirImagen`, `objArchivo`, `objImagen`, `refInputArchivo`).
-* **Código a Modificar:**
-
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de notación húngara y prefijos innecesarios (ClsAnalisisSubirImagen, objArchivo, objImagen, refInputArchivo, tabActiva).
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Notación húngara y nombres mezclados)
+// ❌ ANTES (Notación húngara)
 function ClsAnalisisSubirImagen({ onImagenSeleccionada }) {
   const [tabActiva, setTabActiva] = useState('archivo')
   const [objArchivo, setObjArchivo] = useState(null)
   const refInputArchivo = useRef(null)
-
-  function alCambiarArchivo(evento) { ... }
-  function alSoltarArchivo(evento) { ... }
 }
 
-// ✅ DESPUÉS (Nombres idiomáticos y limpios)
+// ✅ DESPUÉS (Nombres idiomáticos y claros)
 export default function AnalisisSubirImagen({ onImagenSeleccionada }) {
   const [pestañaActiva, setPestañaActiva] = useState('archivo')
   const [archivoSeleccionado, setArchivoSeleccionado] = useState(null)
   const inputArchivoRef = useRef(null)
+}
+```
 
-  function manejarCambioArchivo(evento) {
-    const archivos = evento.target.files
-    if (archivos?.[0]) {
-      procesarArchivo(archivos[0])
-    }
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Todo el estado mutable se encuentra encapsulado en hooks (useState, useRef, useEffect).
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de console.error directo en el bloque catch de la compresión.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Log directo a consola)
+catch (error) {
+  console.error('Error al comprimir la imagen:', error)
+  actualizarImagenPrevisualizada(objArchivo)
+}
+
+// ✅ DESPUÉS (Fallback silencioso sin ensuciar la consola en producción)
+catch {
+  // Si la compresión falla, se utiliza el archivo original directamente
+  actualizarImagenPrevisualizada(archivo)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Indentación uniforme de 2 espacios y correcta estructuración de bloques JSX.
+
+---
+
+### 📁 2. app/analisis/page.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Flujo gobernado por una máquina de estados simple mediante la variable etapa (seleccionar, analizando, resultado).
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios que solo traducen nombres de imports (// Importaciones de hooks de negocio).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de importaciones obvias)
+// Importaciones de hooks de negocio
+import { useAuth } from '@/hooks/useAuth'
+import { useAnalisis } from '@/hooks/useAnalisis'
+
+// ✅ DESPUÉS (Importaciones limpias y directas)
+import { useAuth } from '@/hooks/useAuth'
+import { useAnalisis } from '@/hooks/useAnalisis'
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Cláusula de guarda inmediata en useEffect para redirigir a /login si el usuario no cuenta con una sesión válida.
+* **Código de Validación:**
+```javascript
+// ✅ IMPLEMENTACIÓN FAIL FAST
+useEffect(() => {
+  if (!cargandoUsuario && !usuario) {
+    router.push('/login')
   }
+}, [usuario, cargandoUsuario, router])
+```
 
-  function manejarSoltarArchivo(evento) {
-    evento.preventDefault()
-    const archivos = evento.dataTransfer.files
-    if (archivos?.[0]) {
-      procesarArchivo(archivos[0])
-    }
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza números mágicos; las dimensiones de interfaz usan utilidades estándar de Tailwind CSS.
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de prefijos húngaros (ClsAnalisisPage, objUsuario, objAnalisis, objResultado).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Prefijos húngaros)
+function ClsAnalisisPage() {
+  const { objUsuario, cargando: cargandoUsuario } = useAuth()
+  const [objAnalisis, setObjAnalisis] = useState(null)
+  async function alSeleccionarImagen(objArchivo) { ... }
+}
+
+// ✅ DESPUÉS (Nombres limpios y legibles)
+export default function AnalisisPage() {
+  const { objUsuario: usuario, cargando: cargandoUsuario } = useAuth()
+  const [analisisActual, setAnalisisActual] = useState(null)
+  async function manejarSeleccionarImagen(archivo) { ... }
+}
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente funcional aislado con estado local y hooks controlados.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error directo en la captura de fallos de la función de análisis.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Log a consola en UI)
+catch (error) {
+  console.error('Error durante la solicitud de analisis:', error)
+  setErrorLocal(error.message || 'No se pudo completar el diagnostico.')
+}
+
+// ✅ DESPUÉS (Propagación directa al estado visual amigable)
+catch (error) {
+  const mensajeAmigable = error instanceof Error ? error.message : 'No se pudo completar el diagnóstico de la imagen.'
+  setErrorLocal(mensajeAmigable)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Formateo claro entre imports, declaraciones de hooks, handlers y renderizado condicional de etapas.
+
+---
+
+### 📁 3. hooks/useAnalisis.js
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **Utiliza buenos nombres** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Fail Fast** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** El manejo del ciclo de carga (setCargando(true) al inicio y setCargando(false) en finally) se aplica con el mismo patrón en todas las funciones.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios que enumeran pasos evidentes (// 1. Obtener la sesion... // 2. Preparar el formulario...).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios paso a paso redundantes)
+// 1. Obtener la sesion activa de Supabase para extraer el access_token
+const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+// 2. Preparar el formulario multipart
+const formData = new FormData()
+
+// ✅ DESPUÉS (JSDoc de especificación formal)
+/**
+ * Envía el archivo de imagen de la hoja de olivo al backend para su diagnóstico.
+ * @param {File} archivoImagen - Archivo de imagen seleccionado.
+ * @returns {Promise<Object>} Datos del análisis registrado en Supabase.
+ */
+async function crearAnalisis(archivoImagen) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** No validaba si el parámetro archivoImagen era una instancia de File antes de solicitar la sesión de Supabase.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Sin validación de parámetro de entrada)
+async function crearAnalisis(archivoImagen) {
+  setCargando(true)
+  setErrorAnalisis(null)
+  try {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    // ...
+  }
+}
+
+// ✅ DESPUÉS (Cláusula de guarda Fail Fast en primera línea)
+async function crearAnalisis(archivoImagen) {
+  if (!archivoImagen || !(archivoImagen instanceof File)) {
+    throw new Error('Debe proporcionar un archivo de imagen válido para realizar el análisis.')
+  }
+  setCargando(true)
+  setErrorAnalisis(null)
+  try {
+    // Continuar con la sesión y petición HTTP...
   }
 }
 ```
 
----
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No contiene literales numéricos no identificados.
 
-### 6. No uses variables globales
-> **Premisa del PPTX:** Evitar variables mutables en el ámbito global. Encapsular dentro de funciones, clases o hooks.
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Métodos y estados autoexplicativos (crearAnalisis, guardarFeedback, errorAnalisis, cargando).
 
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - El estado se gestiona íntegramente con hooks de React (`useState`, `useRef`, `useEffect`).
-  - No existen variables mutables en el scope global de la ventana o del módulo.
-* **Código Propuesto:** Se mantiene el encapsulamiento dentro del scope del componente funcional y de los módulos de servicio.
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Custom hook con alcance puramente local al componente consumidor.
 
----
-
-### 7. Devuelve valores, no los imprimas
-> **Premisa del PPTX:** Los métodos deben retornar resultados o lanzar errores estructurados hacia las capas superiores, evitando llamadas directas a consola (`console.error`, `console.warn`) en el flujo productivo.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Hay múltiples `console.error` y `console.warn` en `AnalisisSubirImagen.jsx`, `useAnalisis.js` y `lib/cloudinary.js`.
-* **Código a Modificar:**
-
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error en bloques catch antes de lanzar excepciones.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Impresión directa en consola en capa de presentación y hooks)
-} catch (error) {
+// ❌ ANTES (console.error en capa de datos)
+catch (error) {
   console.error('Error al realizar el análisis:', error)
   setErrorAnalisis(error.message)
   throw error
 }
 
-// ✅ DESPUÉS (Propagación estructurada de errores o logger condicionado)
-function registrarErrorDepuracion(mensaje, error) {
-  if (process.env.NODE_ENV === 'development') {
-    // Solo en entorno de depuración local se habilita la salida a consola
-    console.error(`[Depuración OlivoScan] ${mensaje}:`, error)
-  }
-}
-
-// En el hook o componente:
-} catch (error) {
-  registrarErrorDepuracion('Falla en creación de análisis', error)
-  const mensajeAmigable = error instanceof Error ? error.message : 'Error inesperado al procesar la imagen.'
-  setErrorAnalisis(mensajeAmigable)
-  throw new Error(mensajeAmigable)
+// ✅ DESPUÉS (Estructuración limpia de la excepción)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'Error inesperado al procesar el análisis.'
+  setErrorAnalisis(mensaje)
+  throw new Error(mensaje)
 }
 ```
 
----
-
-### 8. Utiliza los espacios en blanco para mejor lectura
-> **Premisa del PPTX:** Código legible con espaciado consistente entre bloques de declaración, funciones y retorno JSX.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - La indentación es de 2 espacios homogénea en todo el proyecto.
-  - La estructura JSX mantiene un orden visual claro.
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Separación nítida de bloques try / catch / finally.
 
 ---
 
-## 🛠️ Código Completo Refactorizado: `AnalisisSubirImagen.jsx`
+### 📁 4. app/api/analisis/route.js
 
-A continuación se presenta el código completo del componente principal de RF-01 incorporando todas las mejoras evaluadas:
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Utiliza buenos nombres** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Estructura de retorno de error JSON duplicada repetidamente (Response.json({ datos: null, error: ... }, { status: ... })).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Respuestas de error repetitivas)
+if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  return Response.json({ datos: null, error: 'No autorizado. Se requiere token Bearer.' }, { status: 401 })
+}
+if (!archivoImagen || !(archivoImagen instanceof File)) {
+  return Response.json({ datos: null, error: 'No se subio ninguna imagen valida.' }, { status: 400 })
+}
+
+// ✅ DESPUÉS (Helpers DRY reutilizables)
+function respuestaError(mensaje, status = 400) {
+  return Response.json({ datos: null, error: mensaje }, { status })
+}
+function respuestaExitosa(datos, status = 200) {
+  return Response.json({ datos, error: null }, { status })
+}
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios numéricos redundantes (// 1. Validar autenticacion, // 2. Extraer archivo, // 3. Subir la imagen).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios secuenciales paso a paso)
+// 1. Validar autenticacion mediante Token Bearer
+// 2. Extraer archivo de imagen desde FormData
+// 3. Subir la imagen a Cloudinary
+
+// ✅ DESPUÉS (JSDoc de especificación del contrato de la API)
+/**
+ * Controlador POST para procesar el archivo binario de la imagen,
+ * almacenarlo en storage y persistir el diagnóstico de IA en Supabase.
+ */
+export async function POST(request) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Valida el encabezado Authorization, la integridad del token con Supabase y la presencia del archivo antes de ejecutar tareas pesadas de subida o inferencia.
+* **Código de Validación:**
+```javascript
+// ✅ IMPLEMENTACIÓN FAIL FAST
+const authHeader = request.headers.get('authorization')
+if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  return respuestaError('No autorizado. Se requiere token Bearer.', 401)
+}
+const formData = await request.formData()
+const archivoImagen = formData.get('imagen')
+if (!archivoImagen || !(archivoImagen instanceof File)) {
+  return respuestaError('No se subió ninguna imagen válida.', 400)
+}
+```
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Códigos de estado HTTP (401, 400, 500, 200) y versión del modelo dispersos como literales.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Literales numéricos y strings incrustados)
+{ status: 401 }
+{ status: 400 }
+{ status: 500 }
+const modeloVersion = 'gemini-3.1-flash-lite'
+
+// ✅ DESPUÉS (Constantes declaradas al inicio del archivo)
+const CODIGOS_HTTP = {
+  OK: 200,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  INTERNAL_ERROR: 500,
+}
+const MODELO_IA_VERSION_DEFAULT = 'gemini-3.1-flash-lite'
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Variables autoexplicativas (fileBuffer, mimeType, plagaDetectada, severidadMapeada).
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** API Route Handler sin variables mutables fuera del ámbito de la petición.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error directos en la API en lugar de retorno controlado.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Impresión directa en consola de backend)
+catch (error) {
+  console.error('Error critico en API route de analisis:', error)
+  return Response.json({ datos: null, error: error.message }, { status: 500 })
+}
+
+// ✅ DESPUÉS (Retorno estructurado de error JSON)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'Ocurrió un error inesperado al procesar la solicitud.'
+  return respuestaError(mensaje, CODIGOS_HTTP.INTERNAL_ERROR)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Código segmentado lógicamente entre autenticación, procesamiento multimedia, IA y persistencia.
+
+---
+
+### 📁 5. lib/cloudinary.js
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Verificación de tieneCredenciales repetida en subirImagen y eliminarImagen.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Verificación repetida)
+if (tieneCredenciales) { ... }
+// y en otra función:
+if (!tieneCredenciales) { return false }
+
+// ✅ DESPUÉS (Función helper de verificación)
+function tieneCredencialesConfiguradas() {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+  )
+}
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios línea a línea sobre manipulación elemental de strings (// Volver a unir y eliminar la extension).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de sintaxis obvia)
+// Ruta absoluta de la carpeta de uploads dentro de public
+const dirUploads = path.join(process.cwd(), 'public', 'uploads')
+
+// ✅ DESPUÉS (JSDoc formal de función)
+/**
+ * Extrae el Public ID de Cloudinary a partir de una URL segura de imagen.
+ * @param {string} urlImagen - URL completa del recurso.
+ * @returns {string|null} Public ID limpio o null si la URL es inválida.
+ */
+function obtenerPublicId(urlImagen) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Cláusula de guarda inmediata que valida urlImagen y dominio de Cloudinary antes de ejecutar operaciones de split.
+* **Código de Validación:**
+```javascript
+// ✅ IMPLEMENTACIÓN FAIL FAST
+function obtenerPublicId(urlImagen) {
+  if (!urlImagen || !urlImagen.includes('res.cloudinary.com')) {
+    return null
+  }
+  // Continuar con extracción...
+}
+```
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Nombres de carpetas (olivoscan/analisis) y posiciones de slice numéricas (substring(2, 11)) como literales.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Literales numéricos y rutas incrustadas)
+const objResultado = await cloudinary.uploader.upload(fileUri, { folder: 'olivoscan/analisis' })
+const nombreUnico = `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`
+
+// ✅ DESPUÉS (Constantes declaradas al inicio del módulo)
+const CARPETA_CLOUDINARY_ANALISIS = 'olivoscan/analisis'
+const EXTENSION_IMAGEN_DEFECTO = 'jpg'
+
+const identificadorAleatorio = Math.random().toString(36).slice(2)
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijo húngaro objResultado.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Prefijo húngaro)
+const objResultado = await cloudinary.uploader.upload(...)
+
+// ✅ DESPUÉS (Nombre idiomático descriptivo)
+const resultadoSubida = await cloudinary.uploader.upload(...)
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Módulo de utilidades asíncronas puras sin mutación de estado global.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de console.warn y console.error directos en tiempo de ejecución.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Logs directos a consola en librería utilitaria)
+console.warn('Advertencia: Sin credenciales de Cloudinary...')
+console.error('Error al subir la imagen en lib/cloudinary:', error)
+
+// ✅ DESPUÉS (Manejo estructurado y retorno de valores limpios)
+catch (error) {
+  throw new Error('No se pudo procesar y almacenar la imagen subida.')
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Código limpio con separación clara entre la rama de Cloudinary y la rama de fallback local.
+
+---
+
+## 📋 Checklist General Consolidado de Calidad de Código — RF-01
+
+| ID | Prueba / Principio de Clean Code | Enfoque Evaluado en los Archivos de RF-01 | Estado General | Resultado de Evaluación |
+|:---:|---|---|:---:|---|
+| **CK-01** | **1. No te repitas (DRY)** | Centralización de constantes de formatos MIME, unificación de URL.createObjectURL en función compartida y helpers de respuesta HTTP en API. | ❌ No cumple | Centralizar tipos MIME y función de actualización de previsualización. |
+| **CK-02** | **2. Comenta lo necesario** | Encabezado obligatorio de 5 campos en cada archivo, especificación JSDoc (@param, @returns) y eliminación de comentarios obvios. | ❌ No cumple | Limpiar comentarios redundantes e implementar encabezados y JSDoc. |
+| **CK-03** | **3. Fail Fast** | Cláusulas de guarda tempranas en useAnalisis (validación de tipo File), redirección por sesión en page.jsx y validación de tokens en route.js. | ❌ No cumple | Requiere cláusula de guarda en useAnalisis.js. |
+| **CK-04** | **4. Evita los números mágicos** | Extracción de valores literales (0.85 calidad JPEG, 1200 resolución máx., 10485760 bytes, códigos HTTP) a constantes UPPER_SNAKE_CASE. | ❌ No cumple | Declarar constantes declarativas al inicio de los módulos. |
+| **CK-05** | **5. Utiliza buenos nombres** | Eliminación de notación húngara (ClsAnalisisSubirImagen, objArchivo, refInputArchivo) adoptando nomenclatura idiomática estándar. | ❌ No cumple | Renombrar componentes, variables y handlers a nombres descriptivos. |
+| **CK-06** | **6. No uses variables globales** | Encapsulamiento total de estados dentro del alcance de hooks de React (useState, useRef) y módulos independientes sin variables globales mutables. | ✅ Cumple | Cumplimiento total en la arquitectura de componentes y servicios. |
+| **CK-07** | **7. Devuelve valores, no los imprimas** | Supresión de llamadas descontroladas a console.error y console.warn en capas visuales y de servicio; retorno de errores estructurados. | ❌ No cumple | Reemplazar logs directos por propagación de errores controlados. |
+| **CK-08** | **8. Espacios en blanco para mejor lectura** | Indentación consistente de 2 espacios, separación lógica entre declaraciones, efectos, handlers y renderizado JSX. | ✅ Cumple | Formato y legibilidad visual óptimos en todo el módulo. |
+
+---
+
+## 🛠️ Código Completo Refactorizado: AnalisisSubirImagen.jsx (Para tu Aprobación)
+
+A continuación se presenta la versión final propuesta para el componente principal de RF-01:
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/analisis/AnalisisSubirImagen.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen)
+// DESCRIPCION: Componente de interfaz de usuario que permite la captura
+//              de fotografías mediante la cámara en tiempo real o la
+//              selección y arrastre de imágenes de hojas de olivo desde
+//              la galería, con previsualización y compresión en cliente.
+// ============================================================
+
 import React, { useState, useRef, useEffect } from 'react'
 import { Upload, Camera, AlertCircle, Image as ImageIcon } from 'lucide-react'
 
@@ -341,7 +734,9 @@ export default function AnalisisSubirImagen({ onImagenSeleccionada }) {
   }, [previewUrl])
 
   /**
-   * Actualiza el archivo seleccionado y su URL de previsualización de manera unificada.
+   * Actualiza el archivo seleccionado y su URL de previsualización de manera centralizada.
+   *
+   * @param {File} archivoFinal - Objeto de imagen que se mantendrá en estado.
    */
   function actualizarImagenPrevisualizada(archivoFinal) {
     if (previewUrl) {
@@ -422,7 +817,9 @@ export default function AnalisisSubirImagen({ onImagenSeleccionada }) {
   }
 
   /**
-   * Valida y procesa el archivo seleccionado desde input o arrastre.
+   * Valida y procesa el archivo seleccionado desde input o dropzone.
+   *
+   * @param {File} archivo - Archivo recibido desde el input o evento drag & drop.
    */
   async function procesarArchivo(archivo) {
     setErrorMensaje(null)
@@ -625,7 +1022,3 @@ export default function AnalisisSubirImagen({ onImagenSeleccionada }) {
   )
 }
 ```
-
----
-
-> ✋ **Esperando tu aprobación para continuar con el siguiente requerimiento funcional: RF-03 (Diagnóstico completo y feedback del usuario).**

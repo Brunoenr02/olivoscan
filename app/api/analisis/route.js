@@ -1,11 +1,12 @@
 // ============================================================
-// ARCHIVO: app/api/analisis/route.js
-// DESCRIPCION: Endpoint POST que recibe la imagen de la hoja de olivo,
-//              la sube a Cloudinary o almacenamiento local y llama
-//              al modelo de IA para obtener el diagnostico. Guarda
-//              el resultado en la tabla public.analisis de Supabase.
-// SPRINT: 2
-// RF: RF-001, RF-002, RF-003
+// NOMBRE OBJETO: app/api/analisis/route.js
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen), RF-02, RF-03
+// DESCRIPCION: Controlador API Route (POST) que recibe el archivo binario
+//              de imagen de la hoja de olivo, valida autenticación y tipo
+//              MIME, sube a Cloudinary/local, invoca modelo de IA y
+//              persiste el resultado en Supabase.
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'

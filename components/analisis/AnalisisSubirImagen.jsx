@@ -1,10 +1,12 @@
 // ============================================================
-// ARCHIVO: components/analisis/AnalisisSubirImagen.jsx
-// MODULO: Analisis
-// DESCRIPCION: Componente que permite capturar una foto desde la camara
-//              en tiempo real o seleccionar una imagen de la galeria.
-// SPRINT: 2
-// RF: RF-001
+// NOMBRE OBJETO: components/analisis/AnalisisSubirImagen.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen)
+// DESCRIPCION: Componente de interfaz de usuario que permite la captura
+//              de fotografías mediante la cámara en tiempo real o la
+//              selección y arrastre de imágenes de hojas de olivo desde
+//              la galería, con previsualización y compresión en cliente.
 // ============================================================
 
 import React, { useState, useRef, useEffect } from 'react'

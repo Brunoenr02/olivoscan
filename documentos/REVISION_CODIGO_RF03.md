@@ -2,59 +2,357 @@
 
 **Proyecto:** OlivoScan — Detección Temprana de Plagas en el Olivo  
 **Requerimiento Funcional Evaluado:** **RF-03 (Diagnóstico completo y feedback del usuario)**  
-**Archivos Involucrados:**
-- [`components/analisis/AnalisisResultado.jsx`](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisResultado.jsx)
-- [`components/analisis/AnalisisNivelConfianza.jsx`](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisNivelConfianza.jsx)
-- [`components/analisis/AnalisisNivelSeveridad.jsx`](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisNivelSeveridad.jsx)
-- [`hooks/useAnalisis.js`](file:///c:/QWERTY/olivoscan/hooks/useAnalisis.js)
-- [`app/analisis/page.jsx`](file:///c:/QWERTY/olivoscan/app/analisis/page.jsx)
+**Fecha de Evaluación / Creación:** 2026-08-31  
+**Propietario / Responsable:** Equipo de Desarrollo OlivoScan  
+**Objetivo del RF-03:** Mostrar de forma estructurada y detallada los resultados del análisis foliar (plaga detectada, porcentaje de certeza/confianza, nivel de severidad y sintomatología), permitiendo al usuario ingresar observaciones de campo o corregir el diagnóstico de la IA y persistir dicha retroalimentación en la base de datos.
 
 ---
 
-## 📊 Matriz Resumen de Cumplimiento
+## 📂 Archivos Intervinientes en RF-03
 
-| # | Principio / Criterio | Estado | Nivel de Cumplimiento | Resumen del Cambio |
-|---|---|:---:|:---:|---|
-| 1 | **No te repitas (DRY)** | ⚠️ Parcial | 70% | Unificar diccionarios de severidad y rangos de confianza para evitar condicionales redundantes. |
-| 2 | **Comenta lo necesario** | ⚠️ Parcial | 75% | Depurar comentarios obvios e implementar especificaciones JSDoc formales con tipos. |
-| 3 | **Fail Fast** | ⚠️ Parcial | 75% | Cláusula de guarda para integridad de datos de diagnóstico y validación estricta de plaga corregida. |
-| 4 | **Evita los números mágicos** | ❌ No Cumple | 50% | Extraer constantes `UMBRAL_CONFIANZA_ALTA`, `UMBRAL_CONFIANZA_MEDIA`, `LONGITUD_ID_CORTO`. |
-| 5 | **Utiliza buenos nombres** | ⚠️ Parcial | 70% | Eliminar notación húngara (`Cls*`, `objAnalisis`, `guardarFeedbackHook`) a nombres idiomáticos. |
-| 6 | **No uses variables globales** | ✅ Cumple | 100% | Estado local encapsulado en hooks y constantes de opciones inmutables. |
-| 7 | **Devuelve valores, no los imprimas** | ⚠️ Parcial | 70% | Reemplazar llamadas a `console.error` por captura estructurada y logging condicionado. |
-| 8 | **Utiliza los espacios en blanco para mejor lectura** | ✅ Cumple | 95% | Formateo legible y modular con separación adecuada de secciones. |
+| # | Archivo | Tipo de Objeto | Capa Arquitectural | Responsabilidad en RF-03 |
+|---|---|---|---|---|
+| 1 | [components/analisis/AnalisisResultado.jsx](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisResultado.jsx) | Componente React | Presentación / UI | Renderizado integral del diagnóstico, imagen analizada, panel de feedback y formulario de notas de campo con validación. |
+| 2 | [components/analisis/AnalisisNivelConfianza.jsx](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisNivelConfianza.jsx) | Componente React | Presentación / Visual | Visualización de la barra de progreso de certeza porcentual del modelo con colores dinámicos y descripción contextual. |
+| 3 | [components/analisis/AnalisisNivelSeveridad.jsx](file:///c:/QWERTY/olivoscan/components/analisis/AnalisisNivelSeveridad.jsx) | Componente React | Presentación / Visual | Badge e indicador dinámico de severidad fitosanitaria (leve, moderado, grave) con estilos y animaciones contextuales. |
+| 4 | [hooks/useAnalisis.js](file:///c:/QWERTY/olivoscan/hooks/useAnalisis.js) | Custom Hook React | Lógica de Negocio / Cliente | Método asíncrono guardarFeedback para persistir la plaga corregida y notas de campo directamente en Supabase con RLS. |
+| 5 | [app/analisis/page.jsx](file:///c:/QWERTY/olivoscan/app/analisis/page.jsx) | Página (Next.js App Router) | Presentación / Orquestación | Transición a la etapa resultado tras la inferencia de la IA y conexión con el hook de persistencia de feedback. |
 
 ---
 
-## 🔍 Evaluación Detallada por Principio y Código de Mejora
+## 🏷️ Estándar de Encabezado Comentado Obligatorio
 
----
-
-### 1. No te repitas (DRY — Don't Repeat Yourself)
-> **Premisa del PPTX:** Duplicar código es un riesgo de seguridad y mantenimiento. Si se corrige en un lugar y no en el otro, se propagan fallos.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - En `AnalisisNivelSeveridad.jsx`, la evaluación de `severidadNormalizada === 'grave'`, `'moderado'`, etc., se repite: una vez en el bloque `switch` (para clases de badge y texto) y otra en el renderizado del punto indicador de color (líneas 48-51).
-  - En `AnalisisNivelConfianza.jsx`, las evaluaciones de los límites de confianza (`>= 85`, `>= 60`) se repiten dos veces: una para definir los colores de barra/texto y otra para seleccionar el texto descriptivo.
-* **Código a Modificar:**
+Todos los archivos intervinientes deben implementar el siguiente encabezado comentado de 5 campos al inicio de su código fuente:
 
 ```javascript
-// ❌ ANTES (Evaluación duplicada en AnalisisNivelSeveridad.jsx)
+// ============================================================
+// NOMBRE OBJETO: [Ruta relativa / Nombre del archivo]
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: [Descripción concisa y clara de la función del objeto]
+// ============================================================
+```
+
+---
+
+## 📊 Matriz Consolidada: 8 Pruebas de Clean Code vs 5 Archivos
+
+Evaluación binaria estricta (**Cumple / No cumple**) de los 8 principios en cada archivo del requerimiento:
+
+| # | Principio / Prueba de Calidad | AnalisisResultado.jsx | AnalisisNivelConfianza.jsx | AnalisisNivelSeveridad.jsx | useAnalisis.js | page.jsx | Estado Global |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | **No te repitas (DRY)** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple |
+| **2** | **Comenta lo necesario** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **3** | **Fail Fast** | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple |
+| **4** | **Evita los números mágicos** | ❌ No cumple | ❌ No cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple |
+| **5** | **Utiliza buenos nombres** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple |
+| **6** | **No uses variables globales** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+| **7** | **Devuelve valores, no los imprimas** | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **8** | **Espacios en blanco para mejor lectura** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+
+---
+
+## 🔍 Checklist y Evaluación Detallada por Cada Archivo Interviniente
+
+---
+
+### 📁 1. components/analisis/AnalisisResultado.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Fail Fast** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY — Don't Repeat Yourself)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La evaluación de diagnosticoCorrecto y el reinicio de estados de feedback se ejecutaba de forma dispersa en múltiples handlers de botones y en el submit del formulario.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Lógica de asignación de feedback duplicada)
+async function alGuardarFeedback(evento) {
+  evento.preventDefault()
+  const valorPlagaCorregida = diagnosticoCorrecto === false ? plagaCorregida : null
+  await guardarFeedbackHook(objAnalisis.id, valorPlagaCorregida, notas)
+}
+
+// ✅ DESPUÉS (Mapeo unificado y sanitizado)
+async function manejarGuardarFeedback(evento) {
+  evento.preventDefault()
+  const valorPlagaFinal = diagnosticoCorrecto === false ? plagaCorregida.trim() : null
+  await onGuardarFeedback(analisis.id, valorPlagaFinal, notas.trim())
+}
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios que explican sintaxis JSX trivial (// Cabecera del resultado, // Grid principal, // Modal de Confirmacion). Falta bloque JSDoc formal.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios triviales en cada bloque)
+// Componente principal para mostrar el diagnostico del analisis
+function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) { ... }
+
+// ✅ DESPUÉS (JSDoc formal de interfaz de componente)
+/**
+ * Componente principal para visualizar el diagnóstico detallado de la hoja de olivo,
+ * métricas de confianza, severidad y formulario de retroalimentación de campo.
+ *
+ * @param {Object} props
+ * @param {Object} props.analisis - Objeto con los datos del análisis registrado.
+ * @param {() => void} props.onReiniciar - Callback para analizar una nueva hoja.
+ * @param {(id: string, plaga: string|null, notas: string) => Promise<any>} props.onGuardarFeedback - Función de persistencia.
+ */
+export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeedback }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Si analisis llegaba nulo o sin id, la llamada analisis.id.substring(0, 8) provocaba un error de renderizado en runtime. Además, si el usuario marcaba diagnosticoCorrecto como falso no se validaba tempranamente que hubiera seleccionado una plaga real.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Sin validaciones tempranas)
+function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) {
+  // Falla si objAnalisis es null al leer objAnalisis.id
+  return <div>ID: {objAnalisis.id.substring(0, 8)}</div>
+}
+
+// ✅ DESPUÉS (Cláusula de guarda Fail Fast)
+export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeedback }) {
+  if (!analisis?.id) {
+    return (
+      <div className="p-4 bg-red-50 text-red-800 rounded-xl text-sm font-medium">
+        No se encontraron datos válidos del diagnóstico.
+      </div>
+    )
+  }
+
+  async function manejarGuardarFeedback(evento) {
+    evento.preventDefault()
+    if (diagnosticoCorrecto === false && !plagaCorregida.trim()) {
+      setErrorEnvio('Por favor, seleccione la plaga observada antes de guardar.')
+      return
+    }
+    // Continuar guardado...
+  }
+}
+```
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Posiciones de corte de identificador (substring(0, 8)) incrustadas como números literales.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Número mágico incrustado)
+ID: {objAnalisis.id.substring(0, 8)}...
+
+// ✅ DESPUÉS (Constante declarada al inicio)
+const LONGITUD_ID_CORTO = 8
+
+// Uso en código:
+const idCorto = analisis.id.substring(0, LONGITUD_ID_CORTO)
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijos de notación húngara (ClsAnalisisResultado, objAnalisis, guardarFeedbackHook).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Prefijos húngaros)
+function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) {
+  async function alGuardarFeedback(evento) { ... }
+}
+
+// ✅ DESPUÉS (Nombres idiomáticos y claros)
+export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeedback }) {
+  async function manejarGuardarFeedback(evento) { ... }
+}
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Estados de feedback, carga y modales gestionados de forma pura mediante hooks (useState) y constantes inmutables exportadas (OPCIONES_PLAGAS).
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de console.error al fallar el guardado de feedback en el componente.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (console.error directo en UI)
+catch (error) {
+  console.error('Error al guardar retroalimentacion en componente:', error)
+  setErrorEnvio('No se pudo guardar la información.')
+}
+
+// ✅ DESPUÉS (Manejo de error en estado visual amigable sin log en producción)
+catch {
+  setErrorEnvio('No se pudo guardar la información. Por favor intente nuevamente.')
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Excelente estructuración modular con separación limpia entre cabecera, grid de imagen y métricas, recomendaciones y formulario de feedback.
+
+---
+
+### 📁 2. components/analisis/AnalisisNivelConfianza.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Las comparaciones de umbrales numéricos de confianza (< 60 y < 85) se evaluaban dos veces de manera separada: una para elegir la clase de color y otra para elegir el texto explicativo.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Evaluaciones condicionales duplicadas)
+let colorBarra = 'bg-olive-500'
+if (confianzaAjustada < 60) colorBarra = 'bg-red-500'
+else if (confianzaAjustada < 85) colorBarra = 'bg-gold-500'
+
+let descripcion = 'Alta precisión'
+if (confianzaAjustada < 60) descripcion = 'Confianza baja'
+else if (confianzaAjustada < 85) descripcion = 'Resultado probable'
+
+// ✅ DESPUÉS (Estructura centralizada en un solo bloque)
+let colorBarra = 'bg-olive-500'
+let colorTexto = 'text-olive-700'
+let mensajeDescripcion = 'El modelo cuenta con una alta precisión en este análisis.'
+
+if (confianzaAjustada < UMBRAL_CONFIANZA_MEDIA) {
+  colorBarra = 'bg-red-500'
+  colorTexto = 'text-red-700'
+  mensajeDescripcion = 'La confianza es baja. Puede requerir otra captura de mejor calidad.'
+} else if (confianzaAjustada < UMBRAL_CONFIANZA_ALTA) {
+  colorBarra = 'bg-gold-500'
+  colorTexto = 'text-gold-700'
+  mensajeDescripcion = 'El resultado es probable, pero se recomienda verificación de campo.'
+}
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios básicos de una línea (// Componente para pintar la barra). Requiere JSDoc con tipos.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentario elemental)
+// Recibe el valor numerico de la confianza (entre 0 y 100)
+function ClsAnalisisNivelConfianza({ confianza = 0 }) { ... }
+
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Renderiza la barra de progreso visual y el indicador textual
+ * del nivel de confianza porcentual obtenido por el modelo de IA.
+ *
+ * @param {Object} props
+ * @param {number} [props.confianza=0] - Porcentaje numérico de certeza (0 a 100).
+ */
+export default function AnalisisNivelConfianza({ confianza = 0 }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Ajusta y acota los valores de entrada de forma inmediata mediante Math.min y Math.max para evitar porcentajes negativos o superiores al 100%.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Valores literales 85, 60, 0 y 100 incrustados en la lógica.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Números mágicos directos)
+if (confianzaAjustada < 60) { ... }
+else if (confianzaAjustada < 85) { ... }
+const ajustada = Math.min(Math.max(confianza, 0), 100)
+
+// ✅ DESPUÉS (Constantes declaradas)
+const UMBRAL_CONFIANZA_ALTA = 85
+const UMBRAL_CONFIANZA_MEDIA = 60
+const LIMITE_INFERIOR_CONFIANZA = 0
+const LIMITE_SUPERIOR_CONFIANZA = 100
+
+// Uso en código:
+const confianzaAjustada = Math.min(Math.max(confianza, LIMITE_INFERIOR_CONFIANZA), LIMITE_SUPERIOR_CONFIANZA)
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Nombre del componente con prefijo húngaro ClsAnalisisNivelConfianza.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES
+function ClsAnalisisNivelConfianza({ confianza = 0 }) { ... }
+
+// ✅ DESPUÉS
+export default function AnalisisNivelConfianza({ confianza = 0 }) { ... }
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente presentacional puro sin estados globales mutables.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza console.log ni console.error; retorna directamente el árbol de elementos JSX.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Indentación ordenada y clara separación visual de la barra de progreso y su descripción.
+
+---
+
+### 📁 3. components/analisis/AnalisisNivelSeveridad.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La evaluación de la severidad (grave, moderado, leve) se realizaba dos veces: una en el switch para definir estilos del badge y otra en el JSX para determinar el color del punto indicador.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Evaluación duplicada en switch y en JSX)
 switch (severidadNormalizada) {
   case 'grave':
-    clasesEstilo = 'inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 ...'
+    clasesEstilo = 'bg-red-100 text-red-800'
     etiquetaTexto = 'Grave'
     break
-  // ...
 }
-// Y luego en el JSX:
-<span className={`w-2 h-2 rounded-full ${
-  severidadNormalizada === 'grave' ? 'bg-red-600' :
-  severidadNormalizada === 'moderado' ? 'bg-earth-500' : 'bg-olive-600'
-}`} />
+// y en el JSX:
+<span className={severidadNormalizada === 'grave' ? 'bg-red-600' : 'bg-olive-600'} />
 
-// ✅ DESPUÉS (Configuración centralizada y DRY)
+// ✅ DESPUÉS (Diccionario de configuración centralizado y DRY)
 const CONFIGURACION_SEVERIDAD = {
   grave: {
     etiqueta: 'Grave',
@@ -72,223 +370,286 @@ const CONFIGURACION_SEVERIDAD = {
     clasePunto: 'bg-olive-600',
   },
 }
-
-export default function AnalisisNivelSeveridad({ severidad = 'leve' }) {
-  const clave = severidad.toLowerCase()
-  const config = CONFIGURACION_SEVERIDAD[clave] || CONFIGURACION_SEVERIDAD.leve
-
-  return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wider text-olive-800">
-        Nivel de Severidad:
-      </span>
-      <span className={`inline-flex items-center gap-1.5 px-3 py-1 border rounded-full text-xs font-semibold ${config.clasesBadge}`}>
-        <span className={`w-2 h-2 rounded-full ${config.clasePunto}`} />
-        {config.etiqueta}
-      </span>
-    </div>
-  )
-}
 ```
 
----
-
-### 2. Comenta lo necesario
-> **Premisa del PPTX:** Comentarios juiciosos, especificaciones previas a métodos/clases y documentación de procedencia. Evitar comentarios redundantes sobre sintaxis elemental.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Comentarios triviales como `// null = sin elegir, true = si, false = no`, `// Circulo indicador de color correspondiente`, `// Manejar el envio de la retroalimentacion`.
-  - Faltan bloques JSDoc formales con especificación de interfaces y tipos para `AnalisisResultado`, `AnalisisNivelConfianza` y `AnalisisNivelSeveridad`.
-* **Código a Modificar:**
-
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios obvios como // Circulo indicador de color correspondiente. Se requiere JSDoc con tipos de unión.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Comentarios de una sola línea obvios)
-// Componente para pintar la barra de progreso de confianza del modelo
-// Recibe el valor numerico de la confianza (entre 0 y 100)
-function ClsAnalisisNivelConfianza({ confianza = 0 }) { ... }
+// ❌ ANTES (Comentarios de una línea)
+// Badge para pintar el nivel de severidad (leve, moderado, grave)
+function ClsAnalisisNivelSeveridad({ severidad = 'leve' }) { ... }
 
-// ✅ DESPUÉS (JSDoc formal descriptivo y limpio)
+// ✅ DESPUÉS (JSDoc formal)
 /**
- * Renderiza la barra de progreso visual y el indicador textual
- * del nivel de confianza porcentual obtenido por el modelo de IA.
- *
+ * Badge dinámico para representar el grado de severidad fitosanitaria detectada.
  * @param {Object} props
- * @param {number} [props.confianza=0] - Porcentaje numérico de confianza (0 a 100).
- * @returns {JSX.Element}
+ * @param {('leve'|'moderado'|'grave')} [props.severidad='leve'] - Nivel de severidad registrado.
  */
-export default function AnalisisNivelConfianza({ confianza = 0 }) {
-  // Código autoexplicativo sin comentarios obvios en cada línea
-}
+export default function AnalisisNivelSeveridad({ severidad = 'leve' }) { ... }
 ```
 
----
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Resuelve valores nulos o no reconocidos asignando por defecto el nivel leve de forma segura mediante fallback.
 
-### 3. Fail Fast
-> **Premisa del PPTX:** Revelar fallos y detener la ejecución inmediatamente ante estados inválidos o argumentos faltantes.
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza números mágicos; las dimensiones visuales están gobernadas por utilidades de Tailwind.
 
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - En `AnalisisResultado.jsx`, si `objAnalisis` llega `null` o sin `id`, la llamada `objAnalisis.id.substring(0, 8)` lanza un error en tiempo de ejecución no controlado.
-  - Al enviar feedback (`alGuardarFeedback`), si el usuario marcó que el diagnóstico es incorrecto (`diagnosticoCorrecto === false`), no se validaba tempranamente que `plagaCorregida` tuviera un valor válido antes de invocar la persistencia.
-* **Código a Modificar:**
-
-```javascript
-// ❌ ANTES (Sin validación temprana de datos)
-function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) {
-  // Si objAnalisis es null, falla al renderizar objAnalisis.id
-  async function alGuardarFeedback(evento) {
-    evento.preventDefault()
-    // No valida si plagaCorregida está vacía cuando diagnosticoCorrecto es false
-    const valorPlagaCorregida = diagnosticoCorrecto === false ? plagaCorregida : null
-    await guardarFeedbackHook(objAnalisis.id, valorPlagaCorregida, notas)
-  }
-}
-
-// ✅ DESPUÉS (Cláusulas de guarda tempranas - Fail Fast)
-export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeedback }) {
-  // Fail Fast en renderizado
-  if (!analisis?.id) {
-    return (
-      <div className="p-4 bg-red-50 text-red-800 rounded-xl text-sm font-medium">
-        Error: No se proporcionaron datos válidos del diagnóstico.
-      </div>
-    )
-  }
-
-  async function manejarGuardarFeedback(evento) {
-    evento.preventDefault()
-
-    // Fail Fast en validación de formulario
-    if (diagnosticoCorrecto === false && !plagaCorregida.trim()) {
-      setErrorEnvio('Por favor, selecciona la plaga real observada antes de guardar.')
-      return
-    }
-
-    setGuardando(true)
-    setErrorEnvio(null)
-    // ...
-  }
-```
-
----
-
-### 4. Evita los números mágicos
-> **Premisa del PPTX:** Salvo 0, 1 o 2 en situaciones excepcionales, todos los números literales deben sustituirse por constantes `UPPER_SNAKE_CASE` con nombres claros.
-
-* **¿Se cumple?:** ❌ **No Cumple**.
-* **Hallazgos:**
-  - `85` y `60` (umbrales de confianza) están dispersos en `AnalisisNivelConfianza.jsx`.
-  - `0` y `8` en `objAnalisis.id.substring(0, 8)` en `AnalisisResultado.jsx`.
-  - `100` en `Math.min(..., 100)`.
-* **Código a Modificar:**
-
-```javascript
-// ❌ ANTES (Números mágicos sin contexto)
-if (confianzaAjustada < 60) { ... }
-else if (confianzaAjustada < 85) { ... }
-ID: {objAnalisis.id.substring(0, 8)}...
-
-// ✅ DESPUÉS (Constantes declaradas a nivel de módulo)
-const UMBRAL_CONFIANZA_ALTA = 85
-const UMBRAL_CONFIANZA_MEDIA = 60
-const LIMITE_SUPERIOR_CONFIANZA = 100
-const LIMITE_INFERIOR_CONFIANZA = 0
-const LONGITUD_ID_CORTO = 8
-
-// Uso claro en el componente:
-const idCorto = analisis.id.substring(0, LONGITUD_ID_CORTO)
-const confianzaAjustada = Math.min(Math.max(confianza, LIMITE_INFERIOR_CONFIANZA), LIMITE_SUPERIOR_CONFIANZA)
-```
-
----
-
-### 5. Utiliza buenos nombres
-> **Premisa del PPTX:** Nombres largos, autodescriptivos, sin prefijos húngaros (`obj*`, `Cls*`), métodos en `camelCase` como verbos y variables como sustantivos.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Nombres con prefijos obsoletos: `ClsAnalisisResultado`, `ClsAnalisisNivelConfianza`, `ClsAnalisisNivelSeveridad`, `objAnalisis`, `guardarFeedbackHook`.
-* **Código a Modificar:**
-
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Nombre del componente con notación húngara ClsAnalisisNivelSeveridad.
+* **Código Antes / Después:**
 ```javascript
 // ❌ ANTES
-function ClsAnalisisResultado({ objAnalisis, onReiniciar, guardarFeedbackHook }) {
-  async function alGuardarFeedback(evento) { ... }
-}
+function ClsAnalisisNivelSeveridad({ severidad = 'leve' }) { ... }
 
 // ✅ DESPUÉS
-export default function AnalisisResultado({
-  analisis,
-  onReiniciar,
-  onGuardarFeedback
-}) {
-  async function manejarGuardarFeedback(evento) { ... }
+export default function AnalisisNivelSeveridad({ severidad = 'leve' }) { ... }
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** El objeto de configuración es inmutable y reside a nivel de módulo sin variables globales mutables.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente presentacional puro que retorna JSX sin salidas a consola.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Formato compacto y limpio con lectura fluida.
+
+---
+
+### 📁 4. hooks/useAnalisis.js
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **Utiliza buenos nombres** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Fail Fast** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Manejo coherente de setCargando(true) y setCargando(false) en finally para guardarFeedback y crearAnalisis.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios línea a línea que describen llamadas estándar a Supabase (// Actualizar el registro directamente en la tabla publica). Requiere JSDoc formal.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios descriptivos redundantes)
+// Funcion asincrona para guardar la retroalimentacion (feedback) y notas del agricultor
+async function guardarFeedback(idAnalisis, plagaCorregida, notas) { ... }
+
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Persiste la retroalimentación del diagnóstico y las notas de campo en Supabase.
+ * @param {string} idAnalisis - Identificador único UUID del análisis.
+ * @param {string|null} plagaCorregida - Nombre de la plaga seleccionada si hubo corrección.
+ * @param {string} [notas] - Observaciones textuales del cultivo.
+ * @returns {Promise<Object>} Registro actualizado del análisis.
+ */
+async function guardarFeedback(idAnalisis, plagaCorregida, notas) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** En guardarFeedback no se validaba el formato o presencia de idAnalisis antes de ejecutar la mutación asíncrona.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Sin verificación estricta de argumentos)
+async function guardarFeedback(idAnalisis, plagaCorregida, notas) {
+  setCargando(true)
+  // ...
+}
+
+// ✅ DESPUÉS (Cláusula de guarda Fail Fast)
+async function guardarFeedback(idAnalisis, plagaCorregida, notas) {
+  if (!idAnalisis || typeof idAnalisis !== 'string') {
+    throw new Error('Identificador de análisis inválido o no proporcionado.')
+  }
+  setCargando(true)
+  // ...
 }
 ```
 
----
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza literales numéricos.
 
-### 6. No uses variables globales
-> **Premisa del PPTX:** Evitar variables mutables globales. Encapsular estados y dependencias.
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Funciones y parámetros descriptivos (guardarFeedback, idAnalisis, plagaCorregida, notas).
 
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - Los estados (`diagnosticoCorrecto`, `plagaCorregida`, `notas`, `guardando`, `guardadoExitoso`, `errorEnvio`) se gestionan adecuadamente con `useState`.
-  - La lista `OPCIONES_PLAGAS` es inmutable y exportable.
-* **Código Propuesto:** Mantener la inmutabilidad y la gestión de estado encapsulada.
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Hook encapsulado sin variables globales.
 
----
-
-### 7. Devuelve valores, no los imprimas
-> **Premisa del PPTX:** Los métodos deben retornar datos o propagar excepciones; evitar `console.error` directo en componentes de presentación.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - `AnalisisResultado.jsx` incluye `console.error('Error al guardar retroalimentacion en componente:', error)` en la línea 55.
-  - `hooks/useAnalisis.js` contiene múltiples llamadas a `console.error` en las líneas 90 y 96.
-* **Código a Modificar:**
-
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de múltiples llamadas a console.error en líneas de guardado de feedback.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Llamadas sueltas a console.error)
-} catch (error) {
+// ❌ ANTES (console.error en capa de servicio)
+catch (error) {
   console.error('Error al guardar feedback en useAnalisis:', error)
   setErrorAnalisis(error.message)
   throw error
 }
 
-// ✅ DESPUÉS (Logging condicionado a entorno de desarrollo y retorno/excepción limpia)
-function registrarDepuracion(mensaje, error) {
-  if (process.env.NODE_ENV === 'development') {
-    console.error(`[OlivoScan - Debug] ${mensaje}:`, error)
-  }
-}
-
-// En el componente:
-} catch (error) {
-  registrarDepuracion('Error al persistir retroalimentación', error)
-  setErrorEnvio('No se pudo guardar la información. Por favor intente nuevamente.')
+// ✅ DESPUÉS (Propagación estructurada de excepciones)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'No se pudo guardar la retroalimentación en el servidor.'
+  setErrorAnalisis(mensaje)
+  throw new Error(mensaje)
 }
 ```
 
----
-
-### 8. Utiliza los espacios en blanco para mejor lectura
-> **Premisa del PPTX:** Espaciado limpio e indentación uniforme que faciliten la lectura y el mantenimiento.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - Buen formateo en los tres componentes con 2 espacios de indentación y bloques JSX bien delimitados.
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Bloques try / catch / finally claramente identados.
 
 ---
 
-## 🛠️ Código Completo Refactorizado
+### 📁 5. app/analisis/page.jsx
 
-A continuación se presentan los códigos completos y refactorizados de los componentes involucrados en **RF-03**:
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** La orquestación entre la captura y la entrega de resultados al componente AnalisisResultado se maneja mediante un único estado etapa.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios obvios sobre renderizado condicional (// Etapa 3: Visualizacion del Resultado del Analisis + Retroalimentacion).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios extensos evidentes)
+// Etapa 3: Visualizacion del Resultado del Analisis + Retroalimentacion
+{etapa === 'resultado' && objAnalisis && ( ... )}
+
+// ✅ DESPUÉS (Código autoexplicativo)
+{etapa === 'resultado' && analisisActual && (
+  <AnalisisResultado
+    analisis={analisisActual}
+    onReiniciar={manejarReiniciarFlujo}
+    onGuardarFeedback={guardarFeedback}
+  />
+)}
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Redirección inmediata a /login si no hay usuario autenticado al cargar el módulo.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Estilos estructurados con clases de Tailwind.
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijo húngaro ClsAnalisisResultado y objAnalisis en el paso de props.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Props y nombres con notación húngara)
+<ClsAnalisisResultado
+  objAnalisis={objAnalisis}
+  onReiniciar={alReiniciarFlujo}
+  guardarFeedbackHook={guardarFeedback}
+/>
+
+// ✅ DESPUÉS (Nombres limpios e idiomáticos)
+<AnalisisResultado
+  analisis={analisisActual}
+  onReiniciar={manejarReiniciarFlujo}
+  onGuardarFeedback={guardarFeedback}
+/>
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Alcance estrictamente local al componente de página.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error al capturar errores de flujo en lugar de propagar a la alerta visual.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Log a consola en UI)
+catch (error) {
+  console.error('Error durante la solicitud de analisis:', error)
+  setErrorLocal(error.message)
+}
+
+// ✅ DESPUÉS (Manejo amigable en estado visual)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'No se pudo completar el diagnóstico.'
+  setErrorLocal(mensaje)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Separación limpia de bloques condicionales para las etapas seleccionar, analizando y resultado.
+
+---
+
+## 📋 Checklist General Consolidado de Calidad de Código — RF-03
+
+| ID | Prueba / Principio de Clean Code | Enfoque Evaluado en los Archivos de RF-03 | Estado General | Resultado de Evaluación |
+|:---:|---|---|:---:|---|
+| **CK-01** | **1. No te repitas (DRY)** | Centralización de configuraciones de severidad y umbrales de confianza en diccionarios únicos sin condicionales duplicados. | ❌ No cumple | Unificar CONFIGURACION_SEVERIDAD y rangos de confianza. |
+| **CK-02** | **2. Comenta lo necesario** | Encabezado obligatorio de 5 campos en cada archivo, especificación JSDoc formal y eliminación de comentarios redundantes. | ❌ No cumple | Depurar comentarios obvios e implementar encabezados y JSDoc. |
+| **CK-03** | **3. Fail Fast** | Cláusula de guarda para verificar integridad de datos de diagnóstico antes de renderizar y validación de argumentos en guardarFeedback. | ❌ No cumple | Añadir guardas en AnalisisResultado.jsx y useAnalisis.js. |
+| **CK-04** | **4. Evita los números mágicos** | Extracción de literales (85, 60, 8, 100) a constantes declarativas UPPER_SNAKE_CASE (UMBRAL_CONFIANZA_ALTA, LONGITUD_ID_CORTO). | ❌ No cumple | Declarar constantes descriptivas de umbrales y límites. |
+| **CK-05** | **5. Utiliza buenos nombres** | Eliminación de notación húngara (ClsAnalisisResultado, objAnalisis, guardarFeedbackHook) a identificadores limpios. | ❌ No cumple | Renombrar componentes y propiedades a nomenclatura idiomática. |
+| **CK-06** | **6. No uses variables globales** | Encapsulamiento de estados de feedback y opciones de plagas inmutables dentro del ámbito de los componentes. | ✅ Cumple | Cumplimiento total en la gestión de estado de React. |
+| **CK-07** | **7. Devuelve valores, no los imprimas** | Supresión de llamadas descontroladas a console.error en componentes de presentación y capa de datos; retorno de errores estructurados. | ❌ No cumple | Reemplazar logs directos por manejo controlado en UI. |
+| **CK-08** | **8. Espacios en blanco para mejor lectura** | Indentación consistente de 2 espacios, separación lógica entre tarjetas de métricas, formulario de feedback y modales. | ✅ Cumple | Formato y legibilidad visual óptimos en todo el módulo. |
+
+---
+
+## 🛠️ Código Completo Refactorizado (Para tu Aprobación)
+
+A continuación se presentan los códigos completos propuestos para los componentes principales de **RF-03**:
 
 ### 1. `components/analisis/AnalisisResultado.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/analisis/AnalisisResultado.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: Componente para visualizar el resultado del diagnóstico,
+//              métricas de confianza, severidad y formulario para
+//              ingresar notas de campo y retroalimentación del agricultor.
+// ============================================================
+
 import React, { useState } from 'react'
 import { CheckCircle2, AlertCircle, Save, ArrowLeft, Info, HelpCircle } from 'lucide-react'
 import AnalisisNivelConfianza from './AnalisisNivelConfianza'
@@ -363,7 +724,6 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
 
   return (
     <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto">
-      {/* Cabecera del resultado */}
       <div className="flex items-center justify-between w-full">
         <button
           type="button"
@@ -378,9 +738,7 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
         </span>
       </div>
 
-      {/* Grid principal */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-        {/* Lado Izquierdo: Fotografía analizada */}
         <div className="flex flex-col gap-4 w-full">
           <div className="relative aspect-square w-full bg-olive-50 rounded-2xl overflow-hidden border border-olive-200 shadow-sm">
             <img
@@ -397,7 +755,6 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
           </div>
         </div>
 
-        {/* Lado Derecho: Métricas del diagnóstico */}
         <div className="flex flex-col gap-6 w-full bg-white p-6 rounded-2xl border border-olive-100 shadow-glass">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-olive-400">
@@ -426,12 +783,10 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
         </div>
       </div>
 
-      {/* Recomendaciones de Tratamiento */}
       {analisis.recomendacion && (
         <AnalisisRecomendacionTratamiento recomendacionRaw={analisis.recomendacion} />
       )}
 
-      {/* Sección de Retroalimentación y Notas */}
       <div className="w-full bg-white p-6 rounded-2xl border border-olive-100 shadow-glass">
         <div className="flex items-center gap-2 mb-6">
           <HelpCircle className="w-5 h-5 text-olive-600" />
@@ -549,7 +904,6 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
         </form>
       </div>
 
-      {/* Modal de Confirmación */}
       {guardadoExitoso && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm transition-all duration-300">
           <div className="flex flex-col items-center gap-5 w-full max-w-sm p-6 bg-white border border-olive-150 rounded-2xl shadow-xl">
@@ -589,6 +943,15 @@ export default function AnalisisResultado({ analisis, onReiniciar, onGuardarFeed
 ### 2. `components/analisis/AnalisisNivelConfianza.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/analisis/AnalisisNivelConfianza.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: Componente para renderizar visualmente el porcentaje
+//              de certeza del modelo de IA con barra de progreso y colores.
+// ============================================================
+
 import React from 'react'
 
 // Constantes de umbrales y límites
@@ -654,6 +1017,15 @@ export default function AnalisisNivelConfianza({ confianza = 0 }) {
 ### 3. `components/analisis/AnalisisNivelSeveridad.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/analisis/AnalisisNivelSeveridad.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// DESCRIPCION: Badge interactivo para visualizar el grado de severidad
+//              fitosanitaria (leve, moderado, grave) de la hoja de olivo.
+// ============================================================
+
 import React from 'react'
 
 const CONFIGURACION_SEVERIDAD = {
@@ -697,7 +1069,3 @@ export default function AnalisisNivelSeveridad({ severidad = 'leve' }) {
   )
 }
 ```
-
----
-
-> ✋ **Esperando tu confirmación para proceder con la revisión del siguiente requerimiento: RF-04 (Recomendación de tratamiento y catálogo fitosanitario).**

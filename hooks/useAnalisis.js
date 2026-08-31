@@ -1,10 +1,11 @@
 // ============================================================
-// ARCHIVO: hooks/useAnalisis.js
-// MODULO: Analisis
-// DESCRIPCION: Hook personalizado para encapsular las llamadas al endpoint
-//              de analisis y gestionar la persistencia del diagnostico.
-// SPRINT: 2
-// RF: RF-001, RF-002, RF-003
+// NOMBRE OBJETO: hooks/useAnalisis.js
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen), RF-02, RF-03
+// DESCRIPCION: Hook personalizado de React para encapsular las peticiones
+//              al endpoint de análisis (/api/analisis) y la gestión
+//              de retroalimentación (feedback) del diagnóstico.
 // ============================================================
 
 'use client'

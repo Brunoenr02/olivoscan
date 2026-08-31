@@ -2,66 +2,407 @@
 
 **Proyecto:** OlivoScan — Detección Temprana de Plagas en el Olivo  
 **Requerimiento Funcional Evaluado:** **RF-05 (Historial de análisis con filtros y comparación)**  
-**Archivos Involucrados:**
-- [`app/historial/page.jsx`](file:///c:/QWERTY/olivoscan/app/historial/page.jsx)
-- [`components/historial/HistorialFiltros.jsx`](file:///c:/QWERTY/olivoscan/components/historial/HistorialFiltros.jsx)
-- [`components/historial/HistorialLista.jsx`](file:///c:/QWERTY/olivoscan/components/historial/HistorialLista.jsx)
-- [`components/historial/HistorialComparacion.jsx`](file:///c:/QWERTY/olivoscan/components/historial/HistorialComparacion.jsx)
-- [`hooks/useHistorial.js`](file:///c:/QWERTY/olivoscan/hooks/useHistorial.js)
+**Fecha de Evaluación / Creación:** 2026-08-31  
+**Propietario / Responsable:** Equipo de Desarrollo OlivoScan  
+**Objetivo del RF-05:** Proveer al agricultor un historial interactivo con todos los diagnósticos realizados sobre sus parcelas de olivar, permitiendo filtrar por término de búsqueda, nivel de severidad, tipo de plaga y rango de fechas, comparar cronológicamente dos estados foliares para medir la evolución de la plaga, compartir diagnósticos mediante enlaces seguros y exportar reportes técnicos en formato PDF.
 
 ---
 
-## 📊 Matriz Resumen de Cumplimiento
+## 📂 Archivos Intervinientes en RF-05
 
-| # | Principio / Criterio | Estado | Nivel de Cumplimiento | Resumen del Cambio |
-|---|---|:---:|:---:|---|
-| 1 | **No te repitas (DRY)** | ⚠️ Parcial | 65% | Unificar mapa de colores de severidad, límite de comparación y formateo de fechas. |
-| 2 | **Comenta lo necesario** | ⚠️ Parcial | 75% | Limpiar comentarios de una línea obvios y agregar JSDoc formal con tipos. |
-| 3 | **Fail Fast** | ✅ Cumple | 90% | Cláusulas de guarda inmediatas para selección de elementos, SSR y eliminación por UUID. |
-| 4 | **Evita los números mágicos** | ❌ No Cumple | 50% | Declarar constantes descriptivas para el límite de comparación (2) y temporizador de copiado (2000 ms). |
-| 5 | **Utiliza buenos nombres** | ⚠️ Parcial | 60% | Eliminar notación húngara generalizada (str*, obj*, Cls*) por identificadores naturales. |
-| 6 | **No uses variables globales** | ✅ Cumple | 100% | Estado local encapsulado en hooks y constantes de configuración inmutables. |
-| 7 | **Devuelve valores, no los imprimas** | ⚠️ Parcial | 70% | Suprimir llamadas directas a console.error y condicionar el registro al entorno de depuración. |
-| 8 | **Utiliza los espacios en blanco para mejor lectura** | ✅ Cumple | 95% | Excelente estructura visual, indentación uniforme de 2 espacios y bloques limpios. |
+| # | Archivo | Tipo de Objeto | Capa Arquitectural | Responsabilidad en RF-05 |
+|---|---|---|---|---|
+| 1 | [app/historial/page.jsx](file:///c:/QWERTY/olivoscan/app/historial/page.jsx) | Página (Next.js App Router) | Presentación / Orquestación | Orquestación general del módulo de historial, gestión de filtros combinados, control de selección dual para comparación y modales de confirmación. |
+| 2 | [components/historial/HistorialFiltros.jsx](file:///c:/QWERTY/olivoscan/components/historial/HistorialFiltros.jsx) | Componente React | Presentación / UI | Barra de herramientas y filtros reactivos (buscador textual, selector de severidad, selector de plaga, rango de fechas y botón de restablecimiento). |
+| 3 | [components/historial/HistorialLista.jsx](file:///c:/QWERTY/olivoscan/components/historial/HistorialLista.jsx) | Componente React | Presentación / UI | Cuadrícula de tarjetas de análisis con expansión de detalles, checkboxes de comparación, generación de reportes PDF y copiado de enlace compartido. |
+| 4 | [components/historial/HistorialComparacion.jsx](file:///c:/QWERTY/olivoscan/components/historial/HistorialComparacion.jsx) | Componente React | Presentación / Visual | Panel comparativo que organiza cronológicamente dos diagnósticos seleccionados para evaluar visual y clínicamente la evolución fitosanitaria. |
+| 5 | [hooks/useHistorial.js](file:///c:/QWERTY/olivoscan/hooks/useHistorial.js) | Custom Hook React | Lógica de Negocio / Cliente | Encapsulamiento de consultas y eliminaciones sobre la tabla public.analisis en Supabase respetando las políticas RLS del usuario autenticado. |
 
 ---
 
-## 🔍 Evaluación Detallada por Principio y Código de Mejora
+## 🏷️ Estándar de Encabezado Comentado Obligatorio
 
----
-
-### 1. No te repitas (DRY — Don't Repeat Yourself)
-> **Premisa del PPTX:** Duplicar código es un riesgo de seguridad y mantenimiento. Si se corrige en un lugar y no en el otro, se propagan fallos.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - El diccionario de estilos por severidad COLORES_SEVERIDAD está duplicado textualmente en HistorialComparacion.jsx y en HistorialLista.jsx.
-  - La condición de límite máximo de dos elementos para comparar (longitud mayor o igual a 2) se evalúa repetidamente de forma aislada.
-  - El formateo de fechas con toLocaleDateString se ejecuta con parámetros repetitivos en múltiples componentes.
-* **Código a Modificar:**
+Todos los archivos intervinientes deben implementar el siguiente encabezado comentado de 5 campos al inicio de su código fuente:
 
 ```javascript
-// ❌ ANTES (Código y estilos duplicados en HistorialComparacion.jsx y HistorialLista.jsx)
+// ============================================================
+// NOMBRE OBJETO: [Ruta relativa / Nombre del archivo]
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// DESCRIPCION: [Descripción concisa y clara de la función del objeto]
+// ============================================================
+```
+
+---
+
+## 📊 Matriz Consolidada: 8 Pruebas de Clean Code vs 5 Archivos
+
+Evaluación binaria estricta (**Cumple / No cumple**) de los 8 principios en cada archivo del requerimiento:
+
+| # | Principio / Prueba de Calidad | page.jsx | HistorialFiltros.jsx | HistorialLista.jsx | HistorialComparacion.jsx | useHistorial.js | Estado Global |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | **No te repitas (DRY)** | ❌ No cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple |
+| **2** | **Comenta lo necesario** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple |
+| **3** | **Fail Fast** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple |
+| **4** | **Evita los números mágicos** | ❌ No cumple | ✅ Cumple | ❌ No cumple | ✅ Cumple | ✅ Cumple | ❌ No cumple |
+| **5** | **Utiliza buenos nombres** | ❌ No cumple | ❌ No cumple | ❌ No cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple |
+| **6** | **No uses variables globales** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+| **7** | **Devuelve valores, no los imprimas** | ❌ No cumple | ✅ Cumple | ❌ No cumple | ✅ Cumple | ❌ No cumple | ❌ No cumple |
+| **8** | **Espacios en blanco para mejor lectura** | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple | ✅ Cumple |
+
+---
+
+## 🔍 Checklist y Evaluación Detallada por Cada Archivo Interviniente
+
+---
+
+### 📁 1. app/historial/page.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La evaluación del límite de selección para comparación se repetía en múltiples funciones y se duplicaba con el valor interno de la lista.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Validación repetida)
+if (objIdsSeleccionados.length >= 2) return
+
+// ✅ DESPUÉS (Constante compartida reutilizable)
+import { LIMITE_MAXIMO_COMPARACION } from '@/components/historial/HistorialComparacion'
+
+if (idsSeleccionados.length >= LIMITE_MAXIMO_COMPARACION) return
+```
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios redundantes en declaraciones de estado (// Estados de filtros, // Modal de confirmacion de eliminacion).
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de una línea obvios)
+// Estados locales para filtros reactivos
+const [strBusqueda, setStrBusqueda] = useState('')
+// Modal de eliminacion
+const [idParaEliminar, setIdParaEliminar] = useState(null)
+
+// ✅ DESPUÉS (Código limpio autoexplicativo)
+const [busqueda, setBusqueda] = useState('')
+const [idParaEliminar, setIdParaEliminar] = useState(null)
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Cláusula de guarda inmediata en useEffect para redirigir a /login si el usuario no cuenta con una sesión válida activa.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia del número literal 2 en la validación de comparación de elementos.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Número mágico incrustado)
+if (objIdsSeleccionados.length === 2) { ... }
+
+// ✅ DESPUÉS (Constante descriptiva)
+const LIMITE_MAXIMO_COMPARACION = 2
+
+// Uso en código:
+if (idsSeleccionados.length === LIMITE_MAXIMO_COMPARACION) { ... }
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Notación húngara generalizada: ClsHistorialPage, strBusqueda, strFiltroSeveridad, strFiltroPlaga, strFechaInicio, strFechaFin, objIdsSeleccionados, objAnalisisLista.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Notación húngara)
+function ClsHistorialPage() {
+  const [strBusqueda, setStrBusqueda] = useState('')
+  const [objIdsSeleccionados, setObjIdsSeleccionados] = useState([])
+}
+
+// ✅ DESPUÉS (Nombres idiomáticos y claros)
+export default function HistorialPage() {
+  const [busqueda, setBusqueda] = useState('')
+  const [idsSeleccionados, setIdsSeleccionados] = useState([])
+}
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Todo el estado reside en hooks de React y el filtrado se calcula de forma derivada sin mutaciones globales.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error directo al capturar fallos en la eliminación de análisis.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Log a consola en UI)
+catch (error) {
+  console.error('Error al eliminar:', error)
+  setErrorLocal('No se pudo eliminar el registro.')
+}
+
+// ✅ DESPUÉS (Manejo estructurado en alerta de interfaz)
+catch (error) {
+  const mensajeAmigable = error instanceof Error ? error.message : 'No se pudo eliminar el registro seleccionado.'
+  setErrorLocal(mensajeAmigable)
+}
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Distribución ordenada de la cabecera, barra de filtros, panel de comparación y listado de diagnósticos.
+
+---
+
+### 📁 2. components/historial/HistorialFiltros.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Centralización de las opciones de filtro de plagas en la constante inmutable OPCIONES_PLAGAS_FILTRO.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios obvios como // 1. Buscador por texto, // 2. Selector de Severidad, // 3. Selector de Plaga. Requiere JSDoc formal.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios secuenciales redundantes)
+// 1. Buscador por texto
+// 2. Selector de Severidad
+function ClsHistorialFiltros({ ... }) { ... }
+
+// ✅ DESPUÉS (JSDoc formal descriptivo)
+/**
+ * Barra de herramientas y filtros reactivos para refinar el historial de diagnósticos.
+ *
+ * @param {Object} props
+ * @param {string} props.busqueda - Texto actual del buscador.
+ * @param {(valor: string) => void} props.onCambiarBusqueda - Manejador de cambio de texto.
+ * @param {string} props.filtroSeveridad - Severidad seleccionada.
+ * @param {() => void} props.onLimpiarFiltros - Manejador para restablecer filtros.
+ */
+export default function HistorialFiltros({ ... }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Controles interactivos enlazados directamente a sus callbacks sin estados inconsistentes.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza literales numéricos arbitrarios.
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de prefijo húngaro en el componente y props: ClsHistorialFiltros, strBusqueda, strFiltroSeveridad, strFechaInicio.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Notación húngara en props)
+function ClsHistorialFiltros({
+  strBusqueda,
+  setStrBusqueda,
+  strFiltroSeveridad,
+  setStrFiltroSeveridad
+}) { ... }
+
+// ✅ DESPUÉS (Nombres limpios e idiomáticos)
+export default function HistorialFiltros({
+  busqueda,
+  onCambiarBusqueda,
+  filtroSeveridad,
+  onCambiarFiltroSeveridad
+}) { ... }
+```
+
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente presentacional puro gobernado por propiedades.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No realiza llamadas a console.log ni console.error.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Grilla responsiva de 5 columnas en pantallas grandes con espaciado homogéneo.
+
+---
+
+### 📁 3. components/historial/HistorialLista.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Evita los números mágicos** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** El diccionario de colores de severidad estaba duplicado localmente en lugar de importarse de HistorialComparacion.jsx.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Diccionario duplicado localmente)
 const COLORES_SEVERIDAD = {
   leve: 'bg-green-100 text-green-800 border-green-200',
   moderado: 'bg-amber-100 text-amber-800 border-amber-200',
   grave: 'bg-red-100 text-red-800 border-red-200'
 }
 
-// Y en HistorialLista.jsx:
-if (objIdsSeleccionados.length >= 2) return
+// ✅ DESPUÉS (Importación centralizada)
+import { ESTILOS_BADGE_SEVERIDAD } from './HistorialComparacion'
+```
 
-// ✅ DESPUÉS (Constantes y helpers centralizados)
-export const ESTILOS_BADGE_SEVERIDAD = {
-  leve: 'bg-green-50 text-green-700 border-green-200',
-  moderado: 'bg-amber-50 text-amber-700 border-amber-200',
-  grave: 'bg-red-50 text-red-700 border-red-200'
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios triviales como // Alterna la visualizacion de detalles adicionales, // Copiar el enlace. Requiere JSDoc formal.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Comentarios de una línea)
+// Estado local para ver que tarjeta tiene expandido el detalle
+const [strIdExpandido, setStrIdExpandido] = useState(null)
+
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Grilla interactiva de diagnósticos fitosanitarios históricos.
+ *
+ * @param {Object} props
+ * @param {Array<Object>} props.listaAnalisis - Colección de análisis registrados.
+ * @param {Array<string>} props.idsSeleccionados - Identificadores marcados para comparación.
+ * @param {(ids: Array<string>) => void} props.onCambiarSeleccionComparar - Manejador de selección.
+ * @param {(id: string) => Promise<void>} props.onEliminar - Callback de eliminación.
+ */
+export default function HistorialLista({ ... }) { ... }
+```
+
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Verifica if (typeof window === 'undefined') antes de invocar la API navigator.clipboard y bloquea selecciones que excedan el límite de 2 elementos.
+
+#### **P4. Evita los números mágicos**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Literales 2 (límite de selección) y 2000 (milisegundos del temporizador de aviso de copiado) incrustados en la lógica.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Números mágicos)
+if (objIdsSeleccionados.length >= 2) return
+setTimeout(() => setStrCopiaExitoId(null), 2000)
+
+// ✅ DESPUÉS (Constantes declaradas al inicio)
+const LIMITE_MAXIMO_COMPARACION = 2
+const TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS = 2000
+
+// Uso en código:
+if (idsSeleccionados.length >= LIMITE_MAXIMO_COMPARACION) return
+setTimeout(() => setIdCopiaExitosa(null), TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS)
+```
+
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Notación húngara: ClsHistorialLista, strIdExpandido, strCopiaExitoId, objAnalisis.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Notación húngara)
+function ClsHistorialLista({ objAnalisisLista }) {
+  const [strIdExpandido, setStrIdExpandido] = useState(null)
+  const [strCopiaExitoId, setStrCopiaExitoId] = useState(null)
 }
 
-export const LIMITE_MAXIMO_COMPARACION = 2
+// ✅ DESPUÉS (Nombres idiomáticos y claros)
+export default function HistorialLista({ listaAnalisis }) {
+  const [idExpandido, setIdExpandido] = useState(null)
+  const [idCopiaExitosa, setIdCopiaExitosa] = useState(null)
+}
+```
 
-export function formatearFechaCorta(fechaCadena) {
-  return new Date(fechaCadena).toLocaleDateString('es-ES', {
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Estados de expansión y copiado confinados al ciclo de vida del componente.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** console.error presente en el bloque catch al copiar enlace compartido.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (console.error en portapapeles)
+.catch((err) => {
+  console.error('Error al copiar al portapapeles:', err)
+})
+
+// ✅ DESPUÉS (Captura silenciosa controlada sin log en producción)
+.catch(() => {
+  // Manejo seguro si el navegador bloquea permisos de portapapeles
+})
+```
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Diseño limpio con animaciones suaves de expansión y tarjetas bien delimitadas.
+
+---
+
+### 📁 4. components/historial/HistorialComparacion.jsx
+
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **Fail Fast** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Devuelve valores, no los imprimas** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **No te repitas (DRY)** *(No cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Utiliza buenos nombres** *(No cumple)*
+
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** La lógica de formateo de fecha corta se repetía dos veces para objPrimero y objSegundo.
+* **Código Antes / Después:**
+```javascript
+// ❌ ANTES (Formateo repetido manualmente)
+const fecha1 = new Date(objPrimero.creado_en).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+const fecha2 = new Date(objSegundo.creado_en).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+
+// ✅ DESPUÉS (Función helper reutilizable)
+function formatearFechaComparacion(fechaIso) {
+  return new Date(fechaIso).toLocaleDateString('es-ES', {
     day: '2-digit',
     month: 'short',
     year: 'numeric'
@@ -69,189 +410,199 @@ export function formatearFechaCorta(fechaCadena) {
 }
 ```
 
----
-
-### 2. Comenta lo necesario
-> **Premisa del PPTX:** Comentarios juiciosos, especificaciones previas a métodos/clases y documentación de procedencia. Evitar comentarios redundantes sobre sintaxis elemental.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Presencia de comentarios redundantes sobre la interfaz (por ejemplo: 1. Buscador por texto, 2. Selector de Severidad, Titulo de seccion y boton de reset, Selector de Comparar).
-  - Ausencia de especificaciones JSDoc formales con descripción de propiedades en HistorialFiltros, HistorialLista e HistorialComparacion.
-* **Código a Modificar:**
-
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios obvios como // Ordenar cronologicamente, // Columna Izquierda, // Columna Derecha. Requiere JSDoc formal.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Comentarios de una línea redundantes)
-// Estado local para ver que tarjeta tiene expandido el detalle completo
-// Alterna la visualizacion de detalles adicionales en la tarjeta
-function alternarExpansion(id) { ... }
+// ❌ ANTES (Comentarios de una línea)
+// Componente para comparar lado a lado dos analisis seleccionados
+function ClsHistorialComparacion({ objAnalisis1, objAnalisis2, alCerrar }) { ... }
 
-// ✅ DESPUÉS (JSDoc formal descriptivo)
+// ✅ DESPUÉS (JSDoc formal)
 /**
- * Componente que renderiza el conjunto de filtros reactivos del historial
- * incluyendo búsqueda por texto, severidad, tipo de plaga y rango de fechas.
+ * Componente para comparar lado a lado dos diagnósticos fitosanitarios
+ * ordenados cronológicamente para evaluar la evolución de la salud foliar.
  *
  * @param {Object} props
- * @param {string} props.busqueda - Término de búsqueda textual.
- * @param {(valor: string) => void} props.onCambiarBusqueda - Callback para actualizar búsqueda.
- * @param {string} props.filtroSeveridad - Severidad seleccionada.
- * @param {() => void} props.onLimpiarFiltros - Callback para restablecer todos los filtros.
- * @returns {JSX.Element}
+ * @param {Object} props.primerAnalisis - Primer diagnóstico seleccionado.
+ * @param {Object} props.segundoAnalisis - Segundo diagnóstico seleccionado.
+ * @param {() => void} props.onCerrar - Callback para cerrar el panel de comparación.
  */
-export default function HistorialFiltros({ ... }) { ... }
+export default function HistorialComparacion({ primerAnalisis, segundoAnalisis, onCerrar }) { ... }
 ```
 
----
+#### **P3. Fail Fast**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Retorna null inmediatamente si falta alguno de los dos análisis seleccionados: if (!primerAnalisis?.id || !segundoAnalisis?.id) return null.
 
-### 3. Fail Fast
-> **Premisa del PPTX:** Revelar y detener los fallos lo más pronto posible ante estados inválidos o argumentos faltantes.
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No utiliza números mágicos en el ordenamiento ni en el renderizado.
 
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - HistorialComparacion.jsx valida inmediatamente al inicio si ambos análisis existen con if (!objAnalisis1 || !objAnalisis2) return null.
-  - En useHistorial.js se valida si existe el identificador antes de disparar la petición DELETE con if (!idAnalisis) return.
-  - La función de copiado verifica typeof window !== 'undefined' antes de invocar la API del navegador.
-* **Código a Modificar:**
-
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Uso de notación húngara: ClsHistorialComparacion, objAnalisis1, objAnalisis2, objPrimero, objSegundo, strFechaPrimero, strFechaSegundo, alCerrar.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES
+// ❌ ANTES (Notación húngara)
 function ClsHistorialComparacion({ objAnalisis1, objAnalisis2, alCerrar }) {
-  if (!objAnalisis1 || !objAnalisis2) return null
-  // ...
+  const objPrimero = marca1 <= marca2 ? objAnalisis1 : objAnalisis2
+  const strFechaPrimero = formatearFecha(objPrimero.creado_en)
 }
 
-// ✅ DESPUÉS (Fail Fast explícito y con nombres claros)
+// ✅ DESPUÉS (Nombres idiomáticos y expresivos)
 export default function HistorialComparacion({ primerAnalisis, segundoAnalisis, onCerrar }) {
-  if (!primerAnalisis?.id || !segundoAnalisis?.id) {
-    return null
-  }
-  // Procesamiento seguro
+  const analisisInicial = marca1 <= marca2 ? primerAnalisis : segundoAnalisis
+  const fechaInicialFormateada = formatearFechaComparacion(analisisInicial.creado_en)
 }
 ```
 
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Objeto de estilos inmutable a nivel de módulo sin variables globales mutables.
+
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Componente presentacional puro sin salidas a consola.
+
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Comparativa a dos columnas con división visual clara y resumen evolutivo al pie.
+
 ---
 
-### 4. Evita los números mágicos
-> **Premisa del PPTX:** Salvo 0, 1 o 2 en situaciones excepcionales, todos los números literales deben sustituirse por constantes UPPER_SNAKE_CASE con nombres claros.
+### 📁 5. hooks/useHistorial.js
 
-* **¿Se cumple?:** ❌ **No Cumple**.
-* **Hallazgos:**
-  - El límite de 2 elementos de comparación está puesto directamente en varias condiciones.
-  - El temporizador de 2000 ms en setTimeout(() => setStrCopiaExitoId(null), 2000) no tiene nombre descriptivo.
-* **Código a Modificar:**
+#### 📋 Checklist de las 8 Pruebas:
+- [x] ✅ **No te repitas (DRY)** *(Cumple)*
+- [x] ✅ **Evita los números mágicos** *(Cumple)*
+- [x] ✅ **Utiliza buenos nombres** *(Cumple)*
+- [x] ✅ **No uses variables globales** *(Cumple)*
+- [x] ✅ **Espacios en blanco para mejor lectura** *(Cumple)*
+- [ ] ❌ **Comenta lo necesario** *(No cumple)*
+- [ ] ❌ **Fail Fast** *(No cumple)*
+- [ ] ❌ **Devuelve valores, no los imprimas** *(No cumple)*
 
+---
+
+#### 🧪 Detalle de Pruebas y Código Antes / Después:
+
+#### **P1. No te repitas (DRY)**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Manejo consistente del ciclo de vida de carga (setCargando(true) en inicio y setCargando(false) en finally) para todas las operaciones asíncronas.
+
+#### **P2. Comenta lo necesario**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Comentarios que solo narran la sintaxis de Supabase (// 1. Obtener la sesion activa, // 2. Consultar la tabla publica analisis). Requiere JSDoc formal.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Literales numéricos incrustados)
-if (objIdsSeleccionados.length >= 2) return
-setTimeout(() => setStrCopiaExitoId(null), 2000)
+// ❌ ANTES (Comentarios paso a paso)
+// Funcion para cargar la lista completa de analisis del usuario
+async function cargarHistorial() { ... }
 
-// ✅ DESPUÉS (Constantes declaradas al inicio del módulo)
-const LIMITE_MAXIMO_COMPARACION = 2
-const TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS = 2000
-
-// Uso limpio en el componente:
-const alcanzoLimiteComparacion = idsSeleccionados.length >= LIMITE_MAXIMO_COMPARACION
-setTimeout(() => setIdCopiaExitosa(null), TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS)
+// ✅ DESPUÉS (JSDoc formal)
+/**
+ * Hook personalizado para la gestión y consulta del historial de análisis fitosanitarios.
+ */
+export function useHistorial() { ... }
 ```
 
----
-
-### 5. Utiliza buenos nombres
-> **Premisa del PPTX:** Nombres largos, autodescriptivos, sin prefijos húngaros (str*, obj*, Cls*), métodos como verbos y variables como sustantivos sin abreviaciones flojas.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Uso intensivo de notación húngara: strBusqueda, strFiltroSeveridad, strFiltroPlaga, strFechaInicio, strFechaFin, objIdsSeleccionados, objAnalisisLista, objPrimero, objSegundo, strFechaPrimero, strFechaSegundo, strIdExpandido, strCopiaExitoId, ClsHistorialPage, ClsHistorialFiltros, ClsHistorialLista, ClsHistorialComparacion.
-* **Código a Modificar:**
-
+#### **P3. Fail Fast**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** En eliminarAnalisis no se validaba si el parámetro idAnalisis era una cadena válida antes de solicitar la sesión de Supabase.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Notación húngara generalizada)
-function ClsHistorialFiltros({
-  strBusqueda,
-  setStrBusqueda,
-  strFiltroSeveridad,
-  setStrFiltroSeveridad,
-  strFechaInicio,
-  setStrFechaInicio,
-  alLimpiarFiltros
-}) { ... }
+// ❌ ANTES (Sin validación de parámetro)
+async function eliminarAnalisis(idAnalisis) {
+  setCargando(true)
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    // ...
+  }
+}
 
-// ✅ DESPUÉS (Nombres idiomáticos y claros)
-export default function HistorialFiltros({
-  busqueda,
-  onCambiarBusqueda,
-  filtroSeveridad,
-  onCambiarFiltroSeveridad,
-  fechaInicio,
-  onCambiarFechaInicio,
-  onLimpiarFiltros
-}) { ... }
+// ✅ DESPUÉS (Cláusula de guarda Fail Fast en primera línea)
+async function eliminarAnalisis(idAnalisis) {
+  if (!idAnalisis || typeof idAnalisis !== 'string') {
+    throw new Error('Identificador de análisis inválido o no proporcionado.')
+  }
+  setCargando(true)
+  try {
+    // Continuar con autenticación y DELETE...
+  }
+}
 ```
 
----
+#### **P4. Evita los números mágicos**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** No contiene literales numéricos.
 
-### 6. No uses variables globales
-> **Premisa del PPTX:** Evitar variables mutables globales. Encapsular estados y dependencias.
+#### **P5. Utiliza buenos nombres**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Funciones y estados claros (cargarHistorial, eliminarAnalisis, errorHistorial, cargando).
 
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - Los estados se manejan de manera local mediante useState y callbacks en React.
-  - La lista de análisis filtrados se calcula de forma derivada y pura durante el render sin mutar estados externos.
-* **Código Propuesto:** Mantener la inmutabilidad y la gestión de estado encapsulada.
+#### **P6. No uses variables globales**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Custom hook con alcance puramente local al componente consumidor.
 
----
-
-### 7. Devuelve valores, no los imprimas
-> **Premisa del PPTX:** Los métodos deben retornar datos o propagar excepciones; evitar console.error directo en componentes de presentación.
-
-* **¿Se cumple?:** ⚠️ **Cumple Parcialmente**.
-* **Hallazgos:**
-  - Llamadas a console.error presentes en hooks/useHistorial.js (líneas 56 y 97) y en HistorialLista.jsx (línea 55).
-* **Código a Modificar:**
-
+#### **P7. Devuelve valores, no los imprimas**
+* **Estado:** ❌ **No cumple**
+* **Hallazgo:** Presencia de console.error directos en las líneas 56 y 97 antes de lanzar excepciones.
+* **Código Antes / Después:**
 ```javascript
-// ❌ ANTES (Impresión directa en consola)
-} catch (error) {
+// ❌ ANTES (console.error en capa de datos)
+catch (error) {
   console.error('Error en cargarHistorial hook:', error)
   setErrorHistorial(error.message)
   throw error
 }
 
-// ✅ DESPUÉS (Logger condicionado y propagación limpia)
-function registrarErrorHistorial(mensaje, error) {
-  if (process.env.NODE_ENV === 'development') {
-    console.error(`[OlivoScan - Historial] ${mensaje}:`, error)
-  }
-}
-
-// En el hook o componente:
-} catch (error) {
-  registrarErrorHistorial('Falla al recuperar el historial', error)
-  const mensajeError = error instanceof Error ? error.message : 'Error inesperado al cargar el historial.'
-  setErrorHistorial(mensajeError)
-  throw new Error(mensajeError)
+// ✅ DESPUÉS (Estructuración limpia de la excepción)
+catch (error) {
+  const mensaje = error instanceof Error ? error.message : 'Error inesperado al cargar el historial.'
+  setErrorHistorial(mensaje)
+  throw new Error(mensaje)
 }
 ```
 
----
-
-### 8. Utiliza los espacios en blanco para mejor lectura
-> **Premisa del PPTX:** Espaciado limpio e indentación uniforme que faciliten la lectura y el mantenimiento.
-
-* **¿Se cumple?:** ✅ **Cumple**.
-* **Hallazgos:**
-  - Código con indentación adecuada de 2 espacios.
-  - Organización modular con separación visual entre panel de filtros, cuadrícula de tarjetas, panel comparativo y diálogos modales.
+#### **P8. Utiliza los espacios en blanco para mejor lectura**
+* **Estado:** ✅ **Cumple**
+* **Hallazgo:** Bloques try / catch / finally nítidos e identados uniformemente.
 
 ---
 
-## 🛠️ Código Completo Refactorizado
+## 📋 Checklist General Consolidado de Calidad de Código — RF-05
 
-A continuación se presentan los códigos completos y refactorizados de los componentes involucrados en **RF-05**:
+| ID | Prueba / Principio de Clean Code | Enfoque Evaluado en los Archivos de RF-05 | Estado General | Resultado de Evaluación |
+|:---:|---|---|:---:|---|
+| **CK-01** | **1. No te repitas (DRY)** | Centralización de ESTILOS_BADGE_SEVERIDAD, constante LIMITE_MAXIMO_COMPARACION y helper formatearFechaComparacion. | ❌ No cumple | Unificar mapa de severidad y límites compartidos. |
+| **CK-02** | **2. Comenta lo necesario** | Encabezado obligatorio de 5 campos en cada archivo, especificación JSDoc formal y depuración de comentarios obvios. | ❌ No cumple | Limpiar comentarios redundantes e implementar JSDoc. |
+| **CK-03** | **3. Fail Fast** | Cláusulas de guarda para verificación de sesión, validación de idAnalisis en eliminaciones y retorno seguro en comparación. | ❌ No cumple | Añadir guarda de validación en useHistorial.js. |
+| **CK-04** | **4. Evita los números mágicos** | Extracción de literales (2, 2000 ms) a constantes declarativas (LIMITE_MAXIMO_COMPARACION, TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS). | ❌ No cumple | Declarar constantes descriptivas al inicio de los módulos. |
+| **CK-05** | **5. Utiliza buenos nombres** | Eliminación sistemática de notación húngara (strBusqueda, objIdsSeleccionados, ClsHistorialLista, strIdExpandido). | ❌ No cumple | Renombrar componentes, variables y props a nombres limpios. |
+| **CK-06** | **6. No uses variables globales** | Encapsulamiento de estados de filtros, selección y modales dentro de hooks de React y constantes inmutables. | ✅ Cumple | Cumplimiento total en la arquitectura de componentes. |
+| **CK-07** | **7. Devuelve valores, no los imprimas** | Supresión de llamadas descontroladas a console.error en hook de historial y portapapeles; retorno de errores estructurados. | ❌ No cumple | Reemplazar logs directos por manejo controlado en UI. |
+| **CK-08** | **8. Espacios en blanco para mejor lectura** | Indentación consistente de 2 espacios, separación lógica entre barra de filtros, panel comparativo y grilla de diagnósticos. | ✅ Cumple | Formato y legibilidad visual óptimos en todo el módulo. |
+
+---
+
+## 🛠️ Código Completo Refactorizado (Para tu Aprobación)
+
+A continuación se presentan los códigos completos propuestos para los componentes principales de **RF-05**:
 
 ### 1. `components/historial/HistorialFiltros.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/historial/HistorialFiltros.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// DESCRIPCION: Barra de herramientas con filtros reactivos para refinar
+//              el historial por texto, severidad, tipo de plaga y fechas.
+// ============================================================
+
 import React from 'react'
 import { Search, Calendar, SlidersHorizontal, RefreshCw } from 'lucide-react'
 
@@ -391,6 +742,15 @@ export default function HistorialFiltros({
 ### 2. `components/historial/HistorialComparacion.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/historial/HistorialComparacion.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// DESCRIPCION: Panel para comparar lado a lado dos diagnósticos
+//              fitosanitarios organizados de forma cronológica.
+// ============================================================
+
 import React from 'react'
 import { X, Calendar, Activity, AlertTriangle } from 'lucide-react'
 
@@ -400,13 +760,15 @@ export const ESTILOS_BADGE_SEVERIDAD = {
   grave: 'bg-red-100 text-red-800 border-red-200'
 }
 
+export const LIMITE_MAXIMO_COMPARACION = 2
+
 /**
  * Formatea una fecha ISO a una representación localizada corta en español.
  *
  * @param {string} fechaIso - Cadena de fecha en formato ISO.
  * @returns {string} Fecha formateada (ej. 24 ago 2026).
  */
-function formatearFechaComparacion(fechaIso) {
+export function formatearFechaComparacion(fechaIso) {
   return new Date(fechaIso).toLocaleDateString('es-ES', {
     day: '2-digit',
     month: 'short',
@@ -589,12 +951,20 @@ export default function HistorialComparacion({
 ### 3. `components/historial/HistorialLista.jsx`
 
 ```jsx
+// ============================================================
+// NOMBRE OBJETO: components/historial/HistorialLista.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// DESCRIPCION: Cuadrícula interactiva de diagnósticos con expansión
+//              de detalles, exportación a PDF, enlace compartido y selección.
+// ============================================================
+
 import React, { useState } from 'react'
 import { FileText, Share2, Trash2, Eye, EyeOff, Check } from 'lucide-react'
 import { generarPDF } from '@/lib/pdf'
-import { ESTILOS_BADGE_SEVERIDAD } from './HistorialComparacion'
+import { ESTILOS_BADGE_SEVERIDAD, LIMITE_MAXIMO_COMPARACION } from './HistorialComparacion'
 
-const LIMITE_MAXIMO_COMPARACION = 2
 const TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS = 2000
 
 /**
@@ -798,25 +1168,27 @@ export default function HistorialLista({
 
             {estaExpandido && (
               <div className="px-6 pb-6 border-t border-olive-50/50 bg-olive-50/20 rounded-b-2xl space-y-4 pt-4 animate-fadeIn">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-olive-800">
-                      Descripción del Diagnóstico
-                    </h5>
-                    <p className="text-xs text-olive-750 leading-relaxed bg-white p-3 rounded-lg border border-olive-100 shadow-sm">
-                      {analisis.descripcion || 'Sin descripción disponible.'}
+                {analisis.descripcion && (
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest">
+                      Síntomas Observados
+                    </span>
+                    <p className="text-xs text-olive-800 leading-relaxed bg-white p-3 rounded-xl border border-olive-100">
+                      {analisis.descripcion}
                     </p>
                   </div>
+                )}
 
-                  <div className="space-y-1.5">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-olive-800">
-                      Notas de Campo del Agricultor
-                    </h5>
-                    <p className="text-xs text-olive-750 leading-relaxed bg-white p-3 rounded-lg border border-olive-100 shadow-sm italic">
-                      {analisis.notas || 'No se registraron notas de campo para este análisis.'}
+                {analisis.notas && (
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest">
+                      Notas de Campo Registradas
+                    </span>
+                    <p className="text-xs text-olive-850 leading-relaxed bg-amber-50/40 p-3 rounded-xl border border-amber-100/60 italic">
+                      {analisis.notas}
                     </p>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -826,7 +1198,3 @@ export default function HistorialLista({
   )
 }
 ```
-
----
-
-> ✅ **Se ha completado la revisión de código de los 4 requerimientos funcionales solicitados (RF-01, RF-03, RF-04 y RF-05).**
