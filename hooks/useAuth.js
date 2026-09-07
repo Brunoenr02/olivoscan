@@ -158,10 +158,16 @@ export function AuthProvider({ children }) {
     setCargando(true)
     setErrorAuth(null)
     try {
+      // Redirigir dinamicamente a la URL de origen activa (sea Vercel produccion o rama desarrollo)
+      const urlRedireccion = typeof window !== 'undefined'
+        ? `${window.location.origin}/login`
+        : undefined
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password: contrasena,
         options: {
+          emailRedirectTo: urlRedireccion,
           data: {
             nombre,
             zona_geografica: zonaGeografica,
