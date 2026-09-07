@@ -37,14 +37,23 @@ export async function POST(request) {
 
     // Controlar errores devueltos por Supabase
     if (error) {
-      if (error.message.includes('already registered')) {
+      const errorMsgLower = (error.message || '').toLowerCase()
+      if (errorMsgLower.includes('already registered')) {
         return Response.json(
           { datos: null, error: 'El correo electronico ingresado ya se encuentra registrado.' },
           { status: 400 }
         )
       }
       return Response.json(
-        { datos: null, error: 'Ocurrio un problema al registrar la cuenta. Verifique los datos.' },
+        { datos: null, error: error.message || 'Ocurrio un problema al registrar la cuenta. Verifique los datos.' },
+        { status: 400 }
+      )
+    }
+
+    // Validar si el usuario ya existe (identities vacio por proteccion anti-enumeracion de Supabase)
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return Response.json(
+        { datos: null, error: 'El correo electronico ingresado ya se encuentra registrado.' },
         { status: 400 }
       )
     }

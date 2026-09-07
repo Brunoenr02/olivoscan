@@ -127,11 +127,20 @@ export function AuthProvider({ children }) {
       })
 
       if (error) {
+        const errorMsgLower = (error.message || '').toLowerCase()
+
+        // Detectar si el usuario no ha confirmado su correo electronico
+        if (errorMsgLower.includes('email not confirmed') || errorMsgLower.includes('email_not_confirmed')) {
+          throw new Error('Debes confirmar tu correo electronico antes de iniciar sesion. Por favor, revisa tu bandeja de entrada o tu carpeta de correo no deseado (spam).')
+        }
+
         // Traducir codigos de error comunes de Supabase a mensajes amigables
-        if (error.status === 400) {
+        if (error.status === 400 || errorMsgLower.includes('invalid login credentials')) {
           throw new Error('Credenciales incorrectas. Verifique su correo o contrasena.')
+        } else if (errorMsgLower.includes('failed to fetch') || errorMsgLower.includes('network')) {
+          throw new Error('No se pudo conectar con el servidor de autenticacion. Verifique su conexion a internet o la configuracion de Supabase.')
         } else {
-          throw new Error('No se pudo iniciar sesion. Intente nuevamente mas tarde.')
+          throw new Error(error.message || 'No se pudo iniciar sesion. Intente nuevamente mas tarde.')
         }
       }
       return data
@@ -161,12 +170,27 @@ export function AuthProvider({ children }) {
       })
 
       if (error) {
-        if (error.message.includes('already registered')) {
+        const errorMsgLower = (error.message || '').toLowerCase()
+        if (errorMsgLower.includes('already registered')) {
           throw new Error('El correo electronico ya esta registrado.')
+        } else if (errorMsgLower.includes('password should be') || errorMsgLower.includes('weak password')) {
+          throw new Error('La contrasena no cumple con los requisitos minimos de seguridad (debe tener al menos 6 caracteres).')
+        } else if (errorMsgLower.includes('rate limit') || errorMsgLower.includes('over_email_send_rate_limit')) {
+          throw new Error('Se ha superado el limite de envio de correos. Por favor espere unos minutos antes de intentar de nuevo.')
+        } else if (errorMsgLower.includes('failed to fetch') || errorMsgLower.includes('network')) {
+          throw new Error('No se pudo conectar con el servidor de Supabase. Verifique las variables de entorno NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en su archivo .env.local.')
         } else {
-          throw new Error('No se pudo completar el registro. Intente de nuevo.')
+          // Mostrar el error real devuelto por Supabase para diagnostico preciso
+          throw new Error(error.message || 'No se pudo completar el registro. Intente de nuevo.')
         }
       }
+
+      // Validacion de seguridad de Supabase: si el usuario ya existe y las confirmaciones estan activas,
+      // identities viene como arreglo vacio [] en vez de retornar un error explícito.
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        throw new Error('El correo electronico ya se encuentra registrado. Si no recuerda su contrasena, use la opcion de recuperarla.')
+      }
+
       return data
     } catch (error) {
       console.error('Error al registrar usuario:', error)

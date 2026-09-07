@@ -32,6 +32,7 @@ function ClsLoginPageContent() {
   // Estados locales para la visualización de mensajes
   const [mensajeError, setMensajeError] = useState(null)
   const [mensajeExito, setMensajeExito] = useState(null)
+  const [mensajeConfirmacion, setMensajeConfirmacion] = useState(null)
   const [estaCargando, setEstaCargando] = useState(false)
 
   // Redireccionar al dashboard si el usuario ya esta autenticado
@@ -59,6 +60,7 @@ function ClsLoginPageContent() {
     setPestanaActiva(nuevaPestana)
     setMensajeError(null)
     setMensajeExito(null)
+    setMensajeConfirmacion(null)
     // Limpiar campos para evitar mezclar informacion
     setContrasena('')
   }
@@ -68,6 +70,7 @@ function ClsLoginPageContent() {
     evento.preventDefault()
     setMensajeError(null)
     setMensajeExito(null)
+    setMensajeConfirmacion(null)
 
     if (!email || !contrasena) {
       setMensajeError('Por favor complete todos los campos.')
@@ -90,6 +93,7 @@ function ClsLoginPageContent() {
     evento.preventDefault()
     setMensajeError(null)
     setMensajeExito(null)
+    setMensajeConfirmacion(null)
 
     if (!nombre || !email || !contrasena) {
       setMensajeError('El nombre, correo y contrasena son obligatorios.')
@@ -103,10 +107,21 @@ function ClsLoginPageContent() {
 
     setEstaCargando(true)
     try {
-      await registrarse(email, contrasena, nombre, zonaGeografica)
-      setMensajeExito('Cuenta registrada con exito. Por favor inicie sesion.')
+      const data = await registrarse(email, contrasena, nombre, zonaGeografica)
+
+      // Si Supabase requiere confirmacion de email (data.session es null o no existe sesion inmediata)
+      if (!data?.session) {
+        setMensajeConfirmacion({
+          email: email,
+        })
+      } else {
+        setMensajeExito('Cuenta registrada con exito. Redirigiendo...')
+      }
+
+      // Pasar a la pestaña de login para que pueda ingresar tras confirmar su correo
       setPestanaActiva('login')
-      // Limpiar campos tras registro exitoso
+      // Limpiar campos sensibles pero mantener el email pre-completado en el login
+      setContrasena('')
       setNombre('')
       setZonaGeografica('')
     } catch (error) {
@@ -121,6 +136,7 @@ function ClsLoginPageContent() {
     evento.preventDefault()
     setMensajeError(null)
     setMensajeExito(null)
+    setMensajeConfirmacion(null)
 
     if (!email) {
       setMensajeError('Por favor ingrese su correo electronico.')
@@ -162,15 +178,30 @@ function ClsLoginPageContent() {
         {/* Mensajes de Alerta y Notificaciones */}
         {mensajeError && (
           <div className="flex items-start gap-2.5 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
-            <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
-            <p>{mensajeError}</p>
+            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+            <p className="leading-snug">{mensajeError}</p>
           </div>
         )}
 
-        {mensajeExito && (
+        {mensajeConfirmacion && (
+          <div className="p-4 rounded-xl bg-amber-50/90 border border-amber-300/80 text-amber-950 text-sm space-y-2 shadow-xs">
+            <div className="flex items-center gap-2 font-semibold text-amber-900">
+              <Mail className="w-5 h-5 text-amber-700 shrink-0" />
+              <span>¡Registro exitoso! Confirma tu correo</span>
+            </div>
+            <p className="text-xs text-amber-900 leading-relaxed">
+              Hemos enviado un enlace de confirmación a <strong className="font-semibold underline decoration-amber-400">{mensajeConfirmacion.email}</strong>. Por favor, ingresa a tu bandeja de entrada y confirma tu cuenta antes de iniciar sesión.
+            </p>
+            <p className="text-[11px] text-amber-700 bg-amber-100/70 px-2.5 py-1.5 rounded-md">
+              💡 <strong>Importante:</strong> Si no encuentras el mensaje en unos minutos, revisa tu carpeta de <strong>correo no deseado (spam)</strong>.
+            </p>
+          </div>
+        )}
+
+        {mensajeExito && !mensajeConfirmacion && (
           <div className="flex items-start gap-2.5 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">
-            <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
-            <p>{mensajeExito}</p>
+            <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+            <p className="leading-snug">{mensajeExito}</p>
           </div>
         )}
 
