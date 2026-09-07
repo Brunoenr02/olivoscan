@@ -109,18 +109,19 @@ function ClsLoginPageContent() {
     try {
       const data = await registrarse(email, contrasena, nombre, zonaGeografica)
 
-      // Si Supabase requiere confirmacion de email (data.session es null o no existe sesion inmediata)
-      if (!data?.session) {
+      // Si Supabase devuelve sesión activa (confirmación de email desactivada)
+      if (data?.session) {
+        setMensajeExito('¡Cuenta registrada con éxito! Ingresando a la plataforma...')
+        router.push('/dashboard')
+      } else {
+        // Si Supabase requiere confirmación de email (data.session es null)
         setMensajeConfirmacion({
           email: email,
         })
-      } else {
-        setMensajeExito('Cuenta registrada con exito. Redirigiendo...')
+        setPestanaActiva('login')
       }
 
-      // Pasar a la pestaña de login para que pueda ingresar tras confirmar su correo
-      setPestanaActiva('login')
-      // Limpiar campos sensibles pero mantener el email pre-completado en el login
+      // Limpiar campos del formulario
       setContrasena('')
       setNombre('')
       setZonaGeografica('')
