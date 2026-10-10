@@ -1,0 +1,20 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU18-03)
+CASO DE USO: UC-18 Recibir alertas estacionales (RF-007)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e tests/e2e/CP-CU18-03_visualizacion_alertas.spec.js
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU18-03_visualizacion_alertas.spec.js
+
+Running 2 tests using 2 workers
+
+  ✓ 1 [Desktop Chrome] › tests/e2e/CP-CU18-03_visualizacion_alertas.spec.js:93:7 › CP-CU18-03: Visualización de alertas estacionales para el agricultor › Debe desplegar el panel de alerta estacional contextualizado y permitir navegar a la ficha técnica (2.9s)
+  ✓ 2 [Mobile Chrome]  › tests/e2e/CP-CU18-03_visualizacion_alertas.spec.js:93:7 › CP-CU18-03: Visualización de alertas estacionales para el agricultor › Debe desplegar el panel de alerta estacional contextualizado y permitir navegar a la ficha técnica (3.6s)
+
+  2 passed (7.1s)
+
+ESTADO FINAL: APROBADO (2/2 pruebas E2E multi-dispositivo exitosas - 100%)
+================================================================================

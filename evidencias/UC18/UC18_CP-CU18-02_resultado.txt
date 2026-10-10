@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE INTEGRACIÓN (CP-CU18-02)
+CASO DE USO: UC-18 Recibir alertas estacionales (RF-007)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:integration tests/integration/CP-CU18-02_integracion_alertas.test.js
+
+> olivoscan@0.1.0 test:integration
+> vitest run tests/integration/CP-CU18-02_integracion_alertas.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/integration/CP-CU18-02_integracion_alertas.test.js (6 tests) 11ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:27:10
+   Duration  1.26s (environment 68%, setup 17%, import 7%, transform 7%, tests 1%, worker 1%)
+
+ESTADO FINAL: APROBADO (6/6 pruebas de integración exitosas - 100%)
+================================================================================

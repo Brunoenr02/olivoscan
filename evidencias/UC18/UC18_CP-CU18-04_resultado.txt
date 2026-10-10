@@ -1,0 +1,36 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU18-04)
+CASO DE USO: UC-18 Recibir alertas estacionales (RF-007)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx vitest run tests/perf/CP-CU18-04_rendimiento_alertas.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/perf/CP-CU18-04_rendimiento_alertas.test.js (1 test) 7ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:33:29
+   Duration  1.35s (environment 68%, setup 18%, import 7%, transform 5%, worker 1%, tests 1%)
+
+================================================================================
+MÉTRICAS DE RENDIMIENTO Y PROCESAMIENTO DE ALERTAS (1,000 PERFILES SIMULADOS):
+- Total de perfiles de agricultores evaluados: 1,000 perfiles sintéticos
+- Diversidad geográfica: 6 zonas olivícolas (Tacna, Moquegua, Arequipa)
+- Mes biológico evaluado: Octubre
+- Tiempo total de procesamiento del lote: 1.27 ms (Umbral: < 1,000 ms) -> CUMPLIDO
+- Latencia promedio por evaluación de perfil: 0.001 ms (Umbral: < 2.0 ms) -> CUMPLIDO
+- Latencia mínima: 0.000 ms
+- Latencia máxima: 0.109 ms
+- Percentil 95 (P95): 0.002 ms (Umbral: < 5.0 ms) -> CUMPLIDO
+- Percentil 99 (P99): 0.006 ms -> CUMPLIDO
+- Throughput (Evaluaciones sostenidas): 787,402 perfiles/s
+- Total de alertas generadas: 4,000 alertas biológicas
+- Alertas duplicadas detectadas: 0 (Umbral: 0 duplicados) -> CUMPLIDO
+- Cobertura de perfiles con alertas válidas: 1,000 / 1,000 (100%) -> CUMPLIDO
+- Memoria heap final: 72.77 MB (Incremento: 1.92 MB, sin fugas de memoria) -> CUMPLIDO
+
+ESTADO FINAL: APROBADO (1,000 perfiles procesados sin duplicados ni retrasos)
+================================================================================

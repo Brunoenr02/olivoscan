@@ -1,0 +1,42 @@
+{
+  "casoPrueba": "CP-CU18-04",
+  "descripcion": "Evaluación de cálculo y consulta de alertas estacionales para 1,000 perfiles simulados",
+  "fechaEjecucion": "2026-10-10T03:33:30.916Z",
+  "parametros": {
+    "totalPerfilesEvaluados": 1000,
+    "mesEvaluado": "Octubre",
+    "catalogoPlagasTotal": 4,
+    "zonasGeograficasDiversas": 6,
+    "umbralTiempoTotalMaxMs": 1000,
+    "umbralLatenciaPromedioMaxMs": 2,
+    "umbralP95MaxMs": 5,
+    "umbralDuplicadosMax": 0
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 1.27,
+    "latenciaPromedioMs": 0.001,
+    "latenciaMinimaMs": 0,
+    "latenciaMaximaMs": 0.109,
+    "percentilP95Ms": 0.002,
+    "percentilP99Ms": 0.006,
+    "throughputPerfilesPorSegundo": 787402,
+    "memoriaHeapFinalMb": 72.77,
+    "incrementoMemoriaHeapMb": 1.92
+  },
+  "consistenciaYCalidad": {
+    "totalPerfilesProcesados": 1000,
+    "perfilesConAlertasValidas": 1000,
+    "totalAlertasGeneradas": 4000,
+    "duplicadosDetectados": 0,
+    "ausenciaDeDuplicadosCumplida": true,
+    "coberturaZonal100Porciento": true
+  },
+  "criterioAceptacion": {
+    "tiempoTotalCumplido": true,
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "sinDuplicadosCumplido": true,
+    "estabilidadMemoriaCumplida": true
+  },
+  "conclusion": "APROBADO"
+}
