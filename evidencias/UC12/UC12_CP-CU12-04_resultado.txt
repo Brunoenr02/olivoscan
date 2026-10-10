@@ -1,0 +1,26 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU12-04)
+CASO DE USO: UC-12 Consultar Historial (RF-005)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:perf
+
+> olivoscan@0.1.0 test:perf
+> playwright test tests/perf/CP-CU12-04_rendimiento_scroll.spec.js --project="Desktop Chrome" --reporter=list
+
+Running 1 test using 1 worker
+
+  ok 1 [Desktop Chrome] › tests/perf/CP-CU12-04_rendimiento_scroll.spec.js:15:7 › CP-CU12-04: Paginación y scroll con historial extenso (1,000 Registros) › Evaluar tiempos de renderizado, nodos DOM, memoria y estabilidad de scroll con 1,000 diagnósticos (6.2s)
+
+  1 passed (9.4s)
+
+MÉTRICAS MEDIDAS:
+- Registros evaluados: 1,000 diagnósticos
+- Tiempo de renderizado inicial: 2,654 ms (< 6,000 ms)
+- Tarjetas en el DOM: 1,000 elementos (45,287 nodos)
+- Memoria Heap utilizada: 82.4 MB
+- Prueba de scroll continuo: 2,875 ms sin congelamiento
+
+ESTADO FINAL: APROBADO (Rendimiento fluido con 1,000 registros)
+================================================================================

@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU12-01)
+CASO DE USO: UC-12 Consultar Historial (RF-005)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit
+
+> olivoscan@0.1.0 test:unit
+> vitest run tests/unit --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU12-01_filtrado_reactivo.test.jsx (15 tests) 229ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  20:43:31
+   Duration  1.81s (environment 54%, setup 15%, tests 14%, import 10%, transform 7%, worker 1%)
+
+ESTADO FINAL: APROBADO (15/15 pruebas unitarias exitosas - 100%)
+================================================================================

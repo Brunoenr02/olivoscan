@@ -1,0 +1,20 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU12-03)
+CASO DE USO: UC-12 Consultar Historial (RF-005)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU12-03_navegacion_historial.spec.js --reporter=list
+
+Running 2 tests using 2 workers
+
+  ok 2 [Desktop Chrome] › tests/e2e/CP-CU12-03_navegacion_historial.spec.js:75:7 › CP-CU12-03: Navegación, filtrado y apertura de registros históricos › Debe cargar el historial, aplicar filtros reactivos y abrir detalles (7.5s)
+  ok 1 [Mobile Chrome] › tests/e2e/CP-CU12-03_navegacion_historial.spec.js:75:7 › CP-CU12-03: Navegación, filtrado y apertura de registros históricos › Debe cargar el historial, aplicar filtros reactivos y abrir detalles (7.8s)
+
+  2 passed (11.3s)
+
+ESTADO FINAL: APROBADO (Desktop y Mobile Chrome validados exitosamente)
+================================================================================

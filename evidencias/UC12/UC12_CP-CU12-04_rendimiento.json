@@ -1,0 +1,23 @@
+{
+  "casoPrueba": "CP-CU12-04",
+  "descripcion": "Paginación y scroll con historial extenso (1,000 diagnósticos)",
+  "fechaEjecucion": "2026-10-10T01:45:00.381Z",
+  "datasetRegistros": 1000,
+  "metricas": {
+    "tiempoRenderizadoInicialMs": 2710,
+    "umbralTiempoEsperadoMs": 6000,
+    "cumpleTiempo": true,
+    "totalTarjetasRenderizadas": 1000,
+    "totalNodosDOM": 45287,
+    "memoriaHeapMb": 73.05,
+    "duracionPruebaScrollMs": 2959,
+    "metricasChromeDevTools": {
+      "Nodes": 166056,
+      "LayoutCount": 9,
+      "RecalcStyleCount": 14,
+      "TaskDuration": 4.009034,
+      "JSHeapUsedSize": 67106036
+    }
+  },
+  "conclusion": "APROBADO"
+}

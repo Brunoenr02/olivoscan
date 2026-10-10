@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE INTEGRACIÓN (CP-CU12-02)
+CASO DE USO: UC-12 Consultar Historial (RF-005)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:integration
+
+> olivoscan@0.1.0 test:integration
+> vitest run tests/integration --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/integration/CP-CU12-02_consulta_supabase.test.js (8 tests) 13ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  20:43:53
+   Duration  1.29s (environment 65%, setup 16%, import 10%, transform 7%, tests 1%, worker 1%)
+
+ESTADO FINAL: APROBADO (8/8 pruebas de integración exitosas - 100%)
+================================================================================
