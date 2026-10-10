@@ -1,0 +1,834 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 7774
+>>
+stream
+0.5670000000000001 w
+0 G
+0.25 0.38 0.07 rg
+0. 841.8899999999999864 595.2755905511811534 -85.0393700787401627 re
+f
+BT
+/F2 22 Tf
+25.2999999999999972 TL
+1. g
+42.5196850393700814 790.8663779527558972 Td
+(OlivoScan) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+1. g
+42.5196850393700814 771.0238582677164914 Td
+(Reporte Técnico de Diagnóstico Foliar) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+1. g
+396.8503937007874356 785.1970866141732586 Td
+(12 de septiembre de 2026 a las 05:00) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 722.8348818897637784 Td
+(Datos de la Evaluación) Tj
+ET
+0.82 0.86 0.8 RG
+42.5196850393700814 708.6616535433070112 m
+552.7559055118110791 708.6616535433070112 l
+S
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 688.819133858267719 Td
+(Propietario / Técnico:) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+147.4015748031496287 688.819133858267719 Td
+(Ing. Augusto Rivera) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+325.9842519685039974 688.819133858267719 Td
+(ID del Análisis:) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+402.5196850393701311 688.819133858267719 Td
+(ana-texto-largo-001) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 671.8112598425196893 Td
+(Modelo de IA:) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+113.3858267716535551 671.8112598425196893 Td
+(mock-v1) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+325.9842519685039974 671.8112598425196893 Td
+(Fecha Captura:) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.161 0.114 rg
+402.5196850393701311 671.8112598425196893 Td
+(12 de septiembre de 2026 a las 05:00) Tj
+ET
+q
+198.4251968503937178 0 0 198.4251968503937178 42.5196850393700814 439.3703149606298552 cm
+/I0 Do
+Q
+0.4 0.54 0.36 RG
+42.5196850393700814 637.7955118110236299 198.4251968503937178 -198.4251968503937178 re
+S
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.118 0.161 0.114 rg
+269.2913385826772128 620.7876377952754865 Td
+(Diagnóstico Detectado:) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.247 0.384 0.071 rg
+269.2913385826772128 600.9451181102361943 Td
+(Mosca del olivo) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.118 0.161 0.114 rg
+269.2913385826772128 564.0947244094487587 Td
+(Confianza del Diagnóstico:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.114 rg
+399.6850393700787549 564.0947244094487587 Td
+(95.8%) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.118 0.161 0.114 rg
+269.2913385826772128 544.2522047244094665 Td
+(Nivel de Severidad:) Tj
+ET
+0.94 0.27 0.27 rg
+365.6692913385826955 555.5907874015747439 68.031496062992133 -15.5905511811023629 re
+f
+BT
+/F2 8.5 Tf
+9.7749999999999986 TL
+1. g
+386.9291338582677326 544.2522047244094665 Td
+(GRAVE) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.118 0.161 0.114 rg
+269.2913385826772128 513.0711023622046696 Td
+(Descripción de la Afección:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+269.2913385826772128 498.8978740157479592 Td
+(Puntuaciones en la epidermis del fruto y necrosis foliar leve.) Tj
+ET
+0.96 0.96 0.95 rg
+42.5196850393700814 416.69314960629913 510.2362204724410049 -56.6929133858267775 re
+f
+0.82 0.86 0.8 RG
+42.5196850393700814 416.69314960629913 510.2362204724410049 -56.6929133858267775 re
+S
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.247 0.384 0.071 rg
+51.0236220472441033 399.6852755905511003 Td
+(Notas de Campo:) Tj
+ET
+BT
+/F3 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+51.0236220472441033 382.6774015748030706 Td
+(Sector A, fila 3. Monitoreo posterior a cosecha temprana.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.247 0.384 0.071 rg
+42.5196850393700814 342.9923622047243725 Td
+(Recomendaciones de Tratamiento Generadas por IA) Tj
+ET
+0.25 0.38 0.07 RG
+42.5196850393700814 331.6537795275589815 m
+552.7559055118110791 331.6537795275589815 l
+S
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 311.8112598425195756 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 296.220708661417234 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 280.6301574803148924 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 265.0396062992125508 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 249.4490551181102092 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 233.8585039370077538 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 218.2679527559054122 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 202.6774015748030706 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 187.086850393700729 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 171.4962992125983874 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 155.9057480314959321 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 140.3151968503935905 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 124.7246456692912489 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 109.1340944881889072 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 93.5435433070865656 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 77.9529921259841103 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 62.3624409448817687 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+0.9 G
+42.5196850393700814 28.3466929133857164 m
+552.7559055118110791 28.3466929133857164 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.549 g
+42.5196850393700814 17.0081102362203183 Td
+(OlivoScan - Detección temprana de plagas. Este reporte es meramente informativo y de soporte para la toma de decisiones agrónomas.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.549 g
+510.2362204724410049 17.0081102362203183 Td
+(Página 1 de 2) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 6535
+>>
+stream
+0.5670000000000001 w
+0.25 0.38 0.07 RG
+0.25 0.38 0.07 rg
+0. 841.8899999999999864 595.2755905511811534 -42.5196850393700814 re
+f
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+1. g
+42.5196850393700814 813.5435433070865656 Td
+(OlivoScan — Continuación Recomendaciones) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 771.0238582677164914 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 755.4333070866141497 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 739.8427559055118081 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 724.2522047244094665 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 708.6616535433070112 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 693.0711023622046696 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 677.480551181102328 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 661.8899999999999864 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 646.2994488188976447 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 630.7088976377951894 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 615.1183464566928478 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 599.5277952755905062 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 583.9372440944881646 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 568.346692913385823 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 552.7561417322833677 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 537.1655905511811397 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 521.5750393700786844 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 505.9844881889763428 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 490.3939370078739444 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 474.8033858267716028 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 459.2128346456692611 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 443.6222834645668627 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 428.0317322834645211 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 412.4411811023621226 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 396.850629921259781 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 381.2600787401574394 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 365.6695275590550409 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.118 0.161 0.114 rg
+42.5196850393700814 350.0789763779526993 Td
+(Párrafo técnico detallado con indicaciones para el agricultor sobre el manejo agronómico del olivar.) Tj
+ET
+0.9 G
+42.5196850393700814 28.3466929133857164 m
+552.7559055118110791 28.3466929133857164 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.549 g
+42.5196850393700814 17.0081102362203183 Td
+(OlivoScan - Detección temprana de plagas. Este reporte es meramente informativo y de soporte para la toma de decisiones agrónomas.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.549 g
+510.2362204724410049 17.0081102362203183 Td
+(Página 2 de 2) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /XObject
+/Subtype /Image
+/Width 1
+/Height 1
+/ColorSpace /DeviceRGB
+/BitsPerComponent 8
+/SMask 22 0 R
+/Length 3
+>>
+stream
+ ÿ 
+endstream
+endobj
+22 0 obj
+<<
+/Type /XObject
+/Subtype /Image
+/Width 1
+/Height 1
+/ColorSpace /DeviceGray
+/BitsPerComponent 8
+/DecodeParms <</Predictor null /Colors 1 /BitsPerComponent 8 /Columns 1>>
+/Length 1
+>>
+stream
+
+endstream
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+/I0 21 0 R
+>>
+>>
+endobj
+23 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20261009205703-05'00')
+>>
+endobj
+24 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000014702 00000 n 
+0000016906 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000007978 00000 n 
+0000008115 00000 n 
+0000014765 00000 n 
+0000014890 00000 n 
+0000015020 00000 n 
+0000015153 00000 n 
+0000015291 00000 n 
+0000015415 00000 n 
+0000015544 00000 n 
+0000015676 00000 n 
+0000015812 00000 n 
+0000015940 00000 n 
+0000016067 00000 n 
+0000016196 00000 n 
+0000016329 00000 n 
+0000016431 00000 n 
+0000016527 00000 n 
+0000016687 00000 n 
+0000017167 00000 n 
+0000017253 00000 n 
+trailer
+<<
+/Size 25
+/Root 24 0 R
+/Info 23 0 R
+/ID [ <BED6C3844922B0CB43D8E089FCD6B170> <BED6C3844922B0CB43D8E089FCD6B170> ]
+>>
+startxref
+17357
+%%EOF

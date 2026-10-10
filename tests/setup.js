@@ -9,8 +9,8 @@ process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME = 'mock-cloudinary-cloud'
 process.env.CLOUDINARY_API_KEY = 'mock-api-key'
 process.env.CLOUDINARY_API_SECRET = 'mock-api-secret'
 
-// Mock de window.matchMedia si se necesita
 if (typeof window !== 'undefined') {
+  // Mock de window.matchMedia
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn().mockImplementation(query => ({
@@ -24,4 +24,33 @@ if (typeof window !== 'undefined') {
       dispatchEvent: vi.fn(),
     })),
   })
+
+  // Mock de Image para entornos jsdom
+  window.Image = class MockImage {
+    constructor() {
+      this.width = 100
+      this.height = 100
+    }
+    set src(url) {
+      setTimeout(() => {
+        if (url && (url.includes('error') || url.includes('invalida') || url.includes('inexistente'))) {
+          if (this.onerror) this.onerror(new Error('Image load failed'))
+        } else {
+          if (this.onload) this.onload()
+        }
+      }, 5)
+    }
+  }
+
+  // Mock de Canvas para renderizado de imágenes a base64
+  HTMLCanvasElement.prototype.getContext = function () {
+    return {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(),
+      putImageData: vi.fn(),
+    }
+  }
+  HTMLCanvasElement.prototype.toDataURL = function () {
+    return 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA='
+  }
 }

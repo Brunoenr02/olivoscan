@@ -1,0 +1,24 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU14-03)
+CASO DE USO: UC-14 Exportar reporte a PDF (RF-006)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e tests/e2e/CP-CU14-03_descarga_pdf.spec.js
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU14-03_descarga_pdf.spec.js --project="Desktop Chrome" --reporter=list
+
+Running 1 test using 1 worker
+
+  ok 1 [Desktop Chrome] › tests/e2e/CP-CU14-03_descarga_pdf.spec.js:77:7 › CP-CU14-03: Descarga E2E del reporte técnico en PDF › Debe pulsar el botón Exportar a PDF y descargar el reporte técnico generado (4.8s)
+
+  1 passed (8.1s)
+
+ARCHIVO DESCARGADO:
+- Nombre dinámico: olivoscan-reporte-ana-001.pdf
+- Ubicación de guardado: evidencias/UC14/olivoscan-reporte-descargado.pdf
+- Tamaño del archivo PDF: 5,668 bytes (legible y completo)
+
+ESTADO FINAL: APROBADO (Descarga de PDF verificada en navegador real)
+================================================================================

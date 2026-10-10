@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU14-01)
+CASO DE USO: UC-14 Exportar reporte a PDF (RF-006)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit tests/unit/CP-CU14-01_construccion_pdf.test.js
+
+> olivoscan@0.1.0 test:unit
+> vitest run tests/unit/CP-CU14-01_construccion_pdf.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU14-01_construccion_pdf.test.js (7 tests) 66ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:58:09
+   Duration  1.37s (environment 69%, setup 15%, tests 6%, transform 5%, import 4%, worker 1%)
+
+ESTADO FINAL: APROBADO (7/7 pruebas unitarias exitosas - 100%)
+================================================================================
