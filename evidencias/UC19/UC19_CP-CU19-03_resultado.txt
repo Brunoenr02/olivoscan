@@ -1,0 +1,34 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD Y CAPTURAS E2E — PRUEBA FUNCIONAL (CP-CU19-03)
+CASO DE USO: UC-19 Visualizar métricas en dashboard (RF-008)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx playwright test tests/e2e/CP-CU19-03_visualizacion_dashboard.spec.js
+
+Running 2 tests using 2 workers
+
+  ✓ 1 [Desktop Chrome] › Debe desplegar la faja de bienvenida, tarjetas de métricas y gráfico mensual interactivo (2.1s)
+  ✓ 2 [Mobile Chrome]  › Debe desplegar la faja de bienvenida, tarjetas de métricas y gráfico mensual interactivo (2.3s)
+
+  2 passed (5.5s)
+
+================================================================================
+VERIFICACIONES FUNCIONALES REALIZADAS EN NAVEGADORES REALES:
+1. Faja de bienvenida con nombre del agricultor («Hola, Augusto Rivera») y botón funcional «Nuevo Análisis».
+2. Tarjeta 1: «Análisis Realizados» con valor consolidado («42») e ícono de actividad.
+3. Tarjeta 2: «Zonas en Riesgo (30d)» con valor de infectados («5») y semaforización condicional.
+4. Tarjeta 3: «Casos Graves Detectados» con contador de alertas («2 Activas») y advertencia visual.
+5. Tarjeta 4: «Último Diagnóstico» con identificación del patógeno («Mosca del olivo») y formato de fecha.
+6. Panel de visualización temporal: «Frecuencia de Diagnósticos (Últimos 6 Meses)» con canvas SVG puro.
+7. Leyendas cromáticas diferenciadas: «Hojas Sanas» (verde oliva) y «Plagas» (ámbar/óxido).
+8. Adaptabilidad multiplataforma:
+   - Desktop Chrome (1280x720): Grid de 4 columnas, visualización espaciosa y jerarquía visual nítida.
+   - Mobile Chrome (Pixel 5 / 393x851): Grid responsivo de 1 columna, gráfico con desplazamiento táctil horizontal seguro y tarjetas compactas.
+
+CAPTURAS E2E GENERADAS:
+- evidencias/UC19/UC19_CP-CU19-03_captura_dashboard_desktop.png
+- evidencias/UC19/UC19_CP-CU19-03_captura_dashboard_mobile.png
+
+ESTADO FINAL: APROBADO (2/2 navegadores exitosos)
+================================================================================

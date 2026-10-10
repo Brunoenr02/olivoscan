@@ -1,0 +1,38 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU19-01)
+CASO DE USO: UC-19 Visualizar métricas en dashboard (RF-008)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx vitest run tests/unit/CP-CU19-01_calculo_metricas_dashboard.test.jsx --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU19-01_calculo_metricas_dashboard.test.jsx (7 tests) 74ms
+   ✓ 1. Debe calcular con exactitud total de análisis, distribución sana/plaga y porcentajes de afección (1ms)
+   ✓ 2. Debe computar alertas activas (severidad grave) y cultivos en riesgo en ventana temporal de 30 días (2ms)
+   ✓ 3. Debe ordenar jerárquicamente las plagas más frecuentes y calcular sus cuotas de incidencia (0ms)
+   ✓ 4. Debe renderizar las 4 tarjetas de indicadores clave en DashboardResumen con datos completos (45ms)
+   ✓ 5. Debe manejar resilientemente el estado vacío en DashboardResumen mostrando valores neutros (6ms)
+   ✓ 6. Debe renderizar el gráfico SVG interactivo de frecuencias con leyendas y ejes dinámicos (12ms)
+   ✓ 7. Debe inicializar una cuadrícula SVG de fallback segura si no existen datos mensuales (8ms)
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:52:37
+   Duration  1.37s (environment 62%, setup 15%, import 9%, tests 7%, transform 6%, worker 1%)
+
+================================================================================
+RESUMEN DE PRUEBA UNITARIA (CP-CU19-01):
+- Total de aserciones ejecutadas: 24 aserciones
+- Pruebas aprobadas: 7 / 7 (100% de éxito)
+- Pruebas fallidas: 0
+- Funciones evaluadas:
+  * Cálculo de agregados: totalAnalisis, alertasActivas, cultivosInfectados, último análisis
+  * Agrupación de series temporales de 6 meses (Hojas Sanas vs Plagas)
+  * Cálculo de porcentajes de afección y ordenamiento de ranking de plagas
+  * Componente DashboardResumen (renderizado de 4 tarjetas clave y estado vacío)
+  * Componente DashboardGrafico (renderizado de canvas SVG interactivo y fallback)
+
+ESTADO FINAL: APROBADO
+================================================================================

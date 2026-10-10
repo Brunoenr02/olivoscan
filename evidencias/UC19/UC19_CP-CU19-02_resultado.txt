@@ -1,0 +1,39 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE INTEGRACIÓN (CP-CU19-02)
+CASO DE USO: UC-19 Visualizar métricas en dashboard (RF-008)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx vitest run tests/integration/CP-CU19-02_integracion_metricas_dashboard.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/integration/CP-CU19-02_integracion_metricas_dashboard.test.js (7 tests) 14ms
+   ✓ 1. Debe rechazar con 401 si no se envía la cabecera Authorization Bearer (2ms)
+   ✓ 2. Debe rechazar con 401 si el token JWT es inválido o la sesión ha expirado (1ms)
+   ✓ 3. Debe consolidar métricas aislando estrictamente los datos del usuario autenticado frente a otros agricultores (2ms)
+   ✓ 4. Debe computar correctamente la serie temporal de 6 meses para el gráfico SVG (2ms)
+   ✓ 5. Debe ordenar descendentemente el ranking de plagas más frecuentes (1ms)
+   ✓ 6. Debe responder con métricas iniciales en cero de forma resiliente si el usuario no tiene diagnósticos (1ms)
+   ✓ 7. Debe responder con código 500 estructurado ante excepciones en Supabase (1ms)
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:53:52
+   Duration  1.24s (environment 72%, setup 18%, transform 6%, import 2%, tests 1%, worker 1%)
+
+================================================================================
+RESUMEN DE PRUEBA DE INTEGRACIÓN (CP-CU19-02):
+- Endpoint evaluado: GET /api/dashboard
+- Pruebas aprobadas: 7 / 7 (100% de éxito)
+- Pruebas fallidas: 0
+- Verificaciones de integración y seguridad:
+  * Autenticación Bearer y validación de expiración de sesión (401)
+  * Aislamiento por RLS: 100% de registros ajenos excluidos del cómputo
+  * Series temporales de 6 meses calculadas de forma determinística
+  * Ranking top 5 de plagas ordenado descendentemente por frecuencia
+  * Resiliencia ante nuevo agricultor sin diagnósticos (status 200 con ceros seguros)
+  * Manejo robusto de incidencias en base de datos (status 500 estructurado)
+
+ESTADO FINAL: APROBADO
+================================================================================

@@ -1,0 +1,37 @@
+{
+  "casoPrueba": "CP-CU19-04",
+  "descripcion": "Tiempo de cálculo y consolidación de métricas ante 2,000 registros históricos simulados",
+  "fechaEjecucion": "2026-10-10T03:58:14.831Z",
+  "parametros": {
+    "totalRegistrosHistoricos": 2000,
+    "umbralTiempoTotalMaxMs": 1500,
+    "umbralLatenciaMediaMaxMs": 1,
+    "umbralP95MaxMs": 2
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 2.6,
+    "latenciaMediaPorRegistroMs": 0.001,
+    "latenciaMinimaMs": 0.001,
+    "latenciaMaximaMs": 0.024,
+    "percentilP95Ms": 0.002,
+    "percentilP99Ms": 0.003,
+    "throughputRegistrosPorSegundo": 769231,
+    "memoriaHeapFinalMb": 65.12,
+    "incrementoMemoriaHeapMb": 1.05
+  },
+  "consistenciaDeMetricas": {
+    "totalAnalisisConsolidados": 2000,
+    "alertasActivasCalculadas": 666,
+    "cultivosInfectados30d": 32,
+    "mesesEnSerieGrafico": 6,
+    "topPlagasIdentificadas": 4
+  },
+  "criterioAceptacion": {
+    "tiempoTotalCumplido": true,
+    "latenciaMediaCumplida": true,
+    "percentilP95Cumplido": true,
+    "consistenciaDatosCumplida": true,
+    "memoriaEstable": true
+  },
+  "conclusion": "APROBADO"
+}
