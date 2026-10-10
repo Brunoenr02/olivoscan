@@ -1,0 +1,34 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU16-04)
+CASO DE USO: UC-16 Eliminar registro (RF-006)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx vitest run tests/perf/CP-CU16-04_rendimiento_eliminacion.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/perf/CP-CU16-04_rendimiento_eliminacion.test.js (1 test) 40ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:00:17
+   Duration  1.31s (environment 70%, setup 18%, transform 5%, tests 4%, import 2%, worker 1%)
+
+================================================================================
+MÉTRICAS DE RENDIMIENTO Y CONSISTENCIA EN ELIMINACIÓN EN LOTE (100 REGISTROS):
+- Total de registros procesados: 100
+- Tiempo total de procesamiento: 37 ms
+- Latencia promedio por eliminación: 0.34 ms (Umbral: < 200 ms) -> CUMPLIDO
+- Latencia mínima: 0.10 ms
+- Latencia máxima: 4.83 ms
+- Percentil 95 (P95): 0.82 ms (Umbral: < 500 ms) -> CUMPLIDO
+- Percentil 99 (P99): 4.83 ms -> CUMPLIDO
+- Throughput (Operaciones sostenidas): 2,702.70 ops/s
+- Registros eliminados de base de datos: 100/100 (0 pendientes) -> CUMPLIDO
+- Imágenes eliminadas en almacenamiento Cloudinary: 100/100 -> CUMPLIDO
+- Ausencia de registros huérfanos: 100% verificado -> CUMPLIDO
+- Memoria heap final: 73.45 MB (Delta: -3.35 MB, sin fuga) -> CUMPLIDO
+
+ESTADO FINAL: APROBADO (100/100 eliminaciones procesadas con consistencia y limpieza total)
+================================================================================

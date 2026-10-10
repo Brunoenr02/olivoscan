@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU16-01)
+CASO DE USO: UC-16 Eliminar registro (RF-006)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit tests/unit/CP-CU16-01_confirmacion_eliminacion.test.jsx
+
+> olivoscan@0.1.0 test:unit
+> vitest run tests/unit/CP-CU16-01_confirmacion_eliminacion.test.jsx --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU16-01_confirmacion_eliminacion.test.jsx (7 tests) 235ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:51:55
+   Duration  1.64s (environment 50%, tests 18%, setup 13%, import 11%, transform 7%, worker 1%)
+
+ESTADO FINAL: APROBADO (7/7 pruebas unitarias exitosas - 100%)
+================================================================================

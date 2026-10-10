@@ -1,0 +1,20 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU16-03)
+CASO DE USO: UC-16 Eliminar registro (RF-006)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e tests/e2e/CP-CU16-03_flujo_eliminacion.spec.js
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU16-03_flujo_eliminacion.spec.js
+
+Running 2 tests using 2 workers
+
+  ✓ 1 [Desktop Chrome] › tests/e2e/CP-CU16-03_flujo_eliminacion.spec.js:91:7 › CP-CU16-03: Flujo E2E de eliminación desde el historial › Debe solicitar confirmación, permitir cancelar y eliminar el registro permanentemente al confirmar (8.7s)
+  ✓ 2 [Mobile Chrome]  › tests/e2e/CP-CU16-03_flujo_eliminacion.spec.js:91:7 › CP-CU16-03: Flujo E2E de eliminación desde el historial › Debe solicitar confirmación, permitir cancelar y eliminar el registro permanentemente al confirmar (7.4s)
+
+  2 passed (12.6s)
+
+ESTADO FINAL: APROBADO (2/2 pruebas E2E multi-dispositivo exitosas - 100%)
+================================================================================

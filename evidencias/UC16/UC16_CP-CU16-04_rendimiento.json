@@ -1,0 +1,35 @@
+{
+  "casoPrueba": "CP-CU16-04",
+  "descripcion": "Evaluación de rendimiento en la eliminación controlada de 100 registros en lote",
+  "fechaEjecucion": "2026-10-10T03:00:18.311Z",
+  "parametros": {
+    "totalRegistrosEliminados": 100,
+    "umbralTiempoPromedioEsperadoMs": 200,
+    "umbralP95EsperadoMs": 500,
+    "umbralRegistrosHuerfanosMax": 0
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 37,
+    "latenciaPromedioMs": 0.34,
+    "latenciaMinimaMs": 0.1,
+    "latenciaMaximaMs": 4.83,
+    "percentilP95Ms": 0.82,
+    "percentilP99Ms": 4.83,
+    "throughputOpsSec": 2702.7,
+    "memoriaHeapFinalMb": 73.45,
+    "incrementoMemoriaHeapMb": -3.35
+  },
+  "consistenciaYLimpieza": {
+    "totalEliminacionesExitosas": 100,
+    "registrosPendientesEnBaseDatos": 0,
+    "imagenesLimpiadasEnCloudinary": 100,
+    "ausenciaDeHuerfanosCumplida": true
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "consistenciaDatosCumplida": true,
+    "limpiezaAlmacenamientoCumplida": true
+  },
+  "conclusion": "APROBADO"
+}
