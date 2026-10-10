@@ -1,0 +1,36 @@
+{
+  "casoPrueba": "CP-CU15-04",
+  "descripcion": "Evaluación de carga concurrente de 500 consultas a enlaces compartidos",
+  "fechaEjecucion": "2026-10-10T02:34:50.409Z",
+  "parametros": {
+    "totalConsultasConcurrentes": 500,
+    "umbralLatenciaPromedioEsperadoMs": 200,
+    "umbralP95EsperadoMs": 500,
+    "umbralTasaErrorMax": 0
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 35,
+    "latenciaPromedioMs": 31.99,
+    "latenciaMinimaMs": 30.26,
+    "latenciaMaximaMs": 35.16,
+    "percentilP95Ms": 33.87,
+    "percentilP99Ms": 34.22,
+    "throughputRps": 14285.71,
+    "memoriaHeapFinalMb": 78.23,
+    "incrementoMemoriaHeapMb": 15.15
+  },
+  "aislamientoYSeguridad": {
+    "totalPeticionesExitosas": 500,
+    "totalDiagnosticosAisladosCorrectamente": 500,
+    "totalSinFugaDeUsuarioId": 500,
+    "tasaAislamientoCorrecto": "100%",
+    "tasaError": "0%"
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "aislamientoIntegralCumplido": true,
+    "ceroErroresCumplido": true
+  },
+  "conclusion": "APROBADO"
+}

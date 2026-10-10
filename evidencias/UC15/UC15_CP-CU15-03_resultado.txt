@@ -1,0 +1,24 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU15-03)
+CASO DE USO: UC-15 Compartir Diagnóstico (RF-006)
+RESPONSABLE: Augusto Rivera
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js
+
+Running 6 tests using 2 workers
+
+  ✓ 1 [Desktop Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:13:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 1. Debe copiar el enlace público desde el historial y mostrar feedback visual (2.0s)
+  ✓ 2 [Mobile Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:13:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 1. Debe copiar el enlace público desde el historial y mostrar feedback visual (2.1s)
+  ✓ 3 [Desktop Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:99:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 2. Agrónomo externo consulta la vista pública sin iniciar sesión (2.0s)
+  ✓ 4 [Mobile Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:99:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 2. Agrónomo externo consulta la vista pública sin iniciar sesión (2.4s)
+  ✓ 5 [Desktop Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:147:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 3. Debe mostrar pantalla de error amigable cuando el reporte compartido no existe (1.3s)
+  ✓ 6 [Mobile Chrome] › tests/e2e/CP-CU15-03_compartir_diagnostico.spec.js:147:7 › CP-CU15-03: Compartir Diagnóstico y Acceso Público Externo › 3. Debe mostrar pantalla de error amigable cuando el reporte compartido no existe (1.4s)
+
+  6 passed (9.1s)
+
+ESTADO FINAL: APROBADO (6/6 pruebas E2E multi-dispositivo exitosas - 100%)
+================================================================================

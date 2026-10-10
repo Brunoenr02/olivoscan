@@ -1,0 +1,34 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU15-04)
+CASO DE USO: UC-15 Compartir Diagnóstico (RF-006)
+RESPONSABLE: Bruno Ancco
+FECHA: 10/10/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npx vitest run tests/perf/CP-CU15-04_rendimiento_compartido.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/perf/CP-CU15-04_rendimiento_compartido.test.js (1 test) 40ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:34:49
+   Duration  1.33s (environment 75%, setup 15%, transform 4%, tests 3%, import 1%, worker 1%)
+
+================================================================================
+MÉTRICAS DE RENDIMIENTO Y CARGA CONCURRENTE (500 SOLICITUDES SIMULTÁNEAS):
+- Total de consultas concurrentes: 500
+- Tiempo total de procesamiento: 35 ms
+- Latencia promedio por consulta: 31.99 ms (Umbral: < 200 ms) -> CUMPLIDO
+- Latencia mínima: 30.26 ms
+- Latencia máxima: 35.16 ms
+- Percentil 95 (P95): 33.87 ms (Umbral: < 500 ms) -> CUMPLIDO
+- Percentil 99 (P99): 34.22 ms -> CUMPLIDO
+- Throughput (Rendimiento sostenido): 14,285.71 req/s
+- Aislamiento estricto de datos: 500/500 (100.0%) -> CUMPLIDO
+- Prevención de fuga de usuario_id: 500/500 (100.0%) -> CUMPLIDO
+- Tasa de error: 0.0% (0 errores) -> CUMPLIDO
+- Memoria heap final: 78.23 MB (Delta: +15.15 MB)
+
+ESTADO FINAL: APROBADO (500/500 consultas procesadas con aislamiento estricto)
+================================================================================
