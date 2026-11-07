@@ -47,6 +47,7 @@ CONTEXT.md
 CLAUDE.md
 AGENTS.md
 *.sql
+!supabase_schema.sql
 
 # documentation
 documentacion/
