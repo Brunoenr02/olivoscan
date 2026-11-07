@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// CASO DE USO: UC-08 (Visualizar Diagnóstico y severidad), UC-09 (Confirmar Diagnóstico / feedback), UC-10 (Agregar notas de campo), UC-11 (Generar Recomendaciones fitosanitarias)
 // DESCRIPCION: Componente para visualizar el resultado del diagnóstico,
 //              métricas de confianza, severidad y formulario para
 //              ingresar notas de campo y retroalimentación del agricultor.

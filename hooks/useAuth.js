@@ -6,6 +6,7 @@
 //              operaciones de autenticacion con Supabase Auth.
 // SPRINT: 1
 // RF: RF-009, RF-010
+// CASO DE USO: UC-01 (Registrar Cuenta), UC-02 (Iniciar Sesión), UC-03 (Actualizar Perfil), UC-04 (Restablecer Contraseña)
 // ============================================================
 
 'use client'

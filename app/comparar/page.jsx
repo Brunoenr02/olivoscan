@@ -8,6 +8,7 @@
 //              analisis de evolucion.
 // SPRINT: Adicional (Comparador Evolutivo)
 // RF: RF-001, RF-002, RF-003, RF-005
+// CASO DE USO: UC-13 (Comparar análisis evolutivo)
 // ============================================================
 
 'use client'

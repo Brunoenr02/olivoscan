@@ -5,6 +5,7 @@
 //              compartido. No requiere autenticacion.
 // SPRINT: 4
 // RF: RF-006
+// CASO DE USO: UC-15 (Compartir Diagnóstico)
 // ============================================================
 
 'use client'

@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-01, RF-02, RF-03
+// CASO DE USO: UC-07 (Analizar imagen de hoja), UC-11 (Generar Recomendaciones fitosanitarias)
 // DESCRIPCION: Controlador API Route (POST) que recibe el archivo binario
 //              de imagen de la hoja de olivo, valida autenticación y tipo
 //              MIME, sube a Cloudinary/local, invoca modelo de IA y

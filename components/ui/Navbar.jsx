@@ -5,6 +5,7 @@
 //              Muestra accesos rapidos y la sesion del usuario.
 // SPRINT: 1
 // RF: RF-009, RF-010
+// CASO DE USO: UC-20 (Gestionar notificaciones)
 // ============================================================
 
 'use client'

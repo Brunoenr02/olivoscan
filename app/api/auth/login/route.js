@@ -4,6 +4,7 @@
 //              servidor, interactuando con Supabase Auth.
 // SPRINT: 1
 // RF: RF-009
+// CASO DE USO: UC-02 (Iniciar Sesión)
 // ============================================================
 
 import { supabase } from '@/lib/supabase'

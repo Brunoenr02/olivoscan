@@ -5,6 +5,7 @@
 //              Evita problemas de hidratacion y dependencias en React 19.
 // SPRINT: 4
 // RF: RF-008
+// CASO DE USO: UC-19 (Visualizar métricas en dashboard)
 // ============================================================
 
 import React, { useState } from 'react'

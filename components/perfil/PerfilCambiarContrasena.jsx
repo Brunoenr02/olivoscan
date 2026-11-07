@@ -5,6 +5,7 @@
 //              del usuario en Supabase Auth.
 // SPRINT: 1
 // RF: RF-010
+// CASO DE USO: UC-04 (Restablecer Contraseña)
 // ============================================================
 
 'use client'

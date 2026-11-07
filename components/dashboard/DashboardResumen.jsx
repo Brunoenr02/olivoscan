@@ -5,6 +5,7 @@
 //              los indicadores clave de la cuenta del usuario.
 // SPRINT: 4
 // RF: RF-008
+// CASO DE USO: UC-19 (Visualizar métricas en dashboard)
 // ============================================================
 
 import React from 'react'

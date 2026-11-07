@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// CASO DE USO: UC-12 (Consultar Historial), UC-14 (Exportar reporte a PDF), UC-16 (Eliminar registro)
 // DESCRIPCION: Página principal del módulo de historial fitosanitario,
 //              con filtros combinados, exportación de reportes y comparación evolutiva.
 // ============================================================

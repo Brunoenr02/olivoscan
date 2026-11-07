@@ -4,6 +4,7 @@
 //              servidor, utilizando Supabase Auth y pasando metadatos.
 // SPRINT: 1
 // RF: RF-009
+// CASO DE USO: UC-01 (Registrar Cuenta)
 // ============================================================
 
 import { supabase } from '@/lib/supabase'

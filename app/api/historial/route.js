@@ -5,6 +5,7 @@
 //              el historial de analisis del usuario.
 // SPRINT: 4
 // RF: RF-005
+// CASO DE USO: UC-12 (Consultar Historial), UC-16 (Eliminar registro)
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'

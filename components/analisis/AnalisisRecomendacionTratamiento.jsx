@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// CASO DE USO: UC-11 (Generar Recomendaciones fitosanitarias)
 // DESCRIPCION: Componente para parsear y renderizar recomendaciones
 //              agronómicas generadas por IA divididas en control
 //              orgánico/preventivo, químico y precauciones de seguridad.

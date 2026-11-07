@@ -5,6 +5,7 @@
 //              los datos de la cuenta y seguridad.
 // SPRINT: 1
 // RF: RF-010
+// CASO DE USO: UC-03 (Actualizar Perfil), UC-04 (Restablecer Contraseña)
 // ============================================================
 
 'use client'

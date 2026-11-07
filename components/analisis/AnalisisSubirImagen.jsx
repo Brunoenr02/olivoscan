@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-01 (Interfaz de captura y subida de imagen)
+// CASO DE USO: UC-05 (Capturar / cargar imagen), UC-06 (Comprimir imagen en cliente)
 // DESCRIPCION: Componente para captura de fotos de hojas de olivo
 //              mediante cámara en tiempo real o carga desde galería
 //              con compresión en cliente y previsualización.

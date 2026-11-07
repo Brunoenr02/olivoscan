@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// CASO DE USO: UC-08 (Visualizar Diagnóstico y severidad)
 // DESCRIPCION: Componente para renderizar visualmente el porcentaje
 //              de certeza del modelo de IA con barra de progreso y colores.
 // ============================================================

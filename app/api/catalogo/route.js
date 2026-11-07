@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// CASO DE USO: UC-17 (Consultar catálogo de plagas), UC-18 (Recibir alertas estacionales), UC-21 (Agregar Nueva Plaga)
 // DESCRIPCION: API Route REST (GET, POST, PUT, DELETE) para consultar y
 //              administrar el catálogo fitosanitario con soporte de auto-seeding.
 // ============================================================

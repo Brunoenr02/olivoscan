@@ -5,6 +5,7 @@
 //              del agricultor y renderiza el resumen y el grafico.
 // SPRINT: 4
 // RF: RF-008, RF-009
+// CASO DE USO: UC-19 (Visualizar métricas en dashboard)
 // ============================================================
 
 'use client'

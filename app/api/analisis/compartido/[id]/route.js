@@ -7,6 +7,7 @@
 //              de forma controlada y segura para agronomos externos.
 // SPRINT: 4
 // RF: RF-006
+// CASO DE USO: UC-15 (Compartir Diagnóstico)
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'

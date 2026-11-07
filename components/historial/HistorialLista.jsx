@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// CASO DE USO: UC-12 (Consultar Historial), UC-14 (Exportar reporte a PDF), UC-15 (Compartir Diagnóstico), UC-16 (Eliminar registro)
 // DESCRIPCION: Cuadrícula interactiva de diagnósticos con expansión
 //              de detalles, exportación a PDF, enlace compartido y selección.
 // ============================================================

@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// CASO DE USO: UC-12 (Consultar Historial)
 // DESCRIPCION: Barra de herramientas con filtros reactivos para refinar
 //              el historial por texto, severidad, tipo de plaga y fechas.
 // ============================================================

@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-01, RF-02, RF-03
+// CASO DE USO: UC-05 (Capturar / cargar imagen), UC-07 (Analizar imagen de hoja), UC-09 (Confirmar Diagnóstico / feedback), UC-10 (Agregar notas de campo)
 // DESCRIPCION: Hook personalizado de React para encapsular las peticiones
 //              al endpoint de análisis (/api/analisis) y la gestión
 //              de retroalimentación (feedback) del diagnóstico.

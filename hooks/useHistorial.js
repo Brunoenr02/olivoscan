@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// CASO DE USO: UC-12 (Consultar Historial), UC-13 (Comparar análisis evolutivo), UC-16 (Eliminar registro)
 // DESCRIPCION: Hook personalizado para consultar y gestionar el historial
 //              de diagnósticos foliares del agricultor en Supabase.
 // ============================================================

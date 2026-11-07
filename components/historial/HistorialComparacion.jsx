@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
+// CASO DE USO: UC-13 (Comparar análisis evolutivo)
 // DESCRIPCION: Panel para comparar lado a lado dos diagnósticos
 //              fitosanitarios organizados de forma cronológica.
 // ============================================================

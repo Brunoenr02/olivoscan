@@ -4,6 +4,7 @@
 //              y PUT (marcar notificaciones como leidas).
 // SPRINT: 3
 // RF: RF-007, RF-008
+// CASO DE USO: UC-20 (Gestionar notificaciones)
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'

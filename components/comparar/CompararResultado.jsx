@@ -6,6 +6,7 @@
 //              permitiendo agregar notas y validar el nuevo resultado.
 // SPRINT: Adicional (Comparador Evolutivo)
 // RF: RF-003, RF-005
+// CASO DE USO: UC-13 (Comparar análisis evolutivo)
 // ============================================================
 
 import React, { useState } from 'react'

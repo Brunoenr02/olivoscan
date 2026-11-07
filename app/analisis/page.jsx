@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-01, RF-02, RF-03
+// CASO DE USO: UC-05 (Capturar / cargar imagen), UC-06 (Comprimir imagen en cliente), UC-07 (Analizar imagen de hoja), UC-08 (Visualizar Diagnóstico y severidad)
 // DESCRIPCION: Página principal del módulo de análisis foliar que orquesta
 //              el flujo de captura de imagen, subida al backend, estados
 //              de procesamiento asíncrono y renderizado de resultados.

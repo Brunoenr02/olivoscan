@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-04 (Recomendación de tratamiento y catálogo fitosanitario)
+// CASO DE USO: UC-18 (Recibir alertas estacionales)
 // DESCRIPCION: Panel dinámico de alerta fitosanitaria que evalúa la
 //              ubicación del agricultor y el mes actual para avisar
 //              sobre condiciones biológicamente favorables para plagas.

@@ -3,6 +3,7 @@
 // FECHA CREACION: 2026-08-31
 // PROPIETARIO: Equipo de Desarrollo OlivoScan
 // REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
+// CASO DE USO: UC-08 (Visualizar Diagnóstico y severidad)
 // DESCRIPCION: Badge interactivo para visualizar el grado de severidad
 //              fitosanitaria (leve, moderado, grave) de la hoja de olivo.
 // ============================================================
