@@ -1,12 +1,11 @@
 // ============================================================
-// ARCHIVO: components/comparar/CompararResultado.jsx
-// MODULO: Comparar
-// DESCRIPCION: Componente que visualiza lado a lado el analisis
-//              historico (base) y el nuevo diagnostico de IA,
-//              permitiendo agregar notas y validar el nuevo resultado.
-// SPRINT: Adicional (Comparador Evolutivo)
-// RF: RF-003, RF-005
+// NOMBRE OBJETO: components/comparar/CompararResultado.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-03, RF-05
 // CASO DE USO: UC-13 (Comparar análisis evolutivo)
+// DESCRIPCION: Componente para visualizar la comparación lado a lado de
+//              dos análisis foliares y el resumen de cambios.
 // ============================================================
 
 import React, { useState } from 'react'
@@ -29,13 +28,45 @@ const OPCIONES_PLAGAS = [
   'Otra plaga no identificada'
 ]
 
-function ClsCompararResultado({
+/**
+ * Componente visual para la comparación cronológica lado a lado de dos estados foliares.
+ *
+ * @param {Object} props
+ * @param {Object} [props.analisisOriginal] - Primer diagnóstico.
+ * @param {Object} [props.objAnalisisOriginal] - Prop retrocompatible de diagnóstico previo.
+ * @param {Object} [props.analisisNuevo] - Segundo diagnóstico evolutivo.
+ * @param {Object} [props.objAnalisisNuevo] - Prop retrocompatible de diagnóstico nuevo.
+ * @param {Function} [props.onGuardarNotas] - Callback para persistir notas y corrección.
+ * @param {Function} [props.alGuardarNotas] - Prop retrocompatible de persistencia.
+ * @param {boolean} [props.cargandoGuardado] - Estado de carga durante persistencia.
+ * @param {Function} [props.onReiniciar] - Callback para reiniciar el flujo comparativo.
+ * @param {Function} [props.alReiniciar] - Prop retrocompatible de reinicio.
+ */
+export default function CompararResultado({
+  analisisOriginal,
   objAnalisisOriginal,
+  original: propOriginal,
+  analisisNuevo,
   objAnalisisNuevo,
+  nuevo: propNuevo,
+  onGuardarNotas,
   alGuardarNotas,
+  guardarNotasHandler: propGuardarNotasHandler,
   cargandoGuardado,
-  alReiniciar
+  cargando,
+  onReiniciar,
+  alReiniciar,
+  reiniciarHandler: propReiniciarHandler
 }) {
+  const original = analisisOriginal || objAnalisisOriginal || propOriginal
+  const nuevo = analisisNuevo || objAnalisisNuevo || propNuevo
+  const guardarNotasHandler = onGuardarNotas || alGuardarNotas || propGuardarNotasHandler
+  const reiniciarHandler = onReiniciar || alReiniciar || propReiniciarHandler
+  const enGuardado = cargandoGuardado ?? cargando ?? false
+
+  // Fail Fast: Asegurar existencia de los análisis para renderizado
+  if (!original?.creado_en || !nuevo?.creado_en) return null
+
   // Estados para gestionar la edicion de la retroalimentacion y notas del nuevo analisis
   const [diagnosticoCorrecto, setDiagnosticoCorrecto] = useState(null) // null = sin elegir, true = si, false = no
   const [plagaCorregida, setPlagaCorregida] = useState('')
@@ -46,23 +77,23 @@ function ClsCompararResultado({
   const [mostrarExito, setMostrarExito] = useState(false)
 
   // Asegurarnos de ordenar cronologicamente para determinar cuál es el punto inicial
-  const fechaOriginal = new Date(objAnalisisOriginal.creado_en)
-  const fechaNueva = new Date(objAnalisisNuevo.creado_en)
+  const fechaOriginal = new Date(original.creado_en)
+  const fechaNueva = new Date(nuevo.creado_en)
 
-  const strFechaOriginal = fechaOriginal.toLocaleDateString('es-ES', {
+  const fechaOriginalFormateada = fechaOriginal.toLocaleDateString('es-ES', {
     day: '2-digit', month: 'short', year: 'numeric'
   })
-  const strFechaNueva = fechaNueva.toLocaleDateString('es-ES', {
+  const fechaNuevaFormateada = fechaNueva.toLocaleDateString('es-ES', {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   })
 
   // Determinar la evolucion de severidad
   const nivelesSeveridad = { leve: 1, moderado: 2, grave: 3 }
-  const nivelOriginal = nivelesSeveridad[objAnalisisOriginal.severidad] || 0
-  const nivelNuevo = nivelesSeveridad[objAnalisisNuevo.severidad] || 0
+  const nivelOriginal = nivelesSeveridad[original.severidad] || 0
+  const nivelNuevo = nivelesSeveridad[nuevo.severidad] || 0
 
   let mensajeEvolucion = ''
-  if (objAnalisisOriginal.plaga_detectada === objAnalisisNuevo.plaga_detectada) {
+  if (original.plaga_detectada === nuevo.plaga_detectada) {
     if (nivelNuevo < nivelOriginal) {
       mensajeEvolucion = 'Se observa una mejoría en el estado del cultivo. El nivel de severidad ha disminuido.'
     } else if (nivelNuevo > nivelOriginal) {
@@ -71,17 +102,19 @@ function ClsCompararResultado({
       mensajeEvolucion = 'El estado de la plaga se mantiene estable sin cambios en la severidad.'
     }
   } else {
-    mensajeEvolucion = `Se detecta una transición en el diagnóstico de la planta. Pasó de "${objAnalisisOriginal.plaga_detectada}" a "${objAnalisisNuevo.plaga_detectada}".`
+    mensajeEvolucion = `Se detecta una transición en el diagnóstico de la planta. Pasó de "${original.plaga_detectada}" a "${nuevo.plaga_detectada}".`
   }
 
   // Confirmar el guardado y llamar al callback
   async function confirmarGuardado() {
     setMostrarConfirmacion(false)
     try {
-      await alGuardarNotas(null, null)
+      if (guardarNotasHandler) {
+        await guardarNotasHandler(null, null)
+      }
       setMostrarExito(true)
-    } catch (error) {
-      console.error('Error al confirmar guardado en CompararResultado:', error)
+    } catch {
+      // Error manejado en el callback padre
     }
   }
 
@@ -99,7 +132,7 @@ function ClsCompararResultado({
         </div>
         <button
           type="button"
-          onClick={alReiniciar}
+          onClick={reiniciarHandler}
           className="px-4 py-2 text-xs font-bold text-olive-750 hover:bg-olive-50 rounded-xl border border-olive-200 flex items-center gap-2 transition-all cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -119,13 +152,13 @@ function ClsCompararResultado({
               </span>
               <span className="text-xs font-bold text-olive-400 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
-                {strFechaOriginal}
+                {fechaOriginalFormateada}
               </span>
             </div>
 
             <div className="aspect-[4/3] w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
               <img
-                src={objAnalisisOriginal.imagen_url}
+                src={original.imagen_url}
                 alt="Estado Anterior"
                 className="w-full h-full object-cover"
               />
@@ -134,16 +167,16 @@ function ClsCompararResultado({
             <div className="space-y-2">
               <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest block">Diagnóstico de la referencia</span>
               <h4 className="text-base font-bold text-olive-950">
-                {objAnalisisOriginal.plaga_corregida || objAnalisisOriginal.plaga_detectada}
+                {original.plaga_corregida || original.plaga_detectada}
               </h4>
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${
-                  COLORES_SEVERIDAD[objAnalisisOriginal.severidad]
+                  COLORES_SEVERIDAD[original.severidad]
                 }`}>
-                  Severidad {objAnalisisOriginal.severidad}
+                  Severidad {original.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(objAnalisisOriginal.confianza).toFixed(1)}%
+                  Confianza: {Number(original.confianza).toFixed(1)}%
                 </span>
               </div>
             </div>
@@ -153,7 +186,7 @@ function ClsCompararResultado({
             <div className="space-y-1">
               <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest block">Notas de campo anteriores</span>
               <p className="text-xs text-olive-750 leading-relaxed italic bg-olive-50/20 p-3 rounded-lg border border-olive-50">
-                {objAnalisisOriginal.notas || 'Sin notas registradas en este diagnóstico.'}
+                {original.notas || 'Sin notas registradas en este diagnóstico.'}
               </p>
             </div>
           </div>
@@ -168,13 +201,13 @@ function ClsCompararResultado({
               </span>
               <span className="text-xs font-bold text-olive-400 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
-                {strFechaNueva}
+                {fechaNuevaFormateada}
               </span>
             </div>
 
             <div className="aspect-[4/3] w-full rounded-xl bg-olive-50 border border-olive-150 overflow-hidden shadow-sm">
               <img
-                src={objAnalisisNuevo.imagen_url}
+                src={nuevo.imagen_url}
                 alt="Nuevo Estado"
                 className="w-full h-full object-cover"
               />
@@ -183,16 +216,16 @@ function ClsCompararResultado({
             <div className="space-y-2">
               <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest block">Resultado de la IA</span>
               <h4 className="text-base font-bold text-olive-950">
-                {objAnalisisNuevo.plaga_detectada}
+                {nuevo.plaga_detectada}
               </h4>
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${
-                  COLORES_SEVERIDAD[objAnalisisNuevo.severidad]
+                  COLORES_SEVERIDAD[nuevo.severidad]
                 }`}>
-                  Severidad {objAnalisisNuevo.severidad}
+                  Severidad {nuevo.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(objAnalisisNuevo.confianza).toFixed(1)}%
+                  Confianza: {Number(nuevo.confianza).toFixed(1)}%
                 </span>
               </div>
             </div>
@@ -203,7 +236,7 @@ function ClsCompararResultado({
             <div className="space-y-1">
               <span className="text-[10px] font-bold text-olive-400 uppercase tracking-widest block">Detalle y síntomas</span>
               <p className="text-xs text-olive-750 leading-relaxed bg-olive-50/20 p-3 rounded-lg border border-olive-50">
-                {objAnalisisNuevo.descripcion || 'No hay descripción adicional disponible.'}
+                {nuevo.descripcion || 'No hay descripción adicional disponible.'}
               </p>
             </div>
           </div>
@@ -217,7 +250,7 @@ function ClsCompararResultado({
         <div className="space-y-1">
           <span className="font-bold text-olive-900 block uppercase tracking-wide text-[10px]">Conclusión Comparativa</span>
           <p className="leading-relaxed">
-            Evaluando desde el punto inicial ({strFechaOriginal}) hasta el seguimiento actual:
+            Evaluando desde el punto inicial ({fechaOriginalFormateada}) hasta el seguimiento actual:
             <strong className="block mt-1 font-semibold text-olive-950">{mensajeEvolucion}</strong>
           </p>
         </div>
@@ -320,4 +353,4 @@ function ClsCompararResultado({
   )
 }
 
-export default ClsCompararResultado
+export { CompararResultado as ClsCompararResultado }

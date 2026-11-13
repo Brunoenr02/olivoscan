@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: app/dashboard/page.jsx
-// MODULO: Dashboard
-// DESCRIPCION: Pagina principal del panel de control. Carga las metricas
-//              del agricultor y renderiza el resumen y el grafico.
-// SPRINT: 4
-// RF: RF-008, RF-009
+// NOMBRE OBJETO: app/dashboard/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-08, RF-09
 // CASO DE USO: UC-19 (Visualizar métricas en dashboard)
+// DESCRIPCION: Página principal del dashboard con métricas de salud
+//              foliar, gráficos de evolución y alertas fitosanitarias.
 // ============================================================
 
 'use client'
@@ -20,30 +20,33 @@ import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 
 // Componentes de visualizacion
-import ClsDashboardResumen from '@/components/dashboard/DashboardResumen'
-import ClsDashboardGrafico from '@/components/dashboard/DashboardGrafico'
+import DashboardResumen from '@/components/dashboard/DashboardResumen'
+import DashboardGrafico from '@/components/dashboard/DashboardGrafico'
 
-function ClsDashboardPage() {
-  const { objUsuario, objPerfil, cargando: cargandoUsuario } = useAuth()
+/**
+ * Panel de control y métricas agronómicas principales para monitoreo del olivar.
+ */
+export default function DashboardPage() {
+  const { usuario: usuarioActivo, perfil: perfilActivo, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
   // Estados locales para las estadisticas de la cuenta
-  const [objStats, setObjStats] = useState(null)
+  const [stats, setStats] = useState(null)
   const [cargandoStats, setCargandoStats] = useState(true)
-  const [strErrorStats, setStrErrorStats] = useState(null)
+  const [errorStats, setErrorStats] = useState(null)
 
   // Redireccionar a login si no esta autenticado
   useEffect(() => {
-    if (!cargandoUsuario && !objUsuario) {
+    if (!cargandoUsuario && !usuarioActivo) {
       router.push('/login')
     }
-  }, [objUsuario, cargandoUsuario, router])
+  }, [usuarioActivo, cargandoUsuario, router])
 
   // Obtener las estadisticas agregadas desde la API Route del dashboard
   async function cargarEstadisticas() {
     try {
       setCargandoStats(true)
-      setStrErrorStats(null)
+      setErrorStats(null)
 
       // Obtener token Bearer de la sesion de Supabase
       const { data: { session }, error: sessionError } = await supabase.auth.getSession()
@@ -65,10 +68,10 @@ function ClsDashboardPage() {
         throw new Error(resJson.error || 'No se pudieron recuperar las estadísticas.')
       }
 
-      setObjStats(resJson.datos)
+      setStats(resJson.datos)
     } catch (error) {
-      console.error('Error al cargar metricas de dashboard:', error)
-      setStrErrorStats(error.message || 'Error de red al conectar con el servidor.')
+      // Manejo visual en errorStats
+      setErrorStats(error.message || 'Error de red al conectar con el servidor.')
     } finally {
       setCargandoStats(false)
     }
@@ -76,13 +79,13 @@ function ClsDashboardPage() {
 
   // Cargar estadisticas tras verificar autenticacion
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       cargarEstadisticas()
     }
-  }, [objUsuario])
+  }, [usuarioActivo])
 
   // Carga inicial del usuario
-  if (cargandoUsuario || !objUsuario) {
+  if (cargandoUsuario || !usuarioActivo) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
@@ -100,7 +103,7 @@ function ClsDashboardPage() {
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-olive-100 shadow-glass flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold text-olive-950">
-            Hola, {objPerfil?.nombre || 'Agricultor'}
+            Hola, {perfilActivo?.nombre || 'Agricultor'}
           </h2>
           <p className="text-xs sm:text-sm text-olive-650">
             Bienvenido de vuelta a OlivoScan. El estado general de su olivar se encuentra monitoreado.
@@ -123,18 +126,18 @@ function ClsDashboardPage() {
             Calculando métricas del olivar...
           </p>
         </div>
-      ) : strErrorStats ? (
+      ) : errorStats ? (
         <div className="flex items-center gap-3 p-4 bg-red-50 text-red-800 border border-red-150 rounded-xl text-sm font-medium">
           <AlertCircle className="w-5 h-5 text-red-650 flex-shrink-0" />
-          <span>{strErrorStats}</span>
+          <span>{errorStats}</span>
         </div>
       ) : (
         <>
           {/* 3. Grid de Tarjetas Resumen */}
-          <ClsDashboardResumen objStats={objStats} />
+          <DashboardResumen stats={stats} />
 
           {/* 4. Grafico SVG de Tendencias Mensuales */}
-          <ClsDashboardGrafico objDatosGrafico={objStats?.datosGrafico} />
+          <DashboardGrafico datosGrafico={stats?.datosGrafico} />
         </>
       )}
 
@@ -142,4 +145,4 @@ function ClsDashboardPage() {
   )
 }
 
-export default ClsDashboardPage
+

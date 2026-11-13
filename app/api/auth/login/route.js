@@ -1,50 +1,56 @@
 // ============================================================
-// ARCHIVO: app/api/auth/login/route.js
-// DESCRIPCION: Endpoint para el inicio de sesion de usuarios en el
-//              servidor, interactuando con Supabase Auth.
-// SPRINT: 1
-// RF: RF-009
+// NOMBRE OBJETO: app/api/auth/login/route.js
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-09 (Autenticación y control de acceso)
 // CASO DE USO: UC-02 (Iniciar Sesión)
+// DESCRIPCION: Endpoint para el inicio de sesión de usuarios en el
+//              servidor, interactuando con Supabase Auth.
 // ============================================================
 
 import { supabase } from '@/lib/supabase'
 
-// Funcion exportada para manejar peticiones POST
+const CODIGOS_HTTP = {
+  OK: 200,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  INTERNAL_ERROR: 500,
+}
+
+function respuestaError(mensaje, status = CODIGOS_HTTP.BAD_REQUEST) {
+  return Response.json({ datos: null, error: mensaje }, { status })
+}
+
+function respuestaExitosa(datos, status = CODIGOS_HTTP.OK) {
+  return Response.json({ datos, error: null }, { status })
+}
+
+/**
+ * Controlador POST para autenticar usuarios con correo y contraseña en Supabase Auth.
+ *
+ * @param {Request} request - Petición HTTP con cuerpo JSON conteniendo email y password.
+ * @returns {Promise<Response>} Respuesta JSON con datos de sesión o mensaje de error.
+ */
 export async function POST(request) {
   try {
-    // Leer credenciales del cuerpo de la peticion
-    const objCredenciales = await request.json()
-    const { email, password } = objCredenciales
+    const credenciales = await request.json().catch(() => ({}))
+    const { email, password } = credenciales
 
-    // Validar que se hayan recibido los datos requeridos
     if (!email || !password) {
-      return Response.json(
-        { datos: null, error: 'El correo electronico y la contrasena son obligatorios.' },
-        { status: 400 }
-      )
+      return respuestaError('El correo electronico y la contrasena son obligatorios.', CODIGOS_HTTP.BAD_REQUEST)
     }
 
-    // Ejecutar el inicio de sesion en Supabase
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
 
-    // Controlar errores devueltos por Supabase
     if (error) {
-      return Response.json(
-        { datos: null, error: 'Credenciales invalidas o cuenta no registrada.' },
-        { status: 401 }
-      )
+      return respuestaError('Credenciales invalidas o cuenta no registrada.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
-    // Retornar los datos de sesion en formato JSON estandarizado
-    return Response.json({ datos: data, error: null })
-  } catch (error) {
-    console.error('Error en API Auth Login:', error)
-    return Response.json(
-      { datos: null, error: 'No se pudo procesar la solicitud de inicio de sesion.' },
-      { status: 500 }
-    )
+    return respuestaExitosa(data, CODIGOS_HTTP.OK)
+  } catch {
+    return respuestaError('No se pudo procesar la solicitud de inicio de sesion.', CODIGOS_HTTP.INTERNAL_ERROR)
   }
 }

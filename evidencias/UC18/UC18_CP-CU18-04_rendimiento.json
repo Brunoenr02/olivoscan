@@ -1,7 +1,7 @@
 {
   "casoPrueba": "CP-CU18-04",
   "descripcion": "Evaluación de cálculo y consulta de alertas estacionales para 1,000 perfiles simulados",
-  "fechaEjecucion": "2026-10-10T03:33:30.916Z",
+  "fechaEjecucion": "2026-11-13T03:28:27.772Z",
   "parametros": {
     "totalPerfilesEvaluados": 1000,
     "mesEvaluado": "Octubre",
@@ -13,15 +13,15 @@
     "umbralDuplicadosMax": 0
   },
   "metricasObservadas": {
-    "tiempoTotalProcesamientoMs": 1.27,
-    "latenciaPromedioMs": 0.001,
+    "tiempoTotalProcesamientoMs": 2.08,
+    "latenciaPromedioMs": 0.002,
     "latenciaMinimaMs": 0,
-    "latenciaMaximaMs": 0.109,
-    "percentilP95Ms": 0.002,
-    "percentilP99Ms": 0.006,
-    "throughputPerfilesPorSegundo": 787402,
-    "memoriaHeapFinalMb": 72.77,
-    "incrementoMemoriaHeapMb": 1.92
+    "latenciaMaximaMs": 0.192,
+    "percentilP95Ms": 0.003,
+    "percentilP99Ms": 0.01,
+    "throughputPerfilesPorSegundo": 480769,
+    "memoriaHeapFinalMb": 76.11,
+    "incrementoMemoriaHeapMb": 1.89
   },
   "consistenciaYCalidad": {
     "totalPerfilesProcesados": 1000,

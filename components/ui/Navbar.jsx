@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: components/ui/Navbar.jsx
-// MODULO: UI
-// DESCRIPCION: Barra de navegacion principal de la plataforma.
-//              Muestra accesos rapidos y la sesion del usuario.
-// SPRINT: 1
-// RF: RF-009, RF-010
-// CASO DE USO: UC-20 (Gestionar notificaciones)
+// NOMBRE OBJETO: components/ui/Navbar.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-09, RF-10
+// CASO DE USO: UC-01 (Registrar Cuenta), UC-02 (Iniciar Sesión), UC-20 (Gestionar notificaciones)
+// DESCRIPCION: Barra de navegación principal de la plataforma. Muestra
+//              accesos rápidos, notificaciones y la sesión del usuario.
 // ============================================================
 
 'use client'
@@ -17,8 +17,14 @@ import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 import { Sprout, User, LogOut, History, LayoutDashboard, BookOpen, Menu, X, Bell, AlertTriangle, Activity } from 'lucide-react'
 
-function ClsNavbar() {
-  const { objUsuario, objPerfil, cerrarSesion } = useAuth()
+/**
+ * Barra de navegación principal y global de la plataforma OlivoScan.
+ * Administra accesos a módulos, menú móvil, notificaciones reactivas y sesión.
+ */
+export default function Navbar() {
+  const { usuario, perfil, usuarioActivo, perfilActivo, cerrarSesion } = useAuth()
+  const usuarioActivo = usuario || usuarioActivo
+  const perfilActivo = perfil || perfilActivo
   const pathname = usePathname()
   const router = useRouter()
   
@@ -38,7 +44,7 @@ function ClsNavbar() {
 
   // Obtener notificaciones desde la API
   async function cargarNotificaciones() {
-    if (!objUsuario) return
+    if (!usuarioActivo) return
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) return
@@ -53,7 +59,7 @@ function ClsNavbar() {
         setNotificaciones(data.datos)
       }
     } catch (error) {
-      console.error('Error al cargar notificaciones:', error)
+      // Fallo de red silencioso en notificaciones
     }
   }
 
@@ -79,7 +85,7 @@ function ClsNavbar() {
         )
       }
     } catch (error) {
-      console.error('Error al marcar leida:', error)
+      // Fallo silencioso al marcar notificacion
     }
   }
 
@@ -102,7 +108,7 @@ function ClsNavbar() {
         setNotificaciones(prev => prev.map(n => ({ ...n, leida: true })))
       }
     } catch (error) {
-      console.error('Error al marcar todas leidas:', error)
+      // Fallo silencioso al marcar todas leidas
     }
   }
 
@@ -123,7 +129,7 @@ function ClsNavbar() {
   }, [])
 
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       cargarNotificaciones()
       // Recargar notificaciones cada 30 segundos
       const interval = setInterval(cargarNotificaciones, 30000)
@@ -131,7 +137,7 @@ function ClsNavbar() {
     } else {
       setNotificaciones([])
     }
-  }, [objUsuario])
+  }, [usuarioActivo])
 
   // Ocultar la barra de navegacion en la pantalla de login para tener un diseno mas inmersivo
   if (pathname === '/login') {
@@ -145,7 +151,7 @@ function ClsNavbar() {
       setMenuMovilAbierto(false)
       router.push('/')
     } catch (error) {
-      console.error('Error al cerrar sesion desde la barra de navegacion:', error)
+      // Manejo de error al cerrar sesion
     }
   }
 
@@ -250,7 +256,7 @@ function ClsNavbar() {
             </Link>
  
             {/* Enlaces de navegacion (solo si el usuario esta autenticado) */}
-            {objUsuario && (
+            {usuarioActivo && (
               <div className="hidden md:ml-8 md:flex md:space-x-4">
                 {enlacesNavegacion.map((enlace) => {
                   const Icono = enlace.icono
@@ -276,7 +282,7 @@ function ClsNavbar() {
  
           {/* Lado derecho: Acciones de usuario / Login */}
           <div className="hidden md:flex md:items-center md:gap-4">
-            {objUsuario ? (
+            {usuarioActivo ? (
               <div className="flex items-center gap-3">
                 {/* Campana de Notificaciones */}
                 <div className="relative" ref={dropdownRefDesktop}>
@@ -312,10 +318,10 @@ function ClsNavbar() {
                   }`}
                 >
                   <div className="flex items-center justify-center w-8 h-8 rounded-full bg-olive-200 text-olive-700 font-semibold border border-olive-300">
-                    {objPerfil?.nombre ? objPerfil.nombre.charAt(0).toUpperCase() : objUsuario.email.charAt(0).toUpperCase()}
+                    {perfilActivo?.nombre ? perfilActivo.nombre.charAt(0).toUpperCase() : usuarioActivo.email.charAt(0).toUpperCase()}
                   </div>
                   <span className="max-w-[120px] truncate text-olive-800 font-semibold">
-                    {objPerfil?.nombre || 'Usuario'}
+                    {perfilActivo?.nombre || 'Usuario'}
                   </span>
                 </Link>
                 <button
@@ -346,7 +352,7 @@ function ClsNavbar() {
  
           {/* Boton de menu para dispositivos moviles */}
           <div className="flex items-center gap-2 md:hidden">
-            {objUsuario && (
+            {usuarioActivo && (
               <div className="relative" ref={dropdownRefMobile}>
                 <button
                   onClick={() => setDropdownNotifAbierto(!dropdownNotifAbierto)}
@@ -383,7 +389,7 @@ function ClsNavbar() {
       {/* Menu desplegable movil */}
       {menuMovilAbierto && (
         <div className="md:hidden border-t border-olive-100 bg-white px-4 pt-2 pb-4 space-y-1 shadow-inner animate-slideDown">
-          {objUsuario ? (
+          {usuarioActivo ? (
             <>
               {enlacesNavegacion.map((enlace) => {
                 const Icono = enlace.icono
@@ -416,10 +422,10 @@ function ClsNavbar() {
                   }`}
                 >
                   <div className="flex items-center justify-center w-8 h-8 rounded-full bg-olive-200 text-olive-700 font-semibold border border-olive-300">
-                    {objPerfil?.nombre ? objPerfil.nombre.charAt(0).toUpperCase() : objUsuario.email.charAt(0).toUpperCase()}
+                    {perfilActivo?.nombre ? perfilActivo.nombre.charAt(0).toUpperCase() : usuarioActivo.email.charAt(0).toUpperCase()}
                   </div>
                   <span className="truncate text-olive-800 font-semibold">
-                    {objPerfil?.nombre || 'Mi Perfil'}
+                    {perfilActivo?.nombre || 'Mi Perfil'}
                   </span>
                 </Link>
                 <button
@@ -502,4 +508,4 @@ function ClsNavbar() {
 )
 }
 
-export default ClsNavbar
+export { Navbar as ClsNavbar }

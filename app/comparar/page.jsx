@@ -1,14 +1,13 @@
 // ============================================================
-// ARCHIVO: app/comparar/page.jsx
-// MODULO: Comparar
-// DESCRIPCION: Pagina principal del modulo de comparacion.
-//              Orquesta la seleccion de un analisis previo
-//              y la captura/subida de una foto en tiempo real,
-//              calculando el nuevo diagnostico e integrando el
-//              analisis de evolucion.
-// SPRINT: Adicional (Comparador Evolutivo)
-// RF: RF-001, RF-002, RF-003, RF-005
+// NOMBRE OBJETO: app/comparar/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-01, RF-02, RF-03, RF-05
 // CASO DE USO: UC-13 (Comparar análisis evolutivo)
+// DESCRIPCION: Página principal del módulo de comparación. Orquesta la
+//              selección de un análisis previo y la captura/subida de una
+//              foto en tiempo real, calculando el nuevo diagnóstico e
+//              integrando el análisis comparativo.
 // ============================================================
 
 'use client'
@@ -23,16 +22,19 @@ import { useHistorial } from '@/hooks/useHistorial'
 import { useAnalisis } from '@/hooks/useAnalisis'
 
 // Componentes del modulo
-import ClsCompararSeleccion from '@/components/comparar/CompararSeleccion'
-import ClsCompararResultado from '@/components/comparar/CompararResultado'
-import ClsAnalisisSubirImagen from '@/components/analisis/AnalisisSubirImagen'
+import CompararSeleccion from '@/components/comparar/CompararSeleccion'
+import CompararResultado from '@/components/comparar/CompararResultado'
+import AnalisisSubirImagen from '@/components/analisis/AnalisisSubirImagen'
 
-function ClsCompararPage() {
-  const { objUsuario, cargando: cargandoUsuario } = useAuth()
+/**
+ * Módulo comparativo evolutivo para confrontar dos estados foliares en el tiempo.
+ */
+export default function CompararPage() {
+  const { usuario: usuarioActivo, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
   // Cargar lista de analisis previos
-  const { cargando: cargandoHistorial, errorHistorial, objAnalisisLista, cargarHistorial } = useHistorial()
+  const { cargando: cargandoHistorial, errorHistorial, listaAnalisis, cargarHistorial } = useHistorial()
   
   // Procesamiento del nuevo analisis
   const { cargando: analizando, errorAnalisis, crearAnalisis, guardarFeedback } = useAnalisis()
@@ -40,48 +42,47 @@ function ClsCompararPage() {
   // Estados locales para la orquestacion de etapas
   // Etapas validas: 'seleccionar_historial', 'subir_nueva', 'analizando', 'resultado'
   const [etapa, setEtapa] = useState('seleccionar_historial')
-  const [objAnalisisReferencia, setObjAnalisisReferencia] = useState(null)
-  const [objAnalisisNuevo, setObjAnalisisNuevo] = useState(null)
+  const [analisisReferencia, setAnalisisReferencia] = useState(null)
+  const [analisisNuevo, setAnalisisNuevo] = useState(null)
   const [errorLocal, setErrorLocal] = useState(null)
 
   // Proteger la ruta redireccionando si no existe sesion
   useEffect(() => {
-    if (!cargandoUsuario && !objUsuario) {
+    if (!cargandoUsuario && !usuarioActivo) {
       router.push('/login')
     }
-  }, [objUsuario, cargandoUsuario, router])
+  }, [usuarioActivo, cargandoUsuario, router])
 
   // Cargar el historial tras verificar autenticacion
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       cargarHistorial()
     }
-  }, [objUsuario, cargarHistorial])
+  }, [usuarioActivo, cargarHistorial])
 
   // Manejar seleccion de analisis de referencia
-  function alSeleccionarReferencia(objAnalisis) {
-    setObjAnalisisReferencia(objAnalisis)
+  function alSeleccionarReferencia(analisisSeleccionado) {
+    setAnalisisReferencia(analisisSeleccionado)
     setEtapa('subir_nueva')
     setErrorLocal(null)
   }
 
   // Enviar la nueva imagen capturada para diagnostico
-  async function alSeleccionarNuevaImagen(objArchivo) {
+  async function alSeleccionarNuevaImagen(archivo) {
     setErrorLocal(null)
     setEtapa('analizando')
 
     try {
       // Disparar la creacion del analisis (subida y modelo de IA)
-      const objResultado = await crearAnalisis(objArchivo)
+      const resultado = await crearAnalisis(archivo)
       
-      if (objResultado) {
-        setObjAnalisisNuevo(objResultado)
+      if (resultado) {
+        setAnalisisNuevo(resultado)
         setEtapa('resultado')
       } else {
         throw new Error('No se recibieron datos validos del diagnostico de seguimiento.')
       }
     } catch (error) {
-      console.error('Error al realizar analisis comparativo:', error)
       setErrorLocal(error.message || 'No se pudo analizar la imagen. Intente de nuevo.')
       setEtapa('subir_nueva')
     }
@@ -91,25 +92,24 @@ function ClsCompararPage() {
   async function alGuardarFeedbackSeguimiento(plagaCorregida, notas) {
     setErrorLocal(null)
     try {
-      if (!objAnalisisNuevo) return
-      await guardarFeedback(objAnalisisNuevo.id, plagaCorregida, notas)
+      if (!analisisNuevo) return
+      await guardarFeedback(analisisNuevo.id, plagaCorregida, notas)
     } catch (error) {
-      console.error('Error al guardar notas de seguimiento:', error)
       setErrorLocal('No se pudieron guardar las notas. Intente nuevamente en el historial.')
-      throw error;
+      throw error
     }
   }
 
   // Reiniciar flujo completo para otra comparacion
   function alReiniciarComparacion() {
-    setObjAnalisisReferencia(null)
-    setObjAnalisisNuevo(null)
+    setAnalisisReferencia(null)
+    setAnalisisNuevo(null)
     setErrorLocal(null)
     setEtapa('seleccionar_historial')
   }
 
   // Spinner de carga de sesion
-  if (cargandoUsuario || !objUsuario) {
+  if (cargandoUsuario || !usuarioActivo) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
@@ -166,16 +166,16 @@ function ClsCompararPage() {
                 </p>
               </div>
             ) : (
-              <ClsCompararSeleccion
-                objAnalisisLista={objAnalisisLista}
-                alSeleccionarReferencia={alSeleccionarReferencia}
+              <CompararSeleccion
+                listaAnalisis={listaAnalisis}
+                onSeleccionarReferencia={alSeleccionarReferencia}
               />
             )}
           </div>
         )}
 
         {/* Etapa 2: Subir Nueva Imagen (Seguimiento) */}
-        {etapa === 'subir_nueva' && objAnalisisReferencia && (
+        {etapa === 'subir_nueva' && analisisReferencia && (
           <div className="space-y-6 max-w-3xl mx-auto">
             <div className="flex items-center justify-between">
               <div className="text-left space-y-1">
@@ -183,7 +183,7 @@ function ClsCompararPage() {
                   Paso 2: Suba o capture la nueva muestra
                 </h3>
                 <p className="text-xs text-olive-650">
-                  Compare el estado actual contra la muestra tomada el {new Date(objAnalisisReferencia.creado_en).toLocaleDateString('es-ES')}.
+                  Compare el estado actual contra la muestra tomada el {new Date(analisisReferencia.creado_en).toLocaleDateString('es-ES')}.
                 </p>
               </div>
               <button
@@ -199,7 +199,7 @@ function ClsCompararPage() {
             <div className="bg-white p-4 rounded-2xl border border-olive-100 shadow-sm flex items-center gap-4">
               <div className="w-16 h-16 rounded-xl bg-olive-50 overflow-hidden border border-olive-150 flex-shrink-0">
                 <img
-                  src={objAnalisisReferencia.imagen_url}
+                  src={analisisReferencia.imagen_url}
                   alt="Referencia"
                   className="w-full h-full object-cover"
                 />
@@ -207,15 +207,15 @@ function ClsCompararPage() {
               <div className="space-y-1 min-w-0">
                 <span className="text-[9px] font-extrabold uppercase tracking-wider text-olive-400 block">Referencia Seleccionada</span>
                 <h4 className="text-xs font-bold text-olive-950 truncate">
-                  {objAnalisisReferencia.plaga_corregida || objAnalisisReferencia.plaga_detectada}
+                  {analisisReferencia.plaga_corregida || analisisReferencia.plaga_detectada}
                 </h4>
                 <p className="text-[10px] text-olive-600">
-                  Severidad: {objAnalisisReferencia.severidad.toUpperCase()} - {new Date(objAnalisisReferencia.creado_en).toLocaleDateString('es-ES')}
+                  Severidad: {analisisReferencia.severidad.toUpperCase()} - {new Date(analisisReferencia.creado_en).toLocaleDateString('es-ES')}
                 </p>
               </div>
             </div>
 
-            <ClsAnalisisSubirImagen onImagenSeleccionada={alSeleccionarNuevaImagen} />
+            <AnalisisSubirImagen onImagenSeleccionada={alSeleccionarNuevaImagen} />
           </div>
         )}
 
@@ -239,13 +239,13 @@ function ClsCompararPage() {
         )}
 
         {/* Etapa 4: Resultado Comparativo Lado a Lado */}
-        {etapa === 'resultado' && objAnalisisReferencia && objAnalisisNuevo && (
-          <ClsCompararResultado
-            objAnalisisOriginal={objAnalisisReferencia}
-            objAnalisisNuevo={objAnalisisNuevo}
-            alGuardarNotas={alGuardarFeedbackSeguimiento}
+        {etapa === 'resultado' && analisisReferencia && analisisNuevo && (
+          <CompararResultado
+            analisisOriginal={analisisReferencia}
+            analisisNuevo={analisisNuevo}
+            onGuardarNotas={alGuardarFeedbackSeguimiento}
             cargandoGuardado={analizando}
-            alReiniciar={alReiniciarComparacion}
+            onReiniciar={alReiniciarComparacion}
           />
         )}
 
@@ -254,4 +254,4 @@ function ClsCompararPage() {
   )
 }
 
-export default ClsCompararPage
+

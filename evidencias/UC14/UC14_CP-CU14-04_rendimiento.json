@@ -1,19 +1,19 @@
 {
   "casoPrueba": "CP-CU14-04",
   "descripcion": "Generación consecutiva de 50 reportes PDF",
-  "fechaEjecucion": "2026-10-10T02:03:54.047Z",
+  "fechaEjecucion": "2026-11-13T03:28:23.218Z",
   "parametros": {
     "totalReportesGenerados": 50,
     "umbralTiempoPromedioEsperadoMs": 500,
     "umbralMemoriaDeltaMaxMb": 50
   },
   "metricasObservadas": {
-    "tiempoTotalMs": 767,
-    "tiempoPromedioPorReporteMs": 15.34,
-    "tiempoMinimoMs": 6.64,
-    "tiempoMaximoMs": 42.41,
-    "memoriaHeapFinalMb": 58.87,
-    "incrementoMemoriaHeapMb": -9.49
+    "tiempoTotalMs": 1124,
+    "tiempoPromedioPorReporteMs": 22.48,
+    "tiempoMinimoMs": 11.48,
+    "tiempoMaximoMs": 75.81,
+    "memoriaHeapFinalMb": 77.93,
+    "incrementoMemoriaHeapMb": 27.46
   },
   "criterioAceptacion": {
     "tiempoPromedioCumplido": true,

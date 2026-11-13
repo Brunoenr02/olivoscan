@@ -1,12 +1,11 @@
 // ============================================================
-// ARCHIVO: components/comparar/CompararSeleccion.jsx
-// MODULO: Comparar
-// DESCRIPCION: Componente que visualiza el listado de analisis
-//              anteriores para seleccionar uno como punto inicial
-//              de comparacion.
-// SPRINT: Adicional (Comparador Evolutivo)
-// RF: RF-005
+// NOMBRE OBJETO: components/comparar/CompararSeleccion.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-05 (Historial de análisis con filtros y comparación)
 // CASO DE USO: UC-13 (Comparar análisis evolutivo)
+// DESCRIPCION: Componente para seleccionar un análisis base del historial
+//              con el cual realizar la comparación evolutiva.
 // ============================================================
 
 import React, { useState } from 'react'
@@ -19,25 +18,42 @@ const COLORES_SEVERIDAD = {
   grave: 'bg-red-50 text-red-700 border-red-200'
 }
 
-function ClsCompararSeleccion({
+/**
+ * Componente de cuadrícula interactiva para seleccionar un análisis base del historial.
+ *
+ * @param {Object} props
+ * @param {Array<Object>} [props.listaAnalisis] - Colección de diagnósticos históricos.
+ * @param {Array<Object>} [props.objAnalisisLista] - Prop retrocompatible de historial.
+ * @param {Array<Object>} [props.analisisItemLista] - Prop alternativa de historial.
+ * @param {Function} [props.onSeleccionarReferencia] - Callback al elegir un diagnóstico.
+ * @param {Function} [props.alSeleccionarReferencia] - Prop retrocompatible de selección.
+ * @param {Function} [props.seleccionarHandler] - Prop alternativa de selección.
+ */
+export default function CompararSeleccion({
+  listaAnalisis,
   objAnalisisLista,
-  alSeleccionarReferencia
+  analisisItemLista,
+  onSeleccionarReferencia,
+  alSeleccionarReferencia,
+  seleccionarHandler: propSeleccionarHandler,
 }) {
+  const lista = listaAnalisis || objAnalisisLista || analisisItemLista || []
+  const onSelect = onSeleccionarReferencia || alSeleccionarReferencia || propSeleccionarHandler
   // Estados locales para los filtros dentro de la seleccion
-  const [strBusqueda, setStrBusqueda] = useState('')
-  const [strFiltroSeveridad, setStrFiltroSeveridad] = useState('todos')
+  const [busqueda, setBusqueda] = useState('')
+  const [filtroSeveridad, setFiltroSeveridad] = useState('todos')
 
   // Filtrado de analisis aplicable para la seleccion
-  const listadoFiltrado = objAnalisisLista.filter((item) => {
+  const listadoFiltrado = lista.filter((item) => {
     // 1. Coincidencia por texto (plaga detectada, plaga corregida o notas de campo)
-    const coincideBusqueda = strBusqueda
-      ? (item.plaga_detectada.toLowerCase().includes(strBusqueda.toLowerCase()) ||
-         (item.plaga_corregida && item.plaga_corregida.toLowerCase().includes(strBusqueda.toLowerCase())) ||
-         (item.notas && item.notas.toLowerCase().includes(strBusqueda.toLowerCase())))
+    const coincideBusqueda = busqueda
+      ? (item.plaga_detectada.toLowerCase().includes(busqueda.toLowerCase()) ||
+         (item.plaga_corregida && item.plaga_corregida.toLowerCase().includes(busqueda.toLowerCase())) ||
+         (item.notas && item.notas.toLowerCase().includes(busqueda.toLowerCase())))
       : true
 
     // 2. Coincidencia por severidad
-    const coincideSeveridad = strFiltroSeveridad === 'todos' || item.severidad === strFiltroSeveridad
+    const coincideSeveridad = filtroSeveridad === 'todos' || item.severidad === filtroSeveridad
 
     return coincideBusqueda && coincideSeveridad
   })
@@ -51,8 +67,8 @@ function ClsCompararSeleccion({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-olive-400" />
           <input
             type="text"
-            value={strBusqueda}
-            onChange={(e) => setStrBusqueda(e.target.value)}
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por plaga o notas de campo..."
             className="w-full pl-10 pr-4 py-2 text-xs bg-olive-50/20 border border-olive-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-500/25 transition-all text-olive-950 font-medium placeholder-olive-400"
           />
@@ -67,9 +83,9 @@ function ClsCompararSeleccion({
             <button
               key={sev}
               type="button"
-              onClick={() => setStrFiltroSeveridad(sev)}
+              onClick={() => setFiltroSeveridad(sev)}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase border transition-all cursor-pointer whitespace-nowrap ${
-                strFiltroSeveridad === sev
+                filtroSeveridad === sev
                   ? 'bg-olive-600 text-white border-olive-600 shadow-sm'
                   : 'bg-white text-olive-700 border-olive-200 hover:bg-olive-50'
               }`}
@@ -92,29 +108,29 @@ function ClsCompararSeleccion({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {listadoFiltrado.map((objAnalisis) => {
-            const plagaNombre = objAnalisis.plaga_corregida || objAnalisis.plaga_detectada
-            const strFecha = new Date(objAnalisis.creado_en).toLocaleDateString('es-ES', {
+          {listadoFiltrado.map((analisisItem) => {
+            const plagaNombre = analisisItem.plaga_corregida || analisisItem.plaga_detectada
+            const fechaFormateada = new Date(analisisItem.creado_en).toLocaleDateString('es-ES', {
               year: 'numeric', month: 'short', day: '2-digit'
             })
 
             return (
               <div
-                key={objAnalisis.id}
+                key={analisisItem.id}
                 className="bg-white rounded-2xl border border-olive-100 overflow-hidden shadow-sm hover:shadow-md hover:border-olive-200 flex flex-col justify-between transition-all"
               >
                 {/* Cabecera / Imagen */}
                 <div className="relative aspect-[4/3] w-full bg-olive-50 overflow-hidden border-b border-olive-50">
                   <img
-                    src={objAnalisis.imagen_url}
+                    src={analisisItem.imagen_url}
                     alt={plagaNombre}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute top-3 right-3">
                     <span className={`px-2 py-0.5 rounded text-[9px] font-bold border uppercase tracking-wider shadow-sm ${
-                      COLORES_SEVERIDAD[objAnalisis.severidad]
+                      COLORES_SEVERIDAD[analisisItem.severidad]
                     }`}>
-                      {objAnalisis.severidad}
+                      {analisisItem.severidad}
                     </span>
                   </div>
                 </div>
@@ -125,10 +141,10 @@ function ClsCompararSeleccion({
                     <div className="flex items-center justify-between text-[10px] text-olive-400 font-bold">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" />
-                        {strFecha}
+                        {fechaFormateada}
                       </span>
                       <span>
-                        Confianza: {Number(objAnalisis.confianza).toFixed(1)}%
+                        Confianza: {Number(analisisItem.confianza).toFixed(1)}%
                       </span>
                     </div>
 
@@ -136,9 +152,9 @@ function ClsCompararSeleccion({
                       {plagaNombre}
                     </h4>
 
-                    {objAnalisis.notas && (
+                    {analisisItem.notas && (
                       <p className="text-[11px] text-olive-650 line-clamp-2 italic leading-relaxed">
-                        &ldquo;{objAnalisis.notas}&rdquo;
+                        &ldquo;{analisisItem.notas}&rdquo;
                       </p>
                     )}
                   </div>
@@ -146,7 +162,7 @@ function ClsCompararSeleccion({
                   {/* Accion Seleccionar */}
                   <button
                     type="button"
-                    onClick={() => alSeleccionarReferencia(objAnalisis)}
+                    onClick={() => onSelect && onSelect(analisisItem)}
                     className="w-full py-2 bg-olive-50 hover:bg-olive-100 text-olive-750 text-xs font-bold rounded-xl border border-olive-200 flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Activity className="w-3.5 h-3.5" />
@@ -162,4 +178,4 @@ function ClsCompararSeleccion({
   )
 }
 
-export default ClsCompararSeleccion
+export { CompararSeleccion as ClsCompararSeleccion }

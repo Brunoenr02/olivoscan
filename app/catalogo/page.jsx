@@ -31,7 +31,7 @@ function desplazarAlInicioFormulario(idElemento = 'form-edicion-plaga') {
  * Página principal del catálogo técnico de plagas del olivo.
  */
 export default function CatalogoPage() {
-  const { objUsuario, objPerfil, cargando } = useAuth()
+  const { usuario: usuarioActivo, perfil: perfilActivo, cargando } = useAuth()
   const router = useRouter()
 
   const [plagas, setPlagas] = useState([])
@@ -208,10 +208,10 @@ export default function CatalogoPage() {
   }
 
   useEffect(() => {
-    if (!cargando && !objUsuario) {
+    if (!cargando && !usuarioActivo) {
       router.push('/login')
     }
-  }, [objUsuario, cargando, router])
+  }, [usuarioActivo, cargando, router])
 
   async function cargarCatalogo() {
     try {
@@ -241,10 +241,10 @@ export default function CatalogoPage() {
   }
 
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       cargarCatalogo()
     }
-  }, [objUsuario])
+  }, [usuarioActivo])
 
   const plagasFiltradas = plagas.filter((plaga) => {
     const coincideBusqueda =
@@ -272,7 +272,7 @@ export default function CatalogoPage() {
     return true
   })
 
-  if (cargando || !objUsuario) {
+  if (cargando || !usuarioActivo) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
@@ -295,7 +295,7 @@ export default function CatalogoPage() {
             Fichas técnicas de prevención, síntomas y tratamientos para tu olivar.
           </p>
         </div>
-        {objPerfil?.rol === 'admin' && (
+        {perfilActivo?.rol === 'admin' && (
           <button
             type="button"
             onClick={manejarAgregarPlaga}
@@ -310,7 +310,7 @@ export default function CatalogoPage() {
       {!cargandoPlagas && !errorPlagas && plagas.length > 0 && (
         <CatalogoAlertaEstacional
           plagas={plagas}
-          zonaUsuario={objPerfil?.zona_geografica}
+          zonaUsuario={perfilActivo?.zona_geografica}
         />
       )}
 
@@ -376,7 +376,7 @@ export default function CatalogoPage() {
             <CatalogoFichaPlaga
               key={plaga.id}
               plaga={plaga}
-              esAdmin={objPerfil?.rol === 'admin'}
+              esAdmin={perfilActivo?.rol === 'admin'}
               onEditar={manejarEditarPlaga}
               onEliminar={manejarConfirmarEliminar}
             />

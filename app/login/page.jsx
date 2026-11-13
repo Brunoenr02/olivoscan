@@ -1,11 +1,12 @@
 // ============================================================
-// ARCHIVO: app/login/page.jsx
-// MODULO: Autenticacion
-// DESCRIPCION: Interfaz unificada de inicio de sesion, registro y
-//              recuperacion de contrasena de OlivoScan.
-// SPRINT: 1
-// RF: RF-009, RF-010
+// NOMBRE OBJETO: app/login/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-09, RF-10
 // CASO DE USO: UC-01 (Registrar Cuenta), UC-02 (Iniciar Sesión), UC-04 (Restablecer Contraseña)
+// DESCRIPCION: Página de autenticación que consolida los formularios de
+//              inicio de sesión, registro de nuevos agricultores y
+//              recuperación de contraseña.
 // ============================================================
 
 'use client'
@@ -16,10 +17,10 @@ import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, Mail, Lock, User, MapPin, AlertCircle, CheckCircle } from 'lucide-react'
 
-function ClsLoginPageContent() {
+function LoginPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { objUsuario, iniciarSesion, registrarse, recuperarContrasena } = useAuth()
+  const { usuario: usuarioActivo, iniciarSesion, registrarse, recuperarContrasena } = useAuth()
 
   // Estados locales para los campos del formulario
   const [nombre, setNombre] = useState('')
@@ -38,10 +39,10 @@ function ClsLoginPageContent() {
 
   // Redireccionar al dashboard si el usuario ya esta autenticado
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       router.push('/dashboard')
     }
-  }, [objUsuario, router])
+  }, [usuarioActivo, router])
 
   // Leer parametros de URL para establecer el estado inicial
   useEffect(() => {
@@ -81,7 +82,7 @@ function ClsLoginPageContent() {
     setEstaCargando(true)
     try {
       await iniciarSesion(email, contrasena)
-      // La redireccion se maneja en el useEffect al detectar el objUsuario
+      // La redirección se maneja en el useEffect al detectar el usuario activo
     } catch (error) {
       setMensajeError(error.message || 'No se pudo iniciar sesion. Compruebe sus credenciales.')
     } finally {
@@ -469,7 +470,10 @@ function ClsLoginPageContent() {
   )
 }
 
-function ClsLoginPage() {
+/**
+ * Página de autenticación unificada con pestañas de ingreso, registro y recuperación.
+ */
+export default function LoginPage() {
   return (
     <Suspense fallback={
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] bg-gradient-to-br from-olive-50 via-white to-olive-100/50">
@@ -477,9 +481,9 @@ function ClsLoginPage() {
         <p className="mt-4 text-sm font-medium text-olive-700">Cargando formulario...</p>
       </div>
     }>
-      <ClsLoginPageContent />
+      <LoginPageContent />
     </Suspense>
   )
 }
 
-export default ClsLoginPage
+

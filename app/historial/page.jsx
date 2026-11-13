@@ -27,7 +27,7 @@ import HistorialComparacion, { LIMITE_MAXIMO_COMPARACION } from '@/components/hi
  * Página de historial de diagnósticos foliares y comparación evolutiva.
  */
 export default function HistorialPage() {
-  const { objUsuario, objPerfil, cargando: cargandoUsuario } = useAuth()
+  const { usuario: usuarioActivo, perfil: perfilActivo, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
   const { cargando: cargandoHistorial, errorHistorial, listaAnalisis, cargarHistorial, eliminarAnalisis } = useHistorial()
@@ -42,16 +42,16 @@ export default function HistorialPage() {
 
   // Fail Fast: Proteger ruta redireccionando si no existe sesión
   useEffect(() => {
-    if (!cargandoUsuario && !objUsuario) {
+    if (!cargandoUsuario && !usuarioActivo) {
       router.push('/login')
     }
-  }, [objUsuario, cargandoUsuario, router])
+  }, [usuarioActivo, cargandoUsuario, router])
 
   useEffect(() => {
-    if (objUsuario) {
+    if (usuarioActivo) {
       cargarHistorial()
     }
-  }, [objUsuario, cargarHistorial])
+  }, [usuarioActivo, cargarHistorial])
 
   function manejarLimpiarFiltros() {
     setBusqueda('')
@@ -102,7 +102,7 @@ export default function HistorialPage() {
     ? listaAnalisis.find((item) => item.id === idsSeleccionados[1]) 
     : null
 
-  if (cargandoUsuario || !objUsuario) {
+  if (cargandoUsuario || !usuarioActivo) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
@@ -170,7 +170,7 @@ export default function HistorialPage() {
           idsSeleccionados={idsSeleccionados}
           onCambiarSeleccionComparar={setIdsSeleccionados}
           onEliminar={eliminarAnalisis}
-          nombreUsuario={objPerfil?.nombre || 'Agricultor'}
+          nombreUsuario={perfilActivo?.nombre || 'Agricultor'}
         />
       )}
     </div>

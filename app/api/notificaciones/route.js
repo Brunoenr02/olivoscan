@@ -1,24 +1,41 @@
 // ============================================================
-// ARCHIVO: app/api/notificaciones/route.js
-// DESCRIPCION: Endpoints GET (listar notificaciones del usuario)
-//              y PUT (marcar notificaciones como leidas).
-// SPRINT: 3
-// RF: RF-007, RF-008
+// NOMBRE OBJETO: app/api/notificaciones/route.js
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-07, RF-08
 // CASO DE USO: UC-20 (Gestionar notificaciones)
+// DESCRIPCION: Endpoints GET (listar notificaciones del usuario) y PUT
+//              (marcar notificaciones como leídas).
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'
 
-// GET /api/notificaciones
+const CODIGOS_HTTP = {
+  OK: 200,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  INTERNAL_ERROR: 500,
+}
+
+function respuestaError(mensaje, status = CODIGOS_HTTP.BAD_REQUEST) {
+  return Response.json({ datos: null, error: mensaje }, { status })
+}
+
+function respuestaExitosa(datos, status = CODIGOS_HTTP.OK) {
+  return Response.json({ datos, error: null }, { status })
+}
+
+/**
+ * Controlador GET para consultar todas las notificaciones activas del usuario.
+ *
+ * @param {Request} request - Petición HTTP con token Bearer.
+ * @returns {Promise<Response>} Lista de notificaciones del usuario.
+ */
 export async function GET(request) {
   try {
-    // 1. Validar autenticacion mediante Token Bearer
     const authHeader = request.headers.get('authorization')
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return Response.json(
-        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
-        { status: 401 }
-      )
+      return respuestaError('No autorizado. Se requiere token Bearer.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
     const token = authHeader.split(' ')[1]
@@ -33,16 +50,11 @@ export async function GET(request) {
       },
     })
 
-    // Validar token y obtener info del usuario
     const { data: { user }, error: authError } = await userSupabase.auth.getUser()
     if (authError || !user) {
-      return Response.json(
-        { datos: null, error: 'Token invalido o sesion expirada.' },
-        { status: 401 }
-      )
+      return respuestaError('Token invalido o sesion expirada.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
-    // 2. Obtener notificaciones del usuario ordenadas por creacion descendente
     const { data: notificaciones, error: dbError } = await userSupabase
       .from('notificaciones')
       .select('*')
@@ -50,34 +62,26 @@ export async function GET(request) {
       .order('creado_en', { ascending: false })
 
     if (dbError) {
-      console.error('Error al obtener notificaciones:', dbError)
-      return Response.json(
-        { datos: null, error: 'Error al recuperar las notificaciones.' },
-        { status: 500 }
-      )
+      return respuestaError('Error al recuperar las notificaciones.', CODIGOS_HTTP.INTERNAL_ERROR)
     }
 
-    return Response.json({ datos: notificaciones, error: null })
-
-  } catch (error) {
-    console.error('Error critico en GET /api/notificaciones:', error)
-    return Response.json(
-      { datos: null, error: 'Ocurrio un error inesperado al procesar la solicitud.' },
-      { status: 500 }
-    )
+    return respuestaExitosa(notificaciones, CODIGOS_HTTP.OK)
+  } catch {
+    return respuestaError('Ocurrio un error inesperado al procesar la solicitud.', CODIGOS_HTTP.INTERNAL_ERROR)
   }
 }
 
-// PUT /api/notificaciones
+/**
+ * Controlador PUT para marcar una notificación específica o todas como leídas.
+ *
+ * @param {Request} request - Petición HTTP con JSON conteniendo id o flag marcarTodas.
+ * @returns {Promise<Response>} Registro(s) de notificaciones actualizados.
+ */
 export async function PUT(request) {
   try {
-    // 1. Validar autenticacion mediante Token Bearer
     const authHeader = request.headers.get('authorization')
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return Response.json(
-        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
-        { status: 401 }
-      )
+      return respuestaError('No autorizado. Se requiere token Bearer.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
     const token = authHeader.split(' ')[1]
@@ -92,21 +96,15 @@ export async function PUT(request) {
       },
     })
 
-    // Validar token y obtener info del usuario
     const { data: { user }, error: authError } = await userSupabase.auth.getUser()
     if (authError || !user) {
-      return Response.json(
-        { datos: null, error: 'Token invalido o sesion expirada.' },
-        { status: 401 }
-      )
+      return respuestaError('Token invalido o sesion expirada.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
-    // 2. Leer cuerpo de peticion
     const body = await request.json().catch(() => ({}))
     const { id, marcarTodas } = body
 
     if (marcarTodas) {
-      // Marcar todas las notificaciones del usuario como leidas
       const { data: actualizadas, error: updateError } = await userSupabase
         .from('notificaciones')
         .update({ leida: true })
@@ -114,47 +112,30 @@ export async function PUT(request) {
         .select()
 
       if (updateError) {
-        console.error('Error al marcar todas las notificaciones:', updateError)
-        return Response.json(
-          { datos: null, error: 'No se pudieron actualizar las notificaciones.' },
-          { status: 500 }
-        )
+        return respuestaError('No se pudieron actualizar las notificaciones.', CODIGOS_HTTP.INTERNAL_ERROR)
       }
 
-      return Response.json({ datos: actualizadas, error: null })
+      return respuestaExitosa(actualizadas, CODIGOS_HTTP.OK)
     }
 
     if (!id) {
-      return Response.json(
-        { datos: null, error: 'Falta especificar el id de la notificacion o el flag marcarTodas.' },
-        { status: 400 }
-      )
+      return respuestaError('Falta especificar el id de la notificacion o el flag marcarTodas.', CODIGOS_HTTP.BAD_REQUEST)
     }
 
-    // Marcar una notificacion especifica como leida
     const { data: actualizada, error: updateError } = await userSupabase
       .from('notificaciones')
       .update({ leida: true })
       .eq('id', id)
-      .eq('usuario_id', user.id) // Asegurar propiedad para RLS y seguridad
+      .eq('usuario_id', user.id)
       .select()
       .single()
 
     if (updateError) {
-      console.error('Error al actualizar notificacion:', updateError)
-      return Response.json(
-        { datos: null, error: 'No se pudo actualizar la notificacion seleccionada.' },
-        { status: 500 }
-      )
+      return respuestaError('No se pudo actualizar la notificacion seleccionada.', CODIGOS_HTTP.INTERNAL_ERROR)
     }
 
-    return Response.json({ datos: actualizada, error: null })
-
-  } catch (error) {
-    console.error('Error critico en PUT /api/notificaciones:', error)
-    return Response.json(
-      { datos: null, error: 'Ocurrio un error inesperado al procesar la solicitud.' },
-      { status: 500 }
-    )
+    return respuestaExitosa(actualizada, CODIGOS_HTTP.OK)
+  } catch {
+    return respuestaError('Ocurrio un error inesperado al procesar la solicitud.', CODIGOS_HTTP.INTERNAL_ERROR)
   }
 }

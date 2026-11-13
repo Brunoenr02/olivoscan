@@ -1,24 +1,32 @@
 // ============================================================
-// ARCHIVO: components/dashboard/DashboardGrafico.jsx
-// MODULO: Dashboard
-// DESCRIPCION: Grafico de barras mensual interactivo hecho con SVG puro.
-//              Evita problemas de hidratacion y dependencias en React 19.
-// SPRINT: 4
-// RF: RF-008
+// NOMBRE OBJETO: components/dashboard/DashboardGrafico.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-08 (Dashboard de métricas y estadísticas)
 // CASO DE USO: UC-19 (Visualizar métricas en dashboard)
+// DESCRIPCION: Componente de visualización gráfica de evolución de salud
+//              del olivar mediante gráficos interactivos.
 // ============================================================
 
 import React, { useState } from 'react'
 import { Info } from 'lucide-react'
 
 // Grafico SVG interactivo que muestra los diagnosticos de los ultimos 6 meses
-function ClsDashboardGrafico({ objDatosGrafico }) {
+/**
+ * Componente de visualización gráfica SVG interactiva para el historial mensual.
+ *
+ * @param {Object} props
+ * @param {Array<Object>} [props.datosGrafico] - Colección de métricas por mes.
+ * @param {Array<Object>} [props.objDatosGrafico] - Prop retrocompatible.
+ */
+export default function DashboardGrafico({ datosGrafico, objDatosGrafico }) {
+  const datos = datosGrafico || objDatosGrafico
   // Estado para controlar el elemento del grafico sobre el cual esta el cursor
-  const [objHoverInfo, setObjHoverInfo] = useState(null) // { x, y, mes, sanas, plagas } o null
+  const [hoverInfo, setHoverInfo] = useState(null) // { x, y, mes, sanas, plagas } o null
 
   // Si no hay datos, inicializamos un listado de mockup vacio para dibujar la cuadricula
-  const listadoDatos = objDatosGrafico && objDatosGrafico.length > 0
-    ? objDatosGrafico
+  const listadoDatos = datos && datos.length > 0
+    ? datos
     : [
         { mes: 'Ene', sanas: 0, plagas: 0 },
         { mes: 'Feb', sanas: 0, plagas: 0 },
@@ -138,14 +146,14 @@ function ClsDashboardGrafico({ objDatosGrafico }) {
                     height={Math.max(altoSanas, 2)} // Altura minima de 2px para que se distinga
                     rx="3"
                     className="fill-olive-500 hover:fill-olive-650 transition-all duration-200 cursor-pointer"
-                    onMouseEnter={(e) => setObjHoverInfo({
+                    onMouseEnter={(e) => setHoverInfo({
                       x: xSanas + (anchoBarra / 2),
                       y: ySanas,
                       mes: item.mes,
                       tipo: 'Hojas Sanas',
                       cantidad: item.sanas
                     })}
-                    onMouseLeave={() => setObjHoverInfo(null)}
+                    onMouseLeave={() => setHoverInfo(null)}
                   />
 
                   {/* Barra de Plagas */}
@@ -156,14 +164,14 @@ function ClsDashboardGrafico({ objDatosGrafico }) {
                     height={Math.max(altoPlagas, 2)}
                     rx="3"
                     className="fill-amber-600 hover:fill-amber-750 transition-all duration-200 cursor-pointer"
-                    onMouseEnter={(e) => setObjHoverInfo({
+                    onMouseEnter={(e) => setHoverInfo({
                       x: xPlagas + (anchoBarra / 2),
                       y: yPlagas,
                       mes: item.mes,
                       tipo: 'Plagas',
                       cantidad: item.plagas
                     })}
-                    onMouseLeave={() => setObjHoverInfo(null)}
+                    onMouseLeave={() => setHoverInfo(null)}
                   />
 
                   {/* Etiqueta del mes (Eje X) */}
@@ -193,20 +201,20 @@ function ClsDashboardGrafico({ objDatosGrafico }) {
       </div>
 
       {/* 3. Tooltip HTML Flotante dinámico */}
-      {objHoverInfo && (
+      {hoverInfo && (
         <div 
           className="absolute z-20 bg-olive-950 text-white p-3 rounded-lg shadow-xl text-xs font-medium space-y-1 pointer-events-none transform -translate-x-1/2 -translate-y-full border border-olive-800 animate-fadeIn"
           style={{
-            left: `${(objHoverInfo.x / ANCHO_TOTAL) * 100}%`,
-            top: `${(objHoverInfo.y / ALTO_TOTAL) * 100 - 4}%`
+            left: `${(hoverInfo.x / ANCHO_TOTAL) * 100}%`,
+            top: `${(hoverInfo.y / ALTO_TOTAL) * 100 - 4}%`
           }}
         >
           <span className="block font-bold text-olive-200 border-b border-olive-800 pb-1 mb-1">
-            {objHoverInfo.mes}
+            {hoverInfo.mes}
           </span>
           <div className="flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${objHoverInfo.tipo === 'Hojas Sanas' ? 'bg-olive-500' : 'bg-amber-500'}`} />
-            <span>{objHoverInfo.tipo}: <strong className="text-white">{objHoverInfo.cantidad}</strong></span>
+            <span className={`w-2 h-2 rounded-full ${hoverInfo.tipo === 'Hojas Sanas' ? 'bg-olive-500' : 'bg-amber-500'}`} />
+            <span>{hoverInfo.tipo}: <strong className="text-white">{hoverInfo.cantidad}</strong></span>
           </div>
         </div>
       )}
@@ -220,4 +228,4 @@ function ClsDashboardGrafico({ objDatosGrafico }) {
   )
 }
 
-export default ClsDashboardGrafico
+export { DashboardGrafico as ClsDashboardGrafico }

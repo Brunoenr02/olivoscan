@@ -1,33 +1,46 @@
 // ============================================================
-// ARCHIVO: app/api/dashboard/route.js
-// MODULO: Dashboard
-// DESCRIPCION: Endpoint GET para obtener las estadisticas y resumenes
-//              de analisis del usuario autenticado para el dashboard.
-// SPRINT: 4
-// RF: RF-008
+// NOMBRE OBJETO: app/api/dashboard/route.js
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-08 (Dashboard de métricas y estadísticas)
 // CASO DE USO: UC-19 (Visualizar métricas en dashboard)
+// DESCRIPCION: Endpoint GET para obtener las estadísticas y resúmenes de
+//              análisis del usuario autenticado para el dashboard.
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'
 
-// GET /api/dashboard
-// Retorna metricas clave, listado mensual de frecuencia y top de plagas del usuario activo.
+const CODIGOS_HTTP = {
+  OK: 200,
+  UNAUTHORIZED: 401,
+  INTERNAL_ERROR: 500,
+}
+
+function respuestaError(mensaje, status = CODIGOS_HTTP.BAD_REQUEST) {
+  return Response.json({ datos: null, error: mensaje }, { status })
+}
+
+function respuestaExitosa(datos, status = CODIGOS_HTTP.OK) {
+  return Response.json({ datos, error: null }, { status })
+}
+
+/**
+ * Controlador GET para consolidar métricas clave y evolución mensual de diagnósticos del usuario activo.
+ *
+ * @param {Request} request - Petición HTTP con cabecera de autorización Bearer.
+ * @returns {Promise<Response>} Respuesta JSON con las estadísticas consolidadas.
+ */
 export async function GET(request) {
   try {
-    // 1. Validar autenticacion mediante Token Bearer
     const authHeader = request.headers.get('authorization')
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return Response.json(
-        { datos: null, error: 'No autorizado. Se requiere token Bearer.' },
-        { status: 401 }
-      )
+      return respuestaError('No autorizado. Se requiere token Bearer.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
     const token = authHeader.split(' ')[1]
     const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
     const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-    // Inicializar cliente Supabase temporal respetando RLS
     const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
       global: {
         headers: {
@@ -36,43 +49,29 @@ export async function GET(request) {
       },
     })
 
-    // Validar token y obtener informacion del usuario activo
     const { data: { user }, error: authError } = await userSupabase.auth.getUser()
     if (authError || !user) {
-      return Response.json(
-        { datos: null, error: 'Token invalido o sesion expirada.' },
-        { status: 401 }
-      )
+      return respuestaError('Token invalido o sesion expirada.', CODIGOS_HTTP.UNAUTHORIZED)
     }
 
-    // 2. Consultar todos los analisis del usuario para realizar los calculos agregados en memoria
-    const { data: objAnalisisLista, error: dbError } = await userSupabase
+    const { data: listaAnalisis, error: dbError } = await userSupabase
       .from('analisis')
       .select('*')
       .eq('usuario_id', user.id)
       .order('creado_en', { ascending: false })
 
     if (dbError) {
-      console.error('Error al obtener analisis para dashboard:', dbError)
-      return Response.json(
-        { datos: null, error: 'Error al recuperar datos del dashboard.' },
-        { status: 500 }
-      )
+      return respuestaError('Error al recuperar datos del dashboard.', CODIGOS_HTTP.INTERNAL_ERROR)
     }
 
-    // 3. Inicializar metricas base
-    const totalAnalisis = objAnalisisLista.length
+    const totalAnalisis = (listaAnalisis || []).length
     let alertasActivas = 0
     let cultivosInfectados = 0
-    const ultimoAnalisis = totalAnalisis > 0 ? objAnalisisLista[0] : null
+    const ultimoAnalisis = totalAnalisis > 0 ? listaAnalisis[0] : null
 
-    // Mapeo para contar frecuencias de cada plaga
     const conteoPlagas = {}
-
-    // Mapeo para agrupacion mensual de los ultimos 6 meses
     const conteoMensual = {}
     
-    // Obtener los ultimos 6 meses ordenados cronologicamente para el grafico
     const nombresMeses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
     const ultimosMesesKeys = []
     
@@ -87,29 +86,24 @@ export async function GET(request) {
       conteoMensual[claveMes] = { mes: claveMes, sanas: 0, plagas: 0 }
     }
 
-    // 4. Recorrer los analisis para acumular estadisticas
-    objAnalisisLista.forEach((objAnalisis) => {
-      const esSana = objAnalisis.plaga_detectada === 'Hoja Sana' || objAnalisis.plaga_corregida === 'Hoja Sana'
-      const plagaNombre = objAnalisis.plaga_corregida || objAnalisis.plaga_detectada
+    (listaAnalisis || []).forEach((analisis) => {
+      const esSana = analisis.plaga_detectada === 'Hoja Sana' || analisis.plaga_corregida === 'Hoja Sana'
+      const plagaNombre = analisis.plaga_corregida || analisis.plaga_detectada
 
-      // Contar alertas activas (severidad grave)
-      if (objAnalisis.severidad === 'grave') {
+      if (analisis.severidad === 'grave') {
         alertasActivas++
       }
 
-      // Contar cultivos infectados: plagas con severidad moderada o grave detectadas en los ultimos 30 dias
-      const diasDiferencia = (new Date() - new Date(objAnalisis.creado_en)) / (1000 * 60 * 60 * 24)
-      if (!esSana && (objAnalisis.severidad === 'grave' || objAnalisis.severidad === 'moderado') && diasDiferencia <= 30) {
+      const diasDiferencia = (new Date() - new Date(analisis.creado_en)) / (1000 * 60 * 60 * 24)
+      if (!esSana && (analisis.severidad === 'grave' || analisis.severidad === 'moderado') && diasDiferencia <= 30) {
         cultivosInfectados++
       }
 
-      // Acumular conteo de plagas (excluyendo Hoja Sana) para el top del dashboard
       if (!esSana) {
         conteoPlagas[plagaNombre] = (conteoPlagas[plagaNombre] || 0) + 1
       }
 
-      // Agrupar frecuencias por mes para el grafico (solo de los ultimos 6 meses mapeados)
-      const fechaAnalisis = new Date(objAnalisis.creado_en)
+      const fechaAnalisis = new Date(analisis.creado_en)
       const claveMesAnalisis = `${nombresMeses[fechaAnalisis.getMonth()]} ${fechaAnalisis.getFullYear()}`
       
       if (conteoMensual[claveMesAnalisis]) {
@@ -121,33 +115,23 @@ export async function GET(request) {
       }
     })
 
-    // Transformar agrupacion mensual en array ordenado cronologicamente para el grafico
     const datosGrafico = ultimosMesesKeys.map(key => conteoMensual[key])
 
-    // Transformar top de plagas en un array ordenado de mayor a menor frecuencia
     const plagasMasFrecuentes = Object.entries(conteoPlagas)
       .map(([nombre, cantidad]) => ({ nombre, cantidad }))
       .sort((a, b) => b.cantidad - a.cantidad)
-      .slice(0, 5) // limitar a las 5 mas comunes
+      .slice(0, 5)
 
-    // 5. Retornar respuesta consolidada
-    return Response.json({
-      datos: {
-        totalAnalisis,
-        alertasActivas,
-        cultivosInfectados,
-        ultimoAnalisis,
-        datosGrafico,
-        plagasMasFrecuentes,
-      },
-      error: null
-    })
+    return respuestaExitosa({
+      totalAnalisis,
+      alertasActivas,
+      cultivosInfectados,
+      ultimoAnalisis,
+      datosGrafico,
+      plagasMasFrecuentes,
+    }, CODIGOS_HTTP.OK)
 
-  } catch (error) {
-    console.error('Error critico en GET /api/dashboard:', error)
-    return Response.json(
-      { datos: null, error: 'Ocurrio un error inesperado al procesar las estadisticas del dashboard.' },
-      { status: 500 }
-    )
+  } catch {
+    return respuestaError('Ocurrio un error inesperado al procesar las estadisticas del dashboard.', CODIGOS_HTTP.INTERNAL_ERROR)
   }
 }

@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: components/perfil/PerfilCambiarContrasena.jsx
-// MODULO: Perfil
-// DESCRIPCION: Componente para modificar la contrasena de acceso
-//              del usuario en Supabase Auth.
-// SPRINT: 1
-// RF: RF-010
+// NOMBRE OBJETO: components/perfil/PerfilCambiarContrasena.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-10 (Gestión de perfil y configuración de cuenta)
 // CASO DE USO: UC-04 (Restablecer Contraseña)
+// DESCRIPCION: Componente con formulario para cambio seguro de contraseña
+//              de acceso.
 // ============================================================
 
 'use client'
@@ -13,7 +13,15 @@
 import { useState } from 'react'
 import { Lock, CheckCircle, AlertCircle } from 'lucide-react'
 
-function ClsPerfilCambiarContrasena({ cambiarContrasena }) {
+const LONGITUD_MINIMA_CONTRASENA = 6
+
+/**
+ * Formulario con validación y confirmación para cambio de contraseña de acceso.
+ *
+ * @param {Object} props
+ * @param {Function} props.cambiarContrasena - Función asíncrona para actualizar clave.
+ */
+export default function PerfilCambiarContrasena({ cambiarContrasena }) {
   // Estados locales para los campos de contraseñas
   const [contrasenaNueva, setContrasenaNueva] = useState('')
   const [contrasenaConfirmar, setContrasenaConfirmar] = useState('')
@@ -38,7 +46,7 @@ function ClsPerfilCambiarContrasena({ cambiarContrasena }) {
       return
     }
 
-    if (contrasenaNueva.length < 6) {
+    if (contrasenaNueva.length < LONGITUD_MINIMA_CONTRASENA) {
       setMensajeError('La nueva contrasena debe contener al menos 6 caracteres.')
       return
     }
@@ -190,4 +198,4 @@ function ClsPerfilCambiarContrasena({ cambiarContrasena }) {
   )
 }
 
-export default ClsPerfilCambiarContrasena
+export { PerfilCambiarContrasena as ClsPerfilCambiarContrasena }

@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: app/analisis/compartido/[id]/page.jsx
-// MODULO: Analisis
-// DESCRIPCION: Pagina publica para la visualizacion de un diagnostico
-//              compartido. No requiere autenticacion.
-// SPRINT: 4
-// RF: RF-006
+// NOMBRE OBJETO: app/analisis/compartido/[id]/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-06 (Exportación y compartición de reportes)
 // CASO DE USO: UC-15 (Compartir Diagnóstico)
+// DESCRIPCION: Página pública para la visualización de un diagnóstico
+//              compartido. No requiere autenticación.
 // ============================================================
 
 'use client'
@@ -15,18 +15,24 @@ import Link from 'next/link'
 import { Sprout, AlertCircle, Info, ShieldAlert, Sparkles } from 'lucide-react'
 
 // Importaciones de componentes de UI compartidos
-import ClsAnalisisNivelConfianza from '@/components/analisis/AnalisisNivelConfianza'
-import ClsAnalisisNivelSeveridad from '@/components/analisis/AnalisisNivelSeveridad'
-import ClsAnalisisRecomendacionTratamiento from '@/components/analisis/AnalisisRecomendacionTratamiento'
+import AnalisisNivelConfianza from '@/components/analisis/AnalisisNivelConfianza'
+import AnalisisNivelSeveridad from '@/components/analisis/AnalisisNivelSeveridad'
+import AnalisisRecomendacionTratamiento from '@/components/analisis/AnalisisRecomendacionTratamiento'
 
-function ClsCompartidoPage({ params }) {
+/**
+ * Página pública para visualizar un informe de diagnóstico compartido por enlace UUID.
+ *
+ * @param {Object} props
+ * @param {Promise<{ id: string }>} props.params - Parámetro dinámico de ruta.
+ */
+export default function CompartidoPage({ params }) {
   // Desempaquetar la promesa de params requerida en Next.js 15+
   const { id } = use(params)
 
   // Estados locales para el diagnostico compartido
-  const [objAnalisis, setObjAnalisis] = useState(null)
+  const [analisis, setAnalisis] = useState(null)
   const [cargando, setCargando] = useState(true)
-  const [strError, setStrError] = useState(null)
+  const [error, setError] = useState(null)
 
   // Cargar la informacion publica del analisis desde la API
   useEffect(() => {
@@ -35,7 +41,7 @@ function ClsCompartidoPage({ params }) {
       
       try {
         setCargando(true)
-        setStrError(null)
+        setError(null)
 
         const res = await fetch(`/api/analisis/compartido/${id}`, {
           method: 'GET'
@@ -47,10 +53,10 @@ function ClsCompartidoPage({ params }) {
           throw new Error(resJson.error || 'No se pudo recuperar el reporte.')
         }
 
-        setObjAnalisis(resJson.datos)
+        setAnalisis(resJson.datos)
       } catch (error) {
-        console.error('Error al cargar reporte compartido:', error)
-        setStrError(error.message || 'Error de red al conectar con el servidor.')
+        // Manejo de error en estado visual
+        setError(error.message || 'Error de red al conectar con el servidor.')
       } finally {
         setCargando(false)
       }
@@ -70,7 +76,7 @@ function ClsCompartidoPage({ params }) {
     )
   }
 
-  if (strError || !objAnalisis) {
+  if (error || !analisis) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-6">
         <div className="bg-red-50 p-8 rounded-2xl border border-red-150 shadow-sm space-y-4">
@@ -79,7 +85,7 @@ function ClsCompartidoPage({ params }) {
           </div>
           <h3 className="text-lg font-bold text-red-950">Reporte no disponible</h3>
           <p className="text-xs text-red-750 leading-relaxed">
-            {strError || 'El diagnóstico solicitado no existe o ha sido retirado por su propietario.'}
+            {error || 'El diagnóstico solicitado no existe o ha sido retirado por su propietario.'}
           </p>
           <div className="pt-2">
             <Link
@@ -123,7 +129,7 @@ function ClsCompartidoPage({ params }) {
           <div className="flex flex-col gap-4 w-full">
             <div className="relative aspect-square w-full bg-white rounded-2xl overflow-hidden border border-olive-200 shadow-sm">
               <img
-                src={objAnalisis.imagen_url}
+                src={analisis.imagen_url}
                 alt="Hoja de olivo analizada"
                 className="w-full h-full object-cover"
               />
@@ -131,7 +137,7 @@ function ClsCompartidoPage({ params }) {
             <div className="flex gap-2 p-4 bg-white text-olive-700 border border-olive-150 rounded-xl text-xs leading-relaxed shadow-sm">
               <Info className="w-4 h-4 flex-shrink-0 text-olive-650" />
               <span>
-                Análisis realizado utilizando el modelo de clasificación <strong>{objAnalisis.modelo_version}</strong>.
+                Análisis realizado utilizando el modelo de clasificación <strong>{analisis.modelo_version}</strong>.
               </span>
             </div>
           </div>
@@ -144,9 +150,9 @@ function ClsCompartidoPage({ params }) {
                 Resultado Detectado
               </span>
               <h3 className="text-2xl font-bold text-olive-950">
-                {objAnalisis.plaga_corregida || objAnalisis.plaga_detectada}
+                {analisis.plaga_corregida || analisis.plaga_detectada}
               </h3>
-              {objAnalisis.plaga_corregida && (
+              {analisis.plaga_corregida && (
                 <span className="inline-block text-[9px] font-bold bg-earth-50 text-earth-700 border border-earth-150 px-2 py-0.5 rounded-full mt-1">
                   Plaga corregida por el agricultor
                 </span>
@@ -156,12 +162,12 @@ function ClsCompartidoPage({ params }) {
             <hr className="border-olive-100" />
 
             {/* Confianza */}
-            <ClsAnalisisNivelConfianza confianza={Number(objAnalisis.confianza)} />
+            <AnalisisNivelConfianza confianza={Number(analisis.confianza)} />
 
             <hr className="border-olive-100" />
 
             {/* Severidad */}
-            <ClsAnalisisNivelSeveridad severidad={objAnalisis.severidad} />
+            <AnalisisNivelSeveridad severidad={analisis.severidad} />
 
             <hr className="border-olive-100" />
 
@@ -171,12 +177,12 @@ function ClsCompartidoPage({ params }) {
                 Detalle y Síntomas
               </h4>
               <p className="text-xs text-olive-750 leading-relaxed bg-olive-50/30 p-3 rounded-lg border border-olive-100/50">
-                {objAnalisis.descripcion || 'Sin descripción adicional disponible.'}
+                {analisis.descripcion || 'Sin descripción adicional disponible.'}
               </p>
             </div>
 
             {/* Notas del Agricultor */}
-            {objAnalisis.notas && (
+            {analisis.notas && (
               <>
                 <hr className="border-olive-100" />
                 <div className="space-y-2">
@@ -184,7 +190,7 @@ function ClsCompartidoPage({ params }) {
                     Notas de Campo Adjuntas
                   </h4>
                   <p className="text-xs text-olive-750 leading-relaxed italic bg-olive-50/30 p-3 rounded-lg border border-olive-100/50">
-                    {objAnalisis.notas}
+                    {analisis.notas}
                   </p>
                 </div>
               </>
@@ -195,8 +201,8 @@ function ClsCompartidoPage({ params }) {
         </div>
 
         {/* Recomendación de Tratamiento */}
-        {objAnalisis.recomendacion && (
-          <ClsAnalisisRecomendacionTratamiento recomendacionRaw={objAnalisis.recomendacion} />
+        {analisis.recomendacion && (
+          <AnalisisRecomendacionTratamiento recomendacionRaw={analisis.recomendacion} />
         )}
 
         {/* Bloque CTA para invitar a usar la plataforma */}
@@ -229,4 +235,4 @@ function ClsCompartidoPage({ params }) {
   )
 }
 
-export default ClsCompartidoPage
+export { CompartidoPage as ClsCompartidoPage }

@@ -1,16 +1,17 @@
 // ============================================================
-// ARCHIVO: app/layout.jsx
-// MODULO: Layout Principal
-// DESCRIPCION: Componente de diseno raiz que envuelve todas las
-//              paginas. Provee el contexto de autenticacion
-//              e integra la barra de navegacion global.
-// SPRINT: 1
-// RF: RF-009, RF-010
+// NOMBRE OBJETO: app/layout.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-09, RF-10
+// CASO DE USO: UC-01 (Registrar Cuenta), UC-02 (Iniciar Sesión), UC-03 (Actualizar Perfil), UC-20 (Gestionar notificaciones)
+// DESCRIPCION: Componente de diseño raíz que envuelve todas las páginas.
+//              Provee el contexto de autenticación e integra la barra de
+//              navegación global.
 // ============================================================
 
 import { Roboto } from 'next/font/google'
 import { AuthProvider } from '@/hooks/useAuth'
-import ClsNavbar from '@/components/ui/Navbar'
+import Navbar from '@/components/ui/Navbar'
 import './globals.css'
 
 // Cargar fuente Roboto desde Google Fonts
@@ -28,7 +29,13 @@ export const metadata = {
   keywords: ['olivo', 'agricultura', 'plagas', 'inteligencia artificial', 'fitosanitario', 'deteccion de plagas'],
 }
 
-function ClsRootLayout({ children }) {
+/**
+ * Componente raíz de maquetación general con proveedores y fuentes.
+ *
+ * @param {Object} props
+ * @param {React.ReactNode} props.children - Páginas descendientes.
+ */
+export default function RootLayout({ children }) {
   return (
     <html
       lang="es"
@@ -37,7 +44,7 @@ function ClsRootLayout({ children }) {
       <body className="min-h-full flex flex-col bg-olive-50 text-olive-900 font-sans">
         <AuthProvider>
           {/* Barra de navegacion superior */}
-          <ClsNavbar />
+          <Navbar />
           
           {/* Contenido principal de la pagina */}
           <main className="flex-grow">
@@ -54,4 +61,4 @@ function ClsRootLayout({ children }) {
   )
 }
 
-export default ClsRootLayout
+

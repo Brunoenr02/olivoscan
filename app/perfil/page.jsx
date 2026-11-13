@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: app/perfil/page.jsx
-// MODULO: Perfil
-// DESCRIPCION: Pagina de perfil de usuario. Permite gestionar
-//              los datos de la cuenta y seguridad.
-// SPRINT: 1
-// RF: RF-010
+// NOMBRE OBJETO: app/perfil/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-10 (Gestión de perfil y configuración de cuenta)
 // CASO DE USO: UC-03 (Actualizar Perfil), UC-04 (Restablecer Contraseña)
+// DESCRIPCION: Página de gestión del perfil del agricultor y configuración
+//              de seguridad.
 // ============================================================
 
 'use client'
@@ -13,23 +13,26 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
-import ClsPerfilFormulario from '@/components/perfil/PerfilFormulario'
-import ClsPerfilCambiarContrasena from '@/components/perfil/PerfilCambiarContrasena'
+import PerfilFormulario from '@/components/perfil/PerfilFormulario'
+import PerfilCambiarContrasena from '@/components/perfil/PerfilCambiarContrasena'
 import { User, Shield, Sprout } from 'lucide-react'
 
-function ClsPerfilPage() {
-  const { objUsuario, objPerfil, actualizarPerfil, cambiarContrasena, cargando } = useAuth()
+/**
+ * Página de gestión del perfil y configuración de credenciales del agricultor.
+ */
+export default function PerfilPage() {
+  const { usuario: usuarioActivo, perfil: perfilActivo, actualizarPerfil, cambiarContrasena, cargando } = useAuth()
   const router = useRouter()
 
   // Proteger la ruta: si no esta autenticado y termino de cargar, redirigir a login
   useEffect(() => {
-    if (!cargando && !objUsuario) {
+    if (!cargando && !usuarioActivo) {
       router.push('/login')
     }
-  }, [objUsuario, cargando, router])
+  }, [usuarioActivo, cargando, router])
 
   // Mostrar un indicador de carga premium mientras se inicializa la sesion
-  if (cargando || !objUsuario) {
+  if (cargando || !usuarioActivo) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
@@ -41,8 +44,8 @@ function ClsPerfilPage() {
   }
 
   // Formatear la fecha de creacion para mostrarla de forma legible
-  const fechaRegistro = objPerfil?.creado_en
-    ? new Date(objPerfil.creado_en).toLocaleDateString('es-ES', {
+  const fechaRegistro = perfilActivo?.creado_en
+    ? new Date(perfilActivo.creado_en).toLocaleDateString('es-ES', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -54,14 +57,14 @@ function ClsPerfilPage() {
       {/* Encabezado del Perfil */}
       <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-glass border border-olive-100 mb-8 flex flex-col sm:flex-row items-center gap-6">
         <div className="flex items-center justify-center w-16 h-16 rounded-full bg-olive-500 text-white font-bold text-2xl border-4 border-olive-100 shadow-sm shrink-0">
-          {objPerfil?.nombre ? objPerfil.nombre.charAt(0).toUpperCase() : objUsuario.email.charAt(0).toUpperCase()}
+          {perfilActivo?.nombre ? perfilActivo.nombre.charAt(0).toUpperCase() : usuarioActivo.email.charAt(0).toUpperCase()}
         </div>
         <div className="text-center sm:text-left">
           <h2 className="text-2xl font-bold text-olive-950">
-            {objPerfil?.nombre || 'Usuario de OlivoScan'}
+            {perfilActivo?.nombre || 'Usuario de OlivoScan'}
           </h2>
           <p className="text-sm text-olive-600 font-medium">
-            {objUsuario.email}
+            {usuarioActivo.email}
           </p>
           <p className="text-xs text-olive-500 mt-1">
             Miembro desde el {fechaRegistro}
@@ -77,8 +80,8 @@ function ClsPerfilPage() {
             <User className="w-5 h-5 text-olive-500" />
             <span>Información de Contacto</span>
           </div>
-          <ClsPerfilFormulario
-            objPerfil={objPerfil}
+          <PerfilFormulario
+            perfil={perfilActivo}
             actualizarPerfil={actualizarPerfil}
           />
         </div>
@@ -89,7 +92,7 @@ function ClsPerfilPage() {
             <Shield className="w-5 h-5 text-olive-500" />
             <span>Seguridad</span>
           </div>
-          <ClsPerfilCambiarContrasena
+          <PerfilCambiarContrasena
             cambiarContrasena={cambiarContrasena}
           />
         </div>
@@ -98,4 +101,4 @@ function ClsPerfilPage() {
   )
 }
 
-export default ClsPerfilPage
+

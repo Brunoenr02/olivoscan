@@ -160,8 +160,8 @@ export async function POST(request) {
     // Insertar notificaciones asociadas sin bloquear el resultado en caso de advertencia
     try {
       await userSupabase.from('notificaciones').insert(notificaciones)
-    } catch (errNotif) {
-      console.warn('Advertencia no bloqueante al registrar notificaciones:', errNotif)
+    } catch {
+      // Advertencia no bloqueante al registrar notificaciones
     }
 
     return crearRespuestaExitosa(nuevoAnalisis)

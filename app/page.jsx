@@ -1,10 +1,12 @@
 // ============================================================
-// ARCHIVO: app/page.jsx
-// MODULO: Inicio
-// DESCRIPCION: Pagina de inicio publica (landing page) de OlivoScan.
-//              Presenta las ventajas del sistema y accesos rapidos.
-// SPRINT: 1
-// RF: RF-009
+// NOMBRE OBJETO: app/page.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-09 (Autenticación y control de acceso)
+// CASO DE USO: UC-01 (Registrar Cuenta), UC-02 (Iniciar Sesión)
+// DESCRIPCION: Página de inicio pública (landing page) de OlivoScan.
+//              Presenta las ventajas del sistema y accesos rápidos a la
+//              plataforma.
 // ============================================================
 
 'use client'
@@ -13,8 +15,11 @@ import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
 import { Sprout, ShieldAlert, Cpu, History, ArrowRight, Activity, Award, CheckCircle } from 'lucide-react'
 
-function ClsInicioPage() {
-  const { objUsuario } = useAuth()
+/**
+ * Página principal pública (landing page) de la plataforma OlivoScan.
+ */
+export default function InicioPage() {
+  const { usuario: usuarioActivo } = useAuth()
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-olive-50 via-white to-olive-100/30">
@@ -43,7 +48,7 @@ function ClsInicioPage() {
 
         {/* Botones de accion principal */}
         <div className="mt-10 flex flex-col sm:flex-row gap-4 items-center justify-center">
-          {objUsuario ? (
+          {usuarioActivo ? (
             <Link
               href="/dashboard"
               className="flex items-center gap-2 px-6 py-3.5 bg-olive-500 hover:bg-olive-600 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all group"
@@ -162,10 +167,10 @@ function ClsInicioPage() {
           </p>
           <div className="mt-8">
             <Link
-              href={objUsuario ? "/dashboard" : "/login?tab=registro"}
+              href={usuarioActivo ? "/dashboard" : "/login?tab=registro"}
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-gold-500 hover:bg-gold-600 text-olive-950 font-bold rounded-xl shadow-md transition-all hover:scale-[1.02]"
             >
-              <span>{objUsuario ? 'Acceder al Panel' : 'Registrarse Gratis'}</span>
+              <span>{usuarioActivo ? 'Acceder al Panel' : 'Registrarse Gratis'}</span>
               <CheckCircle className="w-4 h-4" />
             </Link>
           </div>
@@ -176,4 +181,4 @@ function ClsInicioPage() {
   )
 }
 
-export default ClsInicioPage
+

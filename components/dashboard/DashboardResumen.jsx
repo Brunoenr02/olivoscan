@@ -1,32 +1,40 @@
 // ============================================================
-// ARCHIVO: components/dashboard/DashboardResumen.jsx
-// MODULO: Dashboard
-// DESCRIPCION: Componente que renderiza el grid de tarjetas con
-//              los indicadores clave de la cuenta del usuario.
-// SPRINT: 4
-// RF: RF-008
+// NOMBRE OBJETO: components/dashboard/DashboardResumen.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-08 (Dashboard de métricas y estadísticas)
 // CASO DE USO: UC-19 (Visualizar métricas en dashboard)
+// DESCRIPCION: Tarjetas de resumen métrico del dashboard (total de
+//              análisis, severidad promedio y alertas activas).
 // ============================================================
 
 import React from 'react'
 import { Activity, ShieldAlert, Clock, UserCheck } from 'lucide-react'
 
 // Muestra tarjetas de resumen con total de analisis, cultivos infectados, alertas activas y sesion.
-function ClsDashboardResumen({ objStats }) {
+/**
+ * Cuadrícula de tarjetas métricas de indicadores clave para el panel agronómico.
+ *
+ * @param {Object} props
+ * @param {Object} [props.stats] - Datos estadísticos consolidados.
+ * @param {Object} [props.objStats] - Prop retrocompatible.
+ */
+export default function DashboardResumen({ stats, objStats }) {
+  const datosStats = stats || objStats
   
   // Extraer valores con fallbacks seguros en caso de carga o datos vacios
-  const total = objStats?.totalAnalisis ?? 0
-  const alertas = objStats?.alertasActivas ?? 0
-  const infectados = objStats?.cultivosInfectados ?? 0
-  const ultimo = objStats?.ultimoAnalisis
+  const total = datosStats?.totalAnalisis ?? 0
+  const alertas = datosStats?.alertasActivas ?? 0
+  const infectados = datosStats?.cultivosInfectados ?? 0
+  const ultimo = datosStats?.ultimoAnalisis
   
   // Formatear descripcion del ultimo analisis
-  let strUltimoDetalle = 'Sin registros previos'
+  let detalleUltimo = 'Sin registros previos'
   if (ultimo) {
-    const objFecha = new Date(ultimo.creado_en)
-    const strFechaFormato = objFecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
-    const strNombrePlaga = ultimo.plaga_corregida || ultimo.plaga_detectada
-    strUltimoDetalle = `${strNombrePlaga} (${strFechaFormato})`
+    const fecha = new Date(ultimo.creado_en)
+    const fechaFormato = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+    const nombrePlaga = ultimo.plaga_corregida || ultimo.plaga_detectada
+    detalleUltimo = `${nombrePlaga} (${fechaFormato})`
   }
 
   return (
@@ -92,7 +100,7 @@ function ClsDashboardResumen({ objStats }) {
         </div>
         <div className="space-y-0.5 min-w-0 flex-1">
           <span className="block text-sm font-bold text-olive-950 break-words whitespace-normal leading-tight">
-            {strUltimoDetalle}
+            {detalleUltimo}
           </span>
           <span className="text-xs font-semibold text-olive-650 block mt-0.5">
             Último Diagnóstico
@@ -104,4 +112,4 @@ function ClsDashboardResumen({ objStats }) {
   )
 }
 
-export default ClsDashboardResumen
+export { DashboardResumen as ClsDashboardResumen }

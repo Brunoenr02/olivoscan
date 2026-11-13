@@ -1,11 +1,11 @@
 // ============================================================
-// ARCHIVO: components/perfil/PerfilFormulario.jsx
-// MODULO: Perfil
-// DESCRIPCION: Componente para modificar los datos personales
-//              del agricultor (nombre y zona geografica).
-// SPRINT: 1
-// RF: RF-010
+// NOMBRE OBJETO: components/perfil/PerfilFormulario.jsx
+// FECHA CREACION: 2026-08-31
+// PROPIETARIO: Equipo de Desarrollo OlivoScan
+// REQUERIMIENTO: RF-10 (Gestión de perfil y configuración de cuenta)
 // CASO DE USO: UC-03 (Actualizar Perfil)
+// DESCRIPCION: Componente para modificar los datos personales del
+//              agricultor (nombre y zona geográfica).
 // ============================================================
 
 'use client'
@@ -13,7 +13,16 @@
 import { useState, useEffect } from 'react'
 import { User, MapPin, CheckCircle, AlertCircle } from 'lucide-react'
 
-function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
+/**
+ * Formulario para edición y actualización de datos personales del agricultor.
+ *
+ * @param {Object} props
+ * @param {Object} [props.perfil] - Datos actuales del perfil.
+ * @param {Object} [props.datosPerfil] - Prop retrocompatible.
+ * @param {Function} props.actualizarPerfil - Función asíncrona de actualización.
+ */
+export default function PerfilFormulario({ perfil, actualizarPerfil, datosPerfil }) {
+  const datosPerfil = perfil || datosPerfil
   // Estados locales para los campos del formulario
   const [nombre, setNombre] = useState('')
   const [zonaGeografica, setZonaGeografica] = useState('')
@@ -28,11 +37,11 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
 
   // Cargar datos actuales del perfil cuando esten disponibles
   useEffect(() => {
-    if (objPerfil) {
-      setNombre(objPerfil.nombre || '')
-      setZonaGeografica(objPerfil.zona_geografica || '')
+    if (datosPerfil) {
+      setNombre(datosPerfil.nombre || '')
+      setZonaGeografica(datosPerfil.zona_geografica || '')
     }
-  }, [objPerfil])
+  }, [datosPerfil])
 
   // Manejar el envio del formulario de actualizacion (abre el popup de confirmacion)
   function manejarGuardarPerfil(evento) {
@@ -184,4 +193,4 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
   )
 }
 
-export default ClsPerfilFormulario
+export { PerfilFormulario as ClsPerfilFormulario }

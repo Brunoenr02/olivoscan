@@ -27,7 +27,7 @@ import AnalisisResultado from '@/components/analisis/AnalisisResultado'
  * Página principal del módulo de diagnóstico de plagas.
  */
 export default function AnalisisPage() {
-  const { objUsuario, cargando: cargandoUsuario } = useAuth()
+  const { usuario, cargando: cargandoUsuario } = useAuth()
   const router = useRouter()
 
   const { errorAnalisis, crearAnalisis, guardarFeedback } = useAnalisis()
@@ -38,10 +38,10 @@ export default function AnalisisPage() {
 
   // Fail Fast: Redirección si no existe usuario autenticado
   useEffect(() => {
-    if (!cargandoUsuario && !objUsuario) {
+    if (!cargandoUsuario && !usuario) {
       router.push('/login')
     }
-  }, [objUsuario, cargandoUsuario, router])
+  }, [usuario, cargandoUsuario, router])
 
   async function manejarSeleccionarImagen(archivoImagen) {
     setErrorLocal(null)
@@ -69,7 +69,7 @@ export default function AnalisisPage() {
     setEtapa('seleccionar')
   }
 
-  if (cargandoUsuario || !objUsuario) {
+  if (cargandoUsuario || !usuario) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
         <Sprout className="w-12 h-12 text-olive-500 animate-bounce" />
