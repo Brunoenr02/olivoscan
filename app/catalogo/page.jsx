@@ -587,7 +587,7 @@ export default function CatalogoPage() {
                 Eliminar Plaga
               </h3>
               <p className="text-sm text-olive-750 leading-relaxed">
-                ¿Está seguro de que desea eliminar permanentemente la plaga <strong className="text-olive-950 font-bold">"{plagaAEliminar.nombre}"</strong>? Esta acción no se puede deshacer y se borrará de la base de datos para todos los usuarios.
+                ¿Está seguro de que desea eliminar permanentemente la plaga <strong className="text-olive-950 font-bold">&quot;{plagaAEliminar.nombre}&quot;</strong>? Esta acción no se puede deshacer y se borrará de la base de datos para todos los usuarios.
               </p>
             </div>
 

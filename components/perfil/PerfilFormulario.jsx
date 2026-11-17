@@ -21,11 +21,19 @@ import { User, MapPin, CheckCircle, AlertCircle } from 'lucide-react'
  * @param {Object} [props.datosPerfil] - Prop retrocompatible.
  * @param {Function} props.actualizarPerfil - Función asíncrona de actualización.
  */
-export default function PerfilFormulario({ perfil, actualizarPerfil, datosPerfil }) {
-  const datosPerfil = perfil || datosPerfil
-  // Estados locales para los campos del formulario
-  const [nombre, setNombre] = useState('')
-  const [zonaGeografica, setZonaGeografica] = useState('')
+export default function PerfilFormulario({ perfil, actualizarPerfil, datosPerfil: propDatosPerfil }) {
+  const datosPerfil = perfil || propDatosPerfil
+  // Estados locales para los campos del formulario inicializados con los datos de perfil
+  const [nombre, setNombre] = useState(datosPerfil?.nombre || '')
+  const [zonaGeografica, setZonaGeografica] = useState(datosPerfil?.zona_geografica || '')
+  const [perfilActual, setPerfilActual] = useState(datosPerfil)
+
+  // Ajustar estado durante renderizado si cambia el perfil de origen
+  if (datosPerfil && datosPerfil !== perfilActual) {
+    setPerfilActual(datosPerfil)
+    setNombre(datosPerfil.nombre || '')
+    setZonaGeografica(datosPerfil.zona_geografica || '')
+  }
 
   // Estados locales para mensajes y carga
   const [mensajeError, setMensajeError] = useState(null)
@@ -34,14 +42,6 @@ export default function PerfilFormulario({ perfil, actualizarPerfil, datosPerfil
 
   // Estado local para controlar la visibilidad del modal de confirmacion
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
-
-  // Cargar datos actuales del perfil cuando esten disponibles
-  useEffect(() => {
-    if (datosPerfil) {
-      setNombre(datosPerfil.nombre || '')
-      setZonaGeografica(datosPerfil.zona_geografica || '')
-    }
-  }, [datosPerfil])
 
   // Manejar el envio del formulario de actualizacion (abre el popup de confirmacion)
   function manejarGuardarPerfil(evento) {

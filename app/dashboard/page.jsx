@@ -42,45 +42,51 @@ export default function DashboardPage() {
     }
   }, [usuarioActivo, cargandoUsuario, router])
 
-  // Obtener las estadisticas agregadas desde la API Route del dashboard
-  async function cargarEstadisticas() {
-    try {
-      setCargandoStats(true)
-      setErrorStats(null)
-
-      // Obtener token Bearer de la sesion de Supabase
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-      
-      if (sessionError || !session) {
-        throw new Error('Sesión de usuario no válida.')
-      }
-
-      const res = await fetch('/api/dashboard', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
-
-      const resJson = await res.json()
-
-      if (!res.ok || resJson.error) {
-        throw new Error(resJson.error || 'No se pudieron recuperar las estadísticas.')
-      }
-
-      setStats(resJson.datos)
-    } catch (error) {
-      // Manejo visual en errorStats
-      setErrorStats(error.message || 'Error de red al conectar con el servidor.')
-    } finally {
-      setCargandoStats(false)
-    }
-  }
-
   // Cargar estadisticas tras verificar autenticacion
   useEffect(() => {
-    if (usuarioActivo) {
-      cargarEstadisticas()
+    if (!usuarioActivo) return
+
+    let cancelado = false
+
+    async function cargarEstadisticas() {
+      try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        
+        if (sessionError || !session) {
+          throw new Error('Sesión de usuario no válida.')
+        }
+
+        const res = await fetch('/api/dashboard', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`
+          }
+        })
+
+        const resJson = await res.json()
+
+        if (!res.ok || resJson.error) {
+          throw new Error(resJson.error || 'No se pudieron recuperar las estadísticas.')
+        }
+
+        if (!cancelado) {
+          setStats(resJson.datos)
+        }
+      } catch (error) {
+        if (!cancelado) {
+          setErrorStats(error.message || 'Error de red al conectar con el servidor.')
+        }
+      } finally {
+        if (!cancelado) {
+          setCargandoStats(false)
+        }
+      }
+    }
+
+    cargarEstadisticas()
+
+    return () => {
+      cancelado = true
     }
   }, [usuarioActivo])
 

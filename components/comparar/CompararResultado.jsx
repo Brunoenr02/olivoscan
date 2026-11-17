@@ -64,9 +64,6 @@ export default function CompararResultado({
   const reiniciarHandler = onReiniciar || alReiniciar || propReiniciarHandler
   const enGuardado = cargandoGuardado ?? cargando ?? false
 
-  // Fail Fast: Asegurar existencia de los análisis para renderizado
-  if (!original?.creado_en || !nuevo?.creado_en) return null
-
   // Estados para gestionar la edicion de la retroalimentacion y notas del nuevo analisis
   const [diagnosticoCorrecto, setDiagnosticoCorrecto] = useState(null) // null = sin elegir, true = si, false = no
   const [plagaCorregida, setPlagaCorregida] = useState('')
@@ -75,6 +72,9 @@ export default function CompararResultado({
   // Estado local para controlar la visualizacion del modal de confirmacion
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
   const [mostrarExito, setMostrarExito] = useState(false)
+
+  // Fail Fast: Asegurar existencia de los análisis para renderizado
+  if (!original?.creado_en || !nuevo?.creado_en) return null
 
   // Asegurarnos de ordenar cronologicamente para determinar cuál es el punto inicial
   const fechaOriginal = new Date(original.creado_en)

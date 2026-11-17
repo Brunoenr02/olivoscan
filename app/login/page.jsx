@@ -28,12 +28,19 @@ function LoginPageContent() {
   const [contrasena, setContrasena] = useState('')
   const [zonaGeografica, setZonaGeografica] = useState('')
 
+  const tabParam = searchParams.get('tab')
+  const recoveryParam = searchParams.get('recovery')
+
   // Estado para la pestaña activa: 'login', 'registro', 'recuperar'
-  const [pestanaActiva, setPestanaActiva] = useState('login')
+  const [pestanaActiva, setPestanaActiva] = useState(tabParam === 'registro' ? 'registro' : 'login')
 
   // Estados locales para la visualización de mensajes
   const [mensajeError, setMensajeError] = useState(null)
-  const [mensajeExito, setMensajeExito] = useState(null)
+  const [mensajeExito, setMensajeExito] = useState(
+    recoveryParam === 'true'
+      ? 'Enlace de restablecimiento de contrasena verificado. Ahora puede actualizar su contrasena en su perfil.'
+      : null
+  )
   const [mensajeConfirmacion, setMensajeConfirmacion] = useState(null)
   const [estaCargando, setEstaCargando] = useState(false)
 
@@ -43,19 +50,6 @@ function LoginPageContent() {
       router.push('/dashboard')
     }
   }, [usuarioActivo, router])
-
-  // Leer parametros de URL para establecer el estado inicial
-  useEffect(() => {
-    const tabParam = searchParams.get('tab')
-    const recoveryParam = searchParams.get('recovery')
-
-    if (tabParam === 'registro') {
-      setPestanaActiva('registro')
-    } else if (recoveryParam === 'true') {
-      setMensajeExito('Enlace de restablecimiento de contrasena verificado. Ahora puede actualizar su contrasena en su perfil.')
-      setPestanaActiva('login')
-    }
-  }, [searchParams])
 
   // Limpiar mensajes al cambiar de pestaña
   function cambiarPestana(nuevaPestana) {

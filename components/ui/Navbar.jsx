@@ -22,9 +22,7 @@ import { Sprout, User, LogOut, History, LayoutDashboard, BookOpen, Menu, X, Bell
  * Administra accesos a módulos, menú móvil, notificaciones reactivas y sesión.
  */
 export default function Navbar() {
-  const { usuario, perfil, usuarioActivo, perfilActivo, cerrarSesion } = useAuth()
-  const usuarioActivo = usuario || usuarioActivo
-  const perfilActivo = perfil || perfilActivo
+  const { usuario: usuarioActivo, perfil: perfilActivo, cerrarSesion } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
   
@@ -41,27 +39,6 @@ export default function Navbar() {
   const [mostrarConfirmarSalir, setMostrarConfirmarSalir] = useState(false)
 
   const unreadCount = notificaciones.filter(n => !n.leida).length
-
-  // Obtener notificaciones desde la API
-  async function cargarNotificaciones() {
-    if (!usuarioActivo) return
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) return
-
-      const res = await fetch('/api/notificaciones', {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
-      const data = await res.json()
-      if (data.datos) {
-        setNotificaciones(data.datos)
-      }
-    } catch (error) {
-      // Fallo de red silencioso en notificaciones
-    }
-  }
 
   // Marcar una notificacion como leida
   async function marcarLeida(id) {
@@ -128,14 +105,37 @@ export default function Navbar() {
     }
   }, [])
 
+  // Sincronizar notificaciones periódicamente cuando existe una sesión activa
   useEffect(() => {
-    if (usuarioActivo) {
-      cargarNotificaciones()
-      // Recargar notificaciones cada 30 segundos
-      const interval = setInterval(cargarNotificaciones, 30000)
-      return () => clearInterval(interval)
-    } else {
-      setNotificaciones([])
+    if (!usuarioActivo) return
+
+    let cancelado = false
+
+    async function sincronizarNotificaciones() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session || cancelado) return
+
+        const res = await fetch('/api/notificaciones', {
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`
+          }
+        })
+        const data = await res.json()
+        if (data.datos && !cancelado) {
+          setNotificaciones(data.datos)
+        }
+      } catch {
+        // Fallo de red silencioso en notificaciones
+      }
+    }
+
+    sincronizarNotificaciones()
+    const interval = setInterval(sincronizarNotificaciones, 30000)
+
+    return () => {
+      cancelado = true
+      clearInterval(interval)
     }
   }, [usuarioActivo])
 
