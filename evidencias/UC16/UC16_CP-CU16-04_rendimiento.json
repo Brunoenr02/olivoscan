@@ -1,7 +1,7 @@
 {
   "casoPrueba": "CP-CU16-04",
   "descripcion": "Evaluación de rendimiento en la eliminación controlada de 100 registros en lote",
-  "fechaEjecucion": "2026-11-17T22:45:07.831Z",
+  "fechaEjecucion": "2026-11-18T02:41:52.075Z",
   "parametros": {
     "totalRegistrosEliminados": 100,
     "umbralTiempoPromedioEsperadoMs": 200,
@@ -9,14 +9,14 @@
     "umbralRegistrosHuerfanosMax": 0
   },
   "metricasObservadas": {
-    "tiempoTotalProcesamientoMs": 76,
-    "latenciaPromedioMs": 0.7,
-    "latenciaMinimaMs": 0.29,
-    "latenciaMaximaMs": 7.57,
-    "percentilP95Ms": 0.96,
-    "percentilP99Ms": 7.57,
-    "throughputOpsSec": 1315.79,
-    "memoriaHeapFinalMb": 77.49,
+    "tiempoTotalProcesamientoMs": 143,
+    "latenciaPromedioMs": 1.21,
+    "latenciaMinimaMs": 0.4,
+    "latenciaMaximaMs": 25.35,
+    "percentilP95Ms": 3.4,
+    "percentilP99Ms": 25.35,
+    "throughputOpsSec": 699.3,
+    "memoriaHeapFinalMb": 59.92,
     "incrementoMemoriaHeapMb": 14.66
   },
   "consistenciaYLimpieza": {

@@ -1,14 +1,14 @@
 {
   "caso_prueba": "CP-CU05-04",
   "modulo": "Carga Simultánea de Imágenes (UC-05)",
-  "fecha_ejecucion": "2026-11-17T22:45:08.027Z",
+  "fecha_ejecucion": "2026-11-18T02:41:51.667Z",
   "metricas": {
     "total_peticiones": 25,
     "peticiones_exitosas": 25,
-    "duracion_total_ms": 32.4,
-    "latencia_promedio_ms": 19.28,
-    "latencia_p95_ms": 26.46,
-    "diferencial_memoria_mb": 8.26
+    "duracion_total_ms": 60.75,
+    "latencia_promedio_ms": 25.56,
+    "latencia_p95_ms": 34.65,
+    "diferencial_memoria_mb": 8.25
   },
   "estado": "Aprobada",
   "observaciones": "Latencia y concurrencia dentro de los parámetros de campo para subida de fotos."

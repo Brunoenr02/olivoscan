@@ -1,7 +1,7 @@
 {
   "caso_prueba": "CP-CU11-04",
   "modulo": "Recomendaciones Concurrente (UC-11)",
-  "fecha": "2026-11-17T22:45:11.100Z",
+  "fecha": "2026-11-18T02:41:55.013Z",
   "latencia_promedio_ms": 0,
   "total_parseos": 25,
   "estado": "Aprobada"

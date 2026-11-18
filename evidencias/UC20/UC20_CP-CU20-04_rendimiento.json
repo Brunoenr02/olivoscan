@@ -1,7 +1,7 @@
 {
   "caso_prueba": "CP-CU20-04",
   "modulo": "Notificaciones Concurrente (UC-20)",
-  "fecha": "2026-11-17T22:45:11.215Z",
+  "fecha": "2026-11-18T02:41:55.079Z",
   "latencia_promedio_ms": 0,
   "total_consultas": 30,
   "estado": "Aprobada"

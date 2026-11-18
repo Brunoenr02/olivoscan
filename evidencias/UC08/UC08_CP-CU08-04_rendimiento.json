@@ -1,8 +1,8 @@
 {
   "caso_prueba": "CP-CU08-04",
   "modulo": "Renderizado Diagnóstico (UC-08)",
-  "fecha": "2026-11-17T22:45:11.019Z",
-  "latencia_promedio_ms": 0,
+  "fecha": "2026-11-18T02:41:54.866Z",
+  "latencia_promedio_ms": 0.01,
   "total_renders": 30,
   "estado": "Aprobada"
 }

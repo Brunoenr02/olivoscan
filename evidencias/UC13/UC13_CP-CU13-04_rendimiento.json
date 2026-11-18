@@ -1,7 +1,7 @@
 {
   "caso_prueba": "CP-CU13-04",
   "modulo": "Comparador Concurrente (UC-13)",
-  "fecha": "2026-11-17T22:45:11.144Z",
+  "fecha": "2026-11-18T02:41:55.009Z",
   "latencia_promedio_ms": 0,
   "total_comparaciones": 25,
   "estado": "Aprobada"

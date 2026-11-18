@@ -1,8 +1,8 @@
 {
   "caso_prueba": "CP-CU06-04",
   "modulo": "Compresión Local (UC-06)",
-  "fecha": "2026-11-17T22:45:08.000Z",
-  "latencia_promedio_ms": 0.26,
+  "fecha": "2026-11-18T02:41:54.611Z",
+  "latencia_promedio_ms": 0.25,
   "diferencial_memoria_mb": 0.03,
   "total_imagenes": 20,
   "estado": "Aprobada"

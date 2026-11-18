@@ -1,18 +1,18 @@
 {
   "casoPrueba": "CP-CU04-04",
   "descripcion": "Evaluación de rendimiento del servicio de recuperación ante 100 solicitudes distribuidas",
-  "fechaEjecucion": "2026-11-17T22:45:07.970Z",
+  "fechaEjecucion": "2026-11-18T02:41:51.606Z",
   "parametros": {
     "totalSolicitudes": 100,
     "umbralLatenciaPromedioEsperadoMs": 80,
     "umbralP95EsperadoMs": 200
   },
   "metricasObservadas": {
-    "tiempoTotalProcesamientoMs": 27.51,
-    "latenciaPromedioMs": 19.83,
-    "latenciaMinimaMs": 12.36,
-    "latenciaMaximaMs": 27.27,
-    "percentilP95Ms": 26.49,
+    "tiempoTotalProcesamientoMs": 34.05,
+    "latenciaPromedioMs": 25.11,
+    "latenciaMinimaMs": 12.94,
+    "latenciaMaximaMs": 32.59,
+    "percentilP95Ms": 26.22,
     "solicitudesExitosas": 100,
     "tasaExitoPct": 100
   },

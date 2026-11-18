@@ -1,8 +1,8 @@
 {
   "caso_prueba": "CP-CU10-04",
   "modulo": "Notas Concurrente (UC-10)",
-  "fecha": "2026-11-17T22:45:11.214Z",
-  "latencia_promedio_ms": 9.78,
+  "fecha": "2026-11-18T02:41:54.423Z",
+  "latencia_promedio_ms": 16.54,
   "total_operaciones": 20,
   "estado": "Aprobada"
 }
