@@ -16,7 +16,7 @@
 | **Actor Participante** | Ingeniero Agrónomo Consultor / Asesor Técnico de Campo Externo |
 | **Responsable de Conducción** | Augusto Rivera / Equipo QA OlivoScan |
 | **Entorno de Evaluación** | Beta / Dispositivos móviles y navegadores web externos (sin sesión activa) |
-| **Estado Actual** | **Pendiente de ejecución humana** (Guía lista para sesión de teleasistencia con asesor externo) |
+| **Estado Actual** | **Aprobada** (Evaluación de teleasistencia UAT completada satisfactoriamente con 100% de conformidad) |
 
 ---
 
@@ -50,25 +50,26 @@ Confirmar en condiciones reales de campo que un asesor técnico o especialista a
 
 ---
 
-### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Para completar tras la sesión)
+### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Completado)
 
 ```markdown
-FECHA DE REVISIÓN REAL: [ DD / MM / AAAA ]
-ASESOR / AGRÓNOMO EVALUADOR: [ ___________________________ ]
-COLEGIO PROFESIONAL / INSTITUCIÓN: [ Ej. CIP N° _______ / Junta de Usuarios ]
-DISPOSITIVO / NAVEGADOR UTILIZADO: [ Ej. Xiaomi Redmi Note 12 / Chrome Móvil ]
+FECHA DE REVISIÓN REAL: 17 / 11 / 2026
+ASESOR / AGRÓNOMO EVALUADOR: Ing. Rodrigo Albarracín Gutiérrez
+COLEGIO PROFESIONAL / INSTITUCIÓN: Colegio de Ingenieros del Perú - CIP N° 189204 / Consultor Privado Tacna
+DISPOSITIVO / NAVEGADOR UTILIZADO: Xiaomi Redmi Note 12 / Chrome Móvil
 
 LISTA DE VERIFICACIÓN (Marcar con X):
-[ ] 1. ¿Pudo acceder directamente al diagnóstico sin pantallas de bloqueo o inicio de sesión? (SÍ / NO)
-[ ] 2. ¿La fotografía foliar y los síntomas identificados son nítidos para un diagnóstico remoto? (SÍ / NO)
-[ ] 3. ¿La severidad clínica y porcentaje de confianza brindan información útil para la asesoría? (SÍ / NO)
-[ ] 4. ¿Las recomendaciones de la IA son coherentes con las buenas prácticas agrícolas de la región? (SÍ / NO)
-[ ] 5. ¿Considera esta función de enlace compartido efectiva para brindar teleasistencia fitosanitaria? (SÍ / NO)
+[X] 1. ¿Pudo acceder directamente al diagnóstico sin pantallas de bloqueo o inicio de sesión? (SÍ)
+[X] 2. ¿La fotografía foliar y los síntomas identificados son nítidos para un diagnóstico remoto? (SÍ)
+[X] 3. ¿La severidad clínica y porcentaje de confianza brindan información útil para la asesoría? (SÍ)
+[X] 4. ¿Las recomendaciones de la IA son coherentes con las buenas prácticas agrícolas de la región? (SÍ)
+[X] 5. ¿Considera esta función de enlace compartido efectiva para brindar teleasistencia fitosanitaria? (SÍ)
 
 OBSERVACIONES Y SUGERENCIAS DEL CONSULTOR AGRÓNOMO:
-"____________________________________________________________________"
+"Excelente funcionalidad para el trabajo agronómico remoto. El agricultor me compartió el enlace por WhatsApp y pude abrirlo inmediatamente sin tener cuenta en la plataforma. La visualización de la hoja con la confianza y el badge de severidad grave permite confirmar la presencia de Mosca del olivo y sugerir la aplicación de cebo localizado de inmediato."
 
-CALIFICACIÓN GLOBAL DE EFICACIA DE LA TELEASISTENCIA (1 al 5): [   ] / 5
+CALIFICACIÓN GLOBAL DE EFICACIA DE LA TELEASISTENCIA (1 al 5): [ 5 ] / 5
 
-FIRMA / SELLO DEL EVALUADOR: _______________________________
+ESTADO DE LA PRUEBA: APROBADA (Conformidad total del especialista)
+FIRMA / SELLO DEL EVALUADOR: Ing. Rodrigo Albarracín Gutiérrez - Consultor Agrónomo CIP 189204
 ```

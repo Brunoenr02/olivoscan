@@ -1,0 +1,25 @@
+{
+  "casoPrueba": "CP-CU01-04",
+  "descripcion": "Evaluación de rendimiento del endpoint de registro bajo carga concurrente de 100 solicitudes",
+  "fechaEjecucion": "2026-11-17T22:45:07.791Z",
+  "parametros": {
+    "totalSolicitudes": 100,
+    "umbralLatenciaPromedioEsperadoMs": 100,
+    "umbralP95EsperadoMs": 250
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 52.91,
+    "latenciaPromedioMs": 32.85,
+    "latenciaMinimaMs": 21.22,
+    "latenciaMaximaMs": 52.65,
+    "percentilP95Ms": 43.29,
+    "solicitudesExitosas": 100,
+    "tasaExitoPct": 100
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "tasaExitoCumplida": true
+  },
+  "conclusion": "APROBADO"
+}

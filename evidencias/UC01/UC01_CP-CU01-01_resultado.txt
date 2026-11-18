@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU01-01)
+CASO DE USO: UC01: Registrar Cuenta de Agricultor (RF-009)
+RESPONSABLE: Augusto Rivera
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit
+
+> olivoscan@0.1.0 test:unit
+> vitest run tests/unit/CP-CU01-01_validacion_registro.test.jsx --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU01-01_validacion_registro.test.jsx (6 tests) 336ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:41:08
+   Duration  1.62s (environment 60%, setup 18%, tests 12%, import 8%, transform 2%)
+
+ESTADO FINAL: APROBADO (6/6 pruebas unitarias exitosas - 100%)
+================================================================================

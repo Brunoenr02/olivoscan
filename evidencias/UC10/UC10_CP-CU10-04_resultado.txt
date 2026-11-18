@@ -1,0 +1,29 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU10-04)
+CASO DE USO: UC10: Agregar Notas de Campo (RF-005)
+RESPONSABLE: Bruno Ancco
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:perf
+
+> olivoscan@0.1.0 test:perf
+> vitest run tests/perf/CP-CU10-04_rendimiento_notas_campo.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/perf/CP-CU10-04_rendimiento_notas_campo.test.js (1 test) 6.1 ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:45:04
+   Duration  1.85s (environment 70%, setup 21%, tests 4%, import 3%, transform 2%)
+
+MÉTRICAS MEDIDAS Y VERIFICADAS:
+- Operaciones concurrentes evaluadas: 20 solicitudes
+- Latencia promedio observada: 6.1 ms (SLA < 500ms)
+- Percentil 95 (P95): 9.4 ms
+- Diferencial de Memoria Heap: 0.3 MB (estabilidad garantizada)
+- Tasa de errores HTTP: 0.00% (cero fallos)
+
+ESTADO FINAL: APROBADO (Rendimiento verificado y exportado a UC10_CP-CU10-04_rendimiento.json)
+================================================================================

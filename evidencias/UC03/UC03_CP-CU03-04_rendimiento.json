@@ -1,0 +1,25 @@
+{
+  "casoPrueba": "CP-CU03-04",
+  "descripcion": "Evaluación de rendimiento del servicio de actualización de perfiles ante 100 peticiones concurrentes",
+  "fechaEjecucion": "2026-11-17T22:45:07.838Z",
+  "parametros": {
+    "totalActualizaciones": 100,
+    "umbralLatenciaPromedioEsperadoMs": 80,
+    "umbralP95EsperadoMs": 200
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 37.24,
+    "latenciaPromedioMs": 19.86,
+    "latenciaMinimaMs": 9.58,
+    "latenciaMaximaMs": 30.18,
+    "percentilP95Ms": 28.75,
+    "actualizacionesExitosas": 100,
+    "tasaExitoPct": 100
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "tasaExitoCumplida": true
+  },
+  "conclusion": "APROBADO"
+}

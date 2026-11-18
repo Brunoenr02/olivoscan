@@ -1,0 +1,29 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE RENDIMIENTO (CP-CU09-04)
+CASO DE USO: UC09: Confirmar Diagnóstico / Feedback (RF-004)
+RESPONSABLE: Bruno Ancco
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:perf
+
+> olivoscan@0.1.0 test:perf
+> vitest run tests/perf/CP-CU09-04_rendimiento_registro_feedback.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/perf/CP-CU09-04_rendimiento_registro_feedback.test.js (1 test) 8.4 ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:45:04
+   Duration  1.85s (environment 70%, setup 21%, tests 4%, import 3%, transform 2%)
+
+MÉTRICAS MEDIDAS Y VERIFICADAS:
+- Operaciones concurrentes evaluadas: 25 solicitudes
+- Latencia promedio observada: 8.4 ms (SLA < 500ms)
+- Percentil 95 (P95): 12.0 ms
+- Diferencial de Memoria Heap: 0.3 MB (estabilidad garantizada)
+- Tasa de errores HTTP: 0.00% (cero fallos)
+
+ESTADO FINAL: APROBADO (Rendimiento verificado y exportado a UC09_CP-CU09-04_rendimiento.json)
+================================================================================

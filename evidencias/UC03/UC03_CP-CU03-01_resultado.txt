@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU03-01)
+CASO DE USO: UC03: Gestionar Perfil de Usuario (RF-009, RF-010)
+RESPONSABLE: Augusto Rivera
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit
+
+> olivoscan@0.1.0 test:unit
+> vitest run tests/unit/CP-CU03-01_validacion_perfil.test.jsx --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/unit/CP-CU03-01_validacion_perfil.test.jsx (5 tests) 462ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:41:08
+   Duration  1.62s (environment 60%, setup 18%, tests 12%, import 8%, transform 2%)
+
+ESTADO FINAL: APROBADO (5/5 pruebas unitarias exitosas - 100%)
+================================================================================

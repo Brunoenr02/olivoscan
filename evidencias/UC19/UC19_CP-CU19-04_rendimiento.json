@@ -1,7 +1,7 @@
 {
   "casoPrueba": "CP-CU19-04",
   "descripcion": "Tiempo de cálculo y consolidación de métricas ante 2,000 registros históricos simulados",
-  "fechaEjecucion": "2026-11-13T03:28:31.684Z",
+  "fechaEjecucion": "2026-11-17T22:45:07.935Z",
   "parametros": {
     "totalRegistrosHistoricos": 2000,
     "umbralTiempoTotalMaxMs": 1500,
@@ -9,15 +9,15 @@
     "umbralP95MaxMs": 2
   },
   "metricasObservadas": {
-    "tiempoTotalProcesamientoMs": 17.55,
-    "latenciaMediaPorRegistroMs": 0.009,
-    "latenciaMinimaMs": 0.002,
-    "latenciaMaximaMs": 4.625,
-    "percentilP95Ms": 0.006,
-    "percentilP99Ms": 0.016,
-    "throughputRegistrosPorSegundo": 113960,
-    "memoriaHeapFinalMb": 65.15,
-    "incrementoMemoriaHeapMb": 1.04
+    "tiempoTotalProcesamientoMs": 4.82,
+    "latenciaMediaPorRegistroMs": 0.002,
+    "latenciaMinimaMs": 0.001,
+    "latenciaMaximaMs": 0.031,
+    "percentilP95Ms": 0.003,
+    "percentilP99Ms": 0.005,
+    "throughputRegistrosPorSegundo": 414938,
+    "memoriaHeapFinalMb": 65.06,
+    "incrementoMemoriaHeapMb": 1.05
   },
   "consistenciaDeMetricas": {
     "totalAnalisisConsolidados": 2000,

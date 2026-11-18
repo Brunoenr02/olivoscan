@@ -1,0 +1,8 @@
+{
+  "caso_prueba": "CP-CU17-04",
+  "modulo": "Catálogo Concurrente (UC-17)",
+  "fecha": "2026-11-17T22:45:11.157Z",
+  "latencia_promedio_ms": 0.01,
+  "consultas_simultaneas": 40,
+  "estado": "Aprobada"
+}

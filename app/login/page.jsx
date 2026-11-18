@@ -32,7 +32,9 @@ function LoginPageContent() {
   const recoveryParam = searchParams.get('recovery')
 
   // Estado para la pestaña activa: 'login', 'registro', 'recuperar'
-  const [pestanaActiva, setPestanaActiva] = useState(tabParam === 'registro' ? 'registro' : 'login')
+  const [pestanaActiva, setPestanaActiva] = useState(
+    tabParam === 'registro' ? 'registro' : tabParam === 'recuperar' ? 'recuperar' : 'login'
+  )
 
   // Estados locales para la visualización de mensajes
   const [mensajeError, setMensajeError] = useState(null)

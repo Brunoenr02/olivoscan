@@ -1,0 +1,8 @@
+{
+  "caso_prueba": "CP-CU09-04",
+  "modulo": "Feedback Concurrente (UC-09)",
+  "fecha": "2026-11-17T22:45:10.983Z",
+  "latencia_promedio_ms": 13.31,
+  "total_peticiones": 25,
+  "estado": "Aprobada"
+}

@@ -65,13 +65,13 @@ export async function POST(request) {
     const formData = await request.formData()
     const archivoImagen = formData.get('imagen')
 
-    if (!archivoImagen || !(archivoImagen instanceof File)) {
+    if (!archivoImagen || (typeof archivoImagen.arrayBuffer !== 'function' && !(archivoImagen instanceof File) && !(archivoImagen instanceof Blob))) {
       return crearRespuestaError('No se subió ninguna imagen válida.', CODIGOS_HTTP.BAD_REQUEST)
     }
 
     const arrayBuffer = await archivoImagen.arrayBuffer()
     const bufferArchivo = Buffer.from(arrayBuffer)
-    const tipoMime = archivoImagen.type
+    const tipoMime = archivoImagen.type || 'image/jpeg'
 
     // Subir imagen a Cloudinary o almacenamiento local
     const urlImagen = await subirImagen(bufferArchivo, tipoMime)

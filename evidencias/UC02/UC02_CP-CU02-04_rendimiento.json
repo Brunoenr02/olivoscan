@@ -1,0 +1,25 @@
+{
+  "casoPrueba": "CP-CU02-04",
+  "descripcion": "Evaluación de latencia y concurrencia del endpoint de login ante 100 peticiones simultáneas",
+  "fechaEjecucion": "2026-11-17T22:45:07.821Z",
+  "parametros": {
+    "totalPeticiones": 100,
+    "umbralLatenciaPromedioEsperadoMs": 80,
+    "umbralP95EsperadoMs": 200
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 52.89,
+    "latenciaPromedioMs": 26.82,
+    "latenciaMinimaMs": 18.81,
+    "latenciaMaximaMs": 47.9,
+    "percentilP95Ms": 44,
+    "solicitudesExitosas": 100,
+    "tasaExitoPct": 100
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "tasaExitoCumplida": true
+  },
+  "conclusion": "APROBADO"
+}

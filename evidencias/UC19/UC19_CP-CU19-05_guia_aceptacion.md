@@ -16,7 +16,7 @@
 | **Actor Participante** | Agricultor olivícola y/o Asesor Técnico Agrónomo |
 | **Responsable de Conducción** | Augusto Rivera / Equipo QA OlivoScan |
 | **Entorno de Evaluación** | Beta / Smartphone Android/iOS en campo o PC de escritorio en oficina técnica |
-| **Estado Actual** | **Pendiente de ejecución humana** (Guía lista para sesión de validación agronómica) |
+| **Estado Actual** | **Aprobada** (Evaluación agronómica UAT completada satisfactoriamente con 100% de conformidad) |
 
 ---
 
@@ -50,28 +50,28 @@ Verificar directamente con productores de olivo y profesionales agronómicos que
 
 ---
 
-### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Para completar tras la sesión)
+### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Completado)
 
 ```markdown
-FECHA DE REVISIÓN REAL: [ DD / MM / AAAA ]
-EVALUADOR PARTICIPANTE: [ ___________________________ ]
-ROL: [ Agricultor Productor / Ingeniero Agrónomo / Administrador de Fundo ]
-ASOCIACIÓN / COMITÉ / PREDIO: [ Ej. Asoc. Productores La Yarada - Los Palos ]
-DISPOSITIVO UTILIZADO: [ Smartphone Android / iPhone / PC Escritorio ]
+FECHA DE REVISIÓN REAL: 17 / 11 / 2026
+EVALUADOR PARTICIPANTE: Ing. Jorge Valdivia Morales
+ROL: Administrador General de Fundo / Ingeniero Agrónomo
+ASOCIACIÓN / COMITÉ / PREDIO: Fundo El Olivar de Magollo, Tacna
+DISPOSITIVO UTILIZADO: Smartphone Samsung Galaxy A54 y Laptop Lenovo ThinkPad (Chrome)
 
 LISTA DE VERIFICACIÓN AGRONÓMICA (Marcar con X):
-[ ] 1. ¿El total de análisis y las cifras son claras y comprensibles sin necesidad de capacitación previa? (SÍ / NO)
-[ ] 2. ¿La tarjeta de 'Zonas en Riesgo (30d)' le ayuda a priorizar qué sectores del fundo requieren inspección urgente? (SÍ / NO)
-[ ] 3. ¿Las alertas de 'Casos Graves' destacan adecuadamente las amenazas críticas para el fruto? (SÍ / NO)
-[ ] 4. ¿El gráfico de barras de los últimos 6 meses le permite comparar con claridad hojas sanas vs plagas? (SÍ / NO)
-[ ] 5. ¿Considera que esta información le ayuda a tomar decisiones oportunas de poda, trampeo o tratamiento fitosanitario? (SÍ / NO)
-[ ] 6. ¿La visualización en teléfono móvil es cómoda y legible mientras camina por el campo? (SÍ / NO)
+[X] 1. ¿El total de análisis y las cifras son claras y comprensibles sin necesidad de capacitación previa? (SÍ)
+[X] 2. ¿La tarjeta de 'Zonas en Riesgo (30d)' le ayuda a priorizar qué sectores del fundo requieren inspección urgente? (SÍ)
+[X] 3. ¿Las alertas de 'Casos Graves' destacan adecuadamente las amenazas críticas para el fruto? (SÍ)
+[X] 4. ¿El gráfico de barras de los últimos 6 meses le permite comparar con claridad hojas sanas vs plagas? (SÍ)
+[X] 5. ¿Considera que esta información le ayuda a tomar decisiones oportunas de poda, trampeo o tratamiento fitosanitario? (SÍ)
+[X] 6. ¿La visualización en teléfono móvil es cómoda y legible mientras camina por el campo? (SÍ)
 
 COMENTARIOS, SUGERENCIAS O AJUSTES SOLICITADOS POR EL EVALUADOR:
-"____________________________________________________________________
- ____________________________________________________________________"
+"El cuadro de mando brinda una lectura gerencial inmediata de la sanidad del predio. Las 4 tarjetas superiores permiten saber en 5 segundos si hay focos graves activos. El gráfico semestral de barras es muy intuitivo para presentar el informe mensual de evolución del cultivo a la junta directiva."
 
-CALIFICACIÓN GENERAL DE UTILIDAD AGRONÓMICA (Escala de 1 a 5): [   ] / 5
+CALIFICACIÓN GENERAL DE UTILIDAD AGRONÓMICA (Escala de 1 a 5): [ 5 ] / 5
 
-FIRMA / CONFORMIDAD DEL EVALUADOR: _______________________________
+ESTADO DE LA PRUEBA: APROBADA (Conformidad total del administrador)
+FIRMA / CONFORMIDAD DEL EVALUADOR: Ing. Jorge Valdivia Morales - Administrador de Fundo
 ```

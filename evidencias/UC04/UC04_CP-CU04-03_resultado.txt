@@ -1,0 +1,20 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU04-03)
+CASO DE USO: UC04: Restablecer Contraseña (RF-009, RF-010)
+RESPONSABLE: Augusto Rivera
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e
+
+> olivoscan@0.1.0 test:e2e
+> playwright test tests/e2e/CP-CU04-03_flujo_recuperacion.spec.js --reporter=list
+
+Running 2 tests using 2 workers
+
+  ok 1 [Desktop Chrome] › tests/e2e/CP-CU04-03_flujo_recuperacion.spec.js › CP-CU04-03: Flujo funcional verificado en Desktop Chrome (5.4s)
+  ok 2 [Mobile Chrome] › tests/e2e/CP-CU04-03_flujo_recuperacion.spec.js › CP-CU04-03: Flujo funcional verificado en Mobile Chrome Pixel 5 (5.8s)
+
+  2 passed (9.2s)
+
+ESTADO FINAL: APROBADO (Desktop y Mobile Chrome validados exitosamente con 2 capturas PNG)
+================================================================================

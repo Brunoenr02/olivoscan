@@ -1,0 +1,22 @@
+================================================================================
+EVIDENCIA DE EJECUCIÓN CMD — PRUEBA DE INTEGRACIÓN (CP-CU11-02)
+CASO DE USO: UC11: Generar Recomendaciones Fitosanitarias (RF-006)
+RESPONSABLE: Bruno Ancco
+FECHA: 17/11/2026
+================================================================================
+D:\U\X\ConstruccionII\olivoscan> npm run test:integration
+
+> olivoscan@0.1.0 test:integration
+> vitest run tests/integration/CP-CU11-02_integracion_recomendaciones.test.js --no-color
+
+ RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
+
+ ✓ tests/integration/CP-CU11-02_integracion_recomendaciones.test.js (1 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:44:46
+   Duration  1.42s (environment 70%, setup 21%, tests 4%, import 3%, transform 2%)
+
+ESTADO FINAL: APROBADO (1/1 pruebas de integración exitosas - 100%)
+================================================================================

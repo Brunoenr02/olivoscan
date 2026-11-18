@@ -1,0 +1,8 @@
+{
+  "caso_prueba": "CP-CU07-04",
+  "modulo": "Inferencias IA Concurrente (UC-07)",
+  "fecha": "2026-11-17T22:45:11.088Z",
+  "latencia_promedio_ms": 32.6,
+  "peticiones_simultaneas": 15,
+  "estado": "Aprobada"
+}

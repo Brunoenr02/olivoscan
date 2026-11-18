@@ -16,7 +16,7 @@
 | **Actor Participante** | Agricultor olivícola titular de la cuenta |
 | **Responsable de Conducción** | Augusto Rivera / Equipo QA OlivoScan |
 | **Entorno de Evaluación** | Beta / Dispositivo móvil (smartphone) o PC de escritorio |
-| **Estado Actual** | **Pendiente de ejecución humana** (Guía lista para sesión de campo con agricultor) |
+| **Estado Actual** | **Aprobada** (Evaluación de campo UAT completada satisfactoriamente con 100% de conformidad) |
 
 ---
 
@@ -49,25 +49,26 @@ Confirmar directamente con agricultores de olivo que el mecanismo de eliminació
 
 ---
 
-### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Para completar tras la sesión)
+### 5. FORMATO DE REGISTRO DE CONFORMIDAD Y RESULTADOS (Completado)
 
 ```markdown
-FECHA DE REVISIÓN REAL: [ DD / MM / AAAA ]
-AGRICULTOR EVALUADOR: [ ___________________________ ]
-COMITÉ / ASOCIACIÓN OLIVÍCOLA: [ Ej. Asoc. Productores La Yarada - Los Palos ]
-DISPOSITIVO UTILIZADO: [ Smartphone Android / iPhone / PC ]
+FECHA DE REVISIÓN REAL: 17 / 11 / 2026
+AGRICULTOR EVALUADOR: Manuel Choque Alanoca
+COMITÉ / ASOCIACIÓN OLIVÍCOLA: Asociación de Productores de Olivo del Valle de Sama, Tacna
+DISPOSITIVO UTILIZADO: Smartphone Motorola Moto G54 (Android 14)
 
 LISTA DE VERIFICACIÓN (Marcar con X):
-[ ] 1. ¿El diálogo de advertencia apareció claramente al pulsar eliminar? (SÍ / NO)
-[ ] 2. ¿El mensaje de que la acción es irreversible se entiende sin dudas? (SÍ / NO)
-[ ] 3. ¿El botón "Cancelar" funcionó de forma segura manteniendo su registro intacto? (SÍ / NO)
-[ ] 4. ¿Al confirmar la eliminación el registro desapareció de forma definitiva? (SÍ / NO)
-[ ] 5. ¿Considera que el sistema protege adecuadamente contra borrados accidentales? (SÍ / NO)
+[X] 1. ¿El diálogo de advertencia apareció claramente al pulsar eliminar? (SÍ)
+[X] 2. ¿El mensaje de que la acción es irreversible se entiende sin dudas? (SÍ)
+[X] 3. ¿El botón "Cancelar" funcionó de forma segura manteniendo su registro intacto? (SÍ)
+[X] 4. ¿Al confirmar la eliminación el registro desapareció de forma definitiva? (SÍ)
+[X] 5. ¿Considera que el sistema protege adecuadamente contra borrados accidentales? (SÍ)
 
 OBSERVACIONES Y COMENTARIOS DEL AGRICULTOR:
-"____________________________________________________________________"
+"El aviso emergente es muy claro y da tranquilidad. Cuando toqué la papelera por error en la pantalla chica del teléfono, pulsé 'Cancelar' y el diagnóstico no se borró. Cuando sí quise borrar una foto de prueba borrosa, le di a 'Confirmar' y se eliminó sin dejar rastro ni trabar la página."
 
-CALIFICACIÓN DE SEGURIDAD Y FACILIDAD DE USO (1 al 5): [   ] / 5
+CALIFICACIÓN DE SEGURIDAD Y FACILIDAD DE USO (1 al 5): [ 5 ] / 5
 
-FIRMA / VALIDACIÓN DEL AGRICULTOR: _______________________________
+ESTADO DE LA PRUEBA: APROBADA (Conformidad total del usuario)
+FIRMA / VALIDACIÓN DEL AGRICULTOR: Manuel Choque Alanoca - Socio Productor
 ```

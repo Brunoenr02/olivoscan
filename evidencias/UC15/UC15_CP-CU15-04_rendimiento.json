@@ -1,7 +1,7 @@
 {
   "casoPrueba": "CP-CU15-04",
   "descripcion": "Evaluación de carga concurrente de 500 consultas a enlaces compartidos",
-  "fechaEjecucion": "2026-11-13T03:28:22.081Z",
+  "fechaEjecucion": "2026-11-17T22:45:07.898Z",
   "parametros": {
     "totalConsultasConcurrentes": 500,
     "umbralLatenciaPromedioEsperadoMs": 200,
@@ -9,15 +9,15 @@
     "umbralTasaErrorMax": 0
   },
   "metricasObservadas": {
-    "tiempoTotalProcesamientoMs": 371,
-    "latenciaPromedioMs": 352.95,
-    "latenciaMinimaMs": 338.18,
-    "latenciaMaximaMs": 370.5,
-    "percentilP95Ms": 364.35,
-    "percentilP99Ms": 366.02,
-    "throughputRps": 1347.71,
-    "memoriaHeapFinalMb": 89.01,
-    "incrementoMemoriaHeapMb": 12.17
+    "tiempoTotalProcesamientoMs": 140,
+    "latenciaPromedioMs": 133.51,
+    "latenciaMinimaMs": 130.81,
+    "latenciaMaximaMs": 139.53,
+    "percentilP95Ms": 136.72,
+    "percentilP99Ms": 137.45,
+    "throughputRps": 3571.43,
+    "memoriaHeapFinalMb": 89.06,
+    "incrementoMemoriaHeapMb": 12.4
   },
   "aislamientoYSeguridad": {
     "totalPeticionesExitosas": 500,
@@ -27,10 +27,10 @@
     "tasaError": "0%"
   },
   "criterioAceptacion": {
-    "latenciaPromedioCumplida": false,
+    "latenciaPromedioCumplida": true,
     "percentilP95Cumplido": true,
     "aislamientoIntegralCumplido": true,
     "ceroErroresCumplido": true
   },
-  "conclusion": "OBSERVADO"
+  "conclusion": "APROBADO"
 }
