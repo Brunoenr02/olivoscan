@@ -562,3 +562,4 @@ Para un jurado o evaluador externo con tiempo limitado que desee validar la robu
 
 ---
 *Documento elaborado y verificado por el Equipo de Calidad y Construcción de Software II — OlivoScan 2026.*
+

@@ -1,8 +1,35 @@
 {
-  "caso_prueba": "CP-CU07-04",
-  "modulo": "Inferencias IA Concurrente (UC-07)",
-  "fecha": "2026-11-18T02:41:51.398Z",
-  "latencia_promedio_ms": 30.67,
-  "peticiones_simultaneas": 15,
-  "estado": "Aprobada"
+  "casoPrueba": "CP-CU07-04",
+  "descripcion": "Evaluación de carga concurrente de 100 solicitudes de inferencia foliar asistidas por IA",
+  "fechaEjecucion": "2026-11-21T03:03:48.394Z",
+  "parametros": {
+    "totalConsultasConcurrentes": 100,
+    "umbralLatenciaPromedioEsperadoMs": 300,
+    "umbralP95EsperadoMs": 600,
+    "umbralTasaErrorMax": 0
+  },
+  "metricasObservadas": {
+    "tiempoTotalProcesamientoMs": 112,
+    "latenciaPromedioMs": 81.27,
+    "latenciaMinimaMs": 57.05,
+    "latenciaMaximaMs": 98.46,
+    "percentilP95Ms": 90.63,
+    "percentilP99Ms": 98.46,
+    "throughputRps": 892.86,
+    "memoriaHeapFinalMb": 71.13,
+    "incrementoMemoriaHeapMb": -5.05
+  },
+  "calidadYExactitudIA": {
+    "totalPeticionesExitosas": 100,
+    "totalDiagnosticosCompletosValidados": 100,
+    "tasaEfectividadDiagnostica": "100%",
+    "tasaError": "0%"
+  },
+  "criterioAceptacion": {
+    "latenciaPromedioCumplida": true,
+    "percentilP95Cumplido": true,
+    "integridadDiagnosticaCumplida": true,
+    "ceroErroresCumplido": true
+  },
+  "conclusion": "APROBADO"
 }

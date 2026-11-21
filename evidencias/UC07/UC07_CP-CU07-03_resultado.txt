@@ -1,20 +1,31 @@
 ================================================================================
 EVIDENCIA DE EJECUCIÓN CMD — PRUEBA FUNCIONAL E2E (CP-CU07-03)
-CASO DE USO: UC07: Analizar Imagen con Gemini IA (RF-002)
+CASO DE USO: UC-07 Analizar Imagen de Hoja con IA (RF-002)
 RESPONSABLE: Augusto Rivera
-FECHA: 17/11/2026
+FECHA: 20/11/2026
 ================================================================================
-D:\U\X\ConstruccionII\olivoscan> npm run test:e2e
+D:\U\X\ConstruccionII\olivoscan> npm run test:e2e tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js
 
 > olivoscan@0.1.0 test:e2e
-> playwright test tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js --reporter=list
+> playwright test tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js
 
-Running 2 tests using 2 workers
+Running 4 tests using 2 workers
 
-  ok 1 [Desktop Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js › CP-CU07-03: Flujo funcional verificado en Desktop Chrome (5.4s)
-  ok 2 [Mobile Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js › CP-CU07-03: Flujo funcional verificado en Mobile Chrome Pixel 5 (5.8s)
+  ✓ 1 [Desktop Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js:13:7 › CP-CU07-03: Flujo E2E de Inferencia Foliar con Gemini IA y Visualización de Resultados › 1. Agricultor sube foto de hoja de olivo con Repilo y recibe diagnóstico con IA, confianza y severidad (1.7s)
+  ✓ 2 [Mobile Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js:13:7 › CP-CU07-03: Flujo E2E de Inferencia Foliar con Gemini IA y Visualización de Resultados › 1. Agricultor sube foto de hoja de olivo con Repilo y recibe diagnóstico con IA, confianza y severidad (2.5s)
+  ✓ 3 [Desktop Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js:159:7 › CP-CU07-03: Flujo E2E de Inferencia Foliar con Gemini IA y Visualización de Resultados › 2. Validación de rechazo cuando la imagen analizada no corresponde a la especie olivo (1.2s)
+  ✓ 4 [Mobile Chrome] › tests/e2e/CP-CU07-03_flujo_analisis_foliar.spec.js:159:7 › CP-CU07-03: Flujo E2E de Inferencia Foliar con Gemini IA y Visualización de Resultados › 2. Validación de rechazo cuando la imagen analizada no corresponde a la especie olivo (1.2s)
 
-  2 passed (9.2s)
+  4 passed (4.5s)
 
-ESTADO FINAL: APROBADO (Desktop y Mobile Chrome validados exitosamente con 2 capturas PNG)
+================================================================================
+EVIDENCIAS VISUALES CAPTURADAS EN ALTA RESOLUCIÓN:
+1. UC07_CP-CU07-03_captura_desktop_inicial.png (1920x1080 - Vista de selección)
+2. UC07_CP-CU07-03_captura_mobile_inicial.png (393x851 Pixel 5 - Vista de selección móvil)
+3. UC07_CP-CU07-03_captura_desktop_resultado_ia.png (1920x1080 - Diagnóstico IA, confianza 94.5%, severidad Grave)
+4. UC07_CP-CU07-03_captura_mobile_resultado_ia.png (393x851 Pixel 5 - Vista móvil de resultado y tratamientos)
+5. UC07_CP-CU07-03_captura_desktop_descarte_no_olivo.png (1920x1080 - Rechazo de especie ajena al olivo)
+6. UC07_CP-CU07-03_captura_mobile_descarte_no_olivo.png (393x851 Pixel 5 - Rechazo de especie ajena móvil)
+
+ESTADO FINAL: APROBADO (4/4 pruebas E2E multi-dispositivo exitosas - 100%)
 ================================================================================

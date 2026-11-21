@@ -1,22 +1,28 @@
 ================================================================================
 EVIDENCIA DE EJECUCIÓN CMD — PRUEBA UNITARIA (CP-CU07-01)
-CASO DE USO: UC07: Analizar Imagen con Gemini IA (RF-002)
+CASO DE USO: UC-07 Analizar Imagen de Hoja con IA (RF-002)
 RESPONSABLE: Augusto Rivera
-FECHA: 17/11/2026
+FECHA: 20/11/2026
 ================================================================================
-D:\U\X\ConstruccionII\olivoscan> npm run test:unit
+D:\U\X\ConstruccionII\olivoscan> npm run test:unit tests/unit/CP-CU07-01_validacion_payload_gemini.test.js
 
 > olivoscan@0.1.0 test:unit
 > vitest run tests/unit/CP-CU07-01_validacion_payload_gemini.test.js --no-color
 
  RUN  v5.0.3 D:/U/X/ConstruccionII/olivoscan
 
- ✓ tests/unit/CP-CU07-01_validacion_payload_gemini.test.js (2 tests) 6ms
+ ✓ tests/unit/CP-CU07-01_validacion_payload_gemini.test.js (5 tests) 5ms
+   ✓ CP-CU07-01: Validación del payload y parsing del resultado de IA (Prueba Unitaria) (5)
+     ✓ 1. Debe parsear correctamente la estructura JSON del diagnóstico foliar emitido por Gemini
+     ✓ 2. Debe validar que el porcentaje de certeza se encuentre en el rango cerrado [0.0, 100.0]
+     ✓ 3. Debe normalizar los niveles de severidad a los estándares de OlivoScan (leve, moderado, grave)
+     ✓ 4. Debe discriminar y alertar cuando la imagen capturada no corresponde a la especie olivo
+     ✓ 5. Debe estructurar y formatear las secciones de recomendaciones agronómicas según lineamientos SENASA
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  17:41:08
-   Duration  1.62s (environment 60%, setup 18%, tests 12%, import 8%, transform 2%)
+      Tests  5 passed (5)
+   Start at  22:11:32
+   Duration  1.86s (environment 75%, setup 21%, transform 2%, worker 1%, import 1%)
 
-ESTADO FINAL: APROBADO (2/2 pruebas unitarias exitosas - 100%)
+ESTADO FINAL: APROBADO (5/5 pruebas unitarias exitosas - 100%)
 ================================================================================
