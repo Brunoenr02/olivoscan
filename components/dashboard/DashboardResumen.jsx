@@ -16,7 +16,7 @@ function ClsDashboardResumen({ objStats }) {
   // Extraer valores con fallbacks seguros en caso de carga o datos vacios
   const total = objStats?.totalAnalisis ?? 0
   const alertas = objStats?.alertasActivas ?? 0
-  const infectados = objStats?.cultivosInfectados ?? 0
+  const infectados = objStats?.muestrasConSospecha ?? 0
   const ultimo = objStats?.ultimoAnalisis
   
   // Formatear descripcion del ultimo analisis
@@ -60,7 +60,7 @@ function ClsDashboardResumen({ objStats }) {
             {infectados}
           </span>
           <span className="text-xs font-semibold text-olive-600">
-            Zonas en Riesgo (30d)
+            Muestras con sospecha (30d)
           </span>
         </div>
       </div>
@@ -79,7 +79,7 @@ function ClsDashboardResumen({ objStats }) {
             {alertas > 0 ? `${alertas} Activas` : 'Ninguna'}
           </span>
           <span className="text-xs font-semibold text-olive-650 block mt-0.5">
-            Casos Graves Detectados
+            Sospechas graves
           </span>
         </div>
       </div>

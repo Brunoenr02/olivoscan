@@ -60,9 +60,11 @@ export async function GET(request) {
     }
 
     // 3. Inicializar metricas base
-    const totalAnalisis = objAnalisisLista.length
+    const analisisValidos = objAnalisisLista.filter((item) => item.estado !== 'error')
+    const totalAnalisis = analisisValidos.length
     let alertasActivas = 0
-    let cultivosInfectados = 0
+    let muestrasConSospecha = 0
+    const unidadesConSospecha = new Set()
     const ultimoAnalisis = totalAnalisis > 0 ? objAnalisisLista[0] : null
 
     // Mapeo para contar frecuencias de cada plaga
@@ -87,7 +89,7 @@ export async function GET(request) {
     }
 
     // 4. Recorrer los analisis para acumular estadisticas
-    objAnalisisLista.forEach((objAnalisis) => {
+    analisisValidos.forEach((objAnalisis) => {
       const esSana = objAnalisis.plaga_detectada === 'Hoja Sana' || objAnalisis.plaga_corregida === 'Hoja Sana'
       const plagaNombre = objAnalisis.plaga_corregida || objAnalisis.plaga_detectada
 
@@ -99,7 +101,8 @@ export async function GET(request) {
       // Contar cultivos infectados: plagas con severidad moderada o grave detectadas en los ultimos 30 dias
       const diasDiferencia = (new Date() - new Date(objAnalisis.creado_en)) / (1000 * 60 * 60 * 24)
       if (!esSana && (objAnalisis.severidad === 'grave' || objAnalisis.severidad === 'moderado') && diasDiferencia <= 30) {
-        cultivosInfectados++
+        muestrasConSospecha++
+        if (objAnalisis.unidad_agricola_id) unidadesConSospecha.add(objAnalisis.unidad_agricola_id)
       }
 
       // Acumular conteo de plagas (excluyendo Hoja Sana) para el top del dashboard
@@ -134,7 +137,8 @@ export async function GET(request) {
       datos: {
         totalAnalisis,
         alertasActivas,
-        cultivosInfectados,
+        cultivosInfectados: unidadesConSospecha.size,
+        muestrasConSospecha,
         ultimoAnalisis,
         datosGrafico,
         plagasMasFrecuentes,

@@ -123,12 +123,15 @@ function ClsNavbar() {
 
   useEffect(() => {
     if (objUsuario) {
-      cargarNotificaciones()
+      const cargaInicial = setTimeout(() => { void cargarNotificaciones() }, 0)
       // Recargar notificaciones cada 30 segundos
       const interval = setInterval(cargarNotificaciones, 30000)
-      return () => clearInterval(interval)
+      return () => {
+        clearTimeout(cargaInicial)
+        clearInterval(interval)
+      }
     } else {
-      setNotificaciones([])
+      queueMicrotask(() => setNotificaciones([]))
     }
   }, [objUsuario])
 

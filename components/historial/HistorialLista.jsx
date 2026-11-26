@@ -10,6 +10,7 @@
 import React, { useState } from 'react'
 import { FileText, Share2, Trash2, Eye, EyeOff, Check, AlertTriangle } from 'lucide-react'
 import { generarPDF } from '@/lib/pdf'
+import { supabase } from '@/lib/supabase'
 import { ESTILOS_BADGE_SEVERIDAD, LIMITE_MAXIMO_COMPARACION } from './HistorialComparacion'
 
 const TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS = 2000
@@ -47,22 +48,31 @@ export default function HistorialLista({
   const [idExpandido, setIdExpandido] = useState(null)
   const [idCopiaExitosa, setIdCopiaExitosa] = useState(null)
   const [idAnalisisAEliminar, setIdAnalisisAEliminar] = useState(null)
+  const [errorCompartir, setErrorCompartir] = useState(null)
 
   function alternarExpansion(id) {
     setIdExpandido((previo) => (previo === id ? null : id))
   }
 
-  function copiarEnlaceCompartido(id) {
+  async function copiarEnlaceCompartido(id) {
     if (typeof window === 'undefined') return
-
-    const urlCompartido = `${window.location.origin}/analisis/compartido/${id}`
-    navigator.clipboard
-      .writeText(urlCompartido)
-      .then(() => {
-        setIdCopiaExitosa(id)
-        setTimeout(() => setIdCopiaExitosa(null), TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS)
+    try {
+      setErrorCompartir(null)
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session?.access_token) throw new Error('La sesión expiró. Vuelva a iniciar sesión.')
+      const response = await fetch(`/api/analisis/compartido/${id}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
       })
-      .catch(() => {})
+      const body = await response.json()
+      if (!response.ok || body.error) throw new Error(body.error || 'No se pudo crear el enlace.')
+      const urlCompartido = `${window.location.origin}/analisis/compartido/${id}?token=${encodeURIComponent(body.datos.token)}`
+      await navigator.clipboard.writeText(urlCompartido)
+      setIdCopiaExitosa(id)
+      setTimeout(() => setIdCopiaExitosa(null), TIEMPO_VISIBILIDAD_AVISO_COPIADO_MS)
+    } catch (error) {
+      setErrorCompartir(error.message || 'No se pudo copiar un enlace seguro.')
+    }
   }
 
   function manejarCheckboxComparacion(id, marcado) {
@@ -95,6 +105,7 @@ export default function HistorialLista({
 
   return (
     <div className="grid grid-cols-1 gap-6 w-full">
+      {errorCompartir && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800">{errorCompartir}</div>}
       {lista.map((analisis) => {
         const plagaNombre = analisis.plaga_corregida || analisis.plaga_detectada
         const estaExpandido = idExpandido === analisis.id
@@ -160,7 +171,7 @@ export default function HistorialLista({
                       {analisis.severidad}
                     </span>
                     <span className="text-[10px] text-olive-650 font-bold bg-olive-50/80 px-2 py-0.5 rounded border border-olive-100/50">
-                      {Number(analisis.confianza).toFixed(1)}% Confianza
+                      {analisis.estado === 'sano' ? 'Sin signos visibles' : analisis.estado === 'sospecha' ? 'Hipótesis orientativa' : 'No concluyente'}
                     </span>
                   </div>
                 </div>
@@ -169,10 +180,10 @@ export default function HistorialLista({
               <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto border-t border-olive-100/60 pt-3 sm:pt-0 sm:border-0">
                 <div className="text-right hidden sm:block">
                   <span className="block text-xs font-bold text-olive-850">
-                    {Number(analisis.confianza).toFixed(1)}%
+                    {analisis.estado === 'sano' ? 'Sano' : analisis.estado === 'sospecha' ? 'Sospecha' : 'No concluyente'}
                   </span>
                   <span className="text-[10px] text-olive-400 font-semibold uppercase tracking-wider">
-                    Confianza
+                    Estado del análisis
                   </span>
                 </div>
 

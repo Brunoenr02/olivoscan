@@ -1,67 +1,91 @@
-// ============================================================
-// ARCHIVO: app/api/analisis/compartido/[id]/route.js
-// MODULO: Analisis
-// DESCRIPCION: Endpoint publico GET para obtener un diagnostico especifico
-//              mediante su UUID de analisis, utilizando la clave
-//              de rol de servicio para omitir las restricciones RLS
-//              de forma controlada y segura para agronomos externos.
-// SPRINT: 4
-// RF: RF-006
-// ============================================================
-
+import { createHash, randomBytes } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
+import { crearUrlImagenTemporal } from '@/lib/cloudinary'
 
-// GET /api/analisis/compartido/[id]
-// Devuelve la informacion publica de un analisis por su UUID
+function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex')
+}
+
+function clienteAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !serviceRole) throw new Error('Configuración de seguridad incompleta.')
+  return createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } })
+}
+
+async function autenticar(request) {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader?.startsWith('Bearer ')) return null
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !anonKey) return null
+  const cliente = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } })
+  const { data: { user } } = await cliente.auth.getUser()
+  return user ? { cliente, user } : null
+}
+
 export async function GET(request, { params }) {
   try {
-    // Await params debido a los cambios en Next.js 15+ donde params es una Promesa
     const { id } = await params
+    const token = new URL(request.url).searchParams.get('token')
+    if (!id || !token || token.length < 32) return Response.json({ datos: null, error: 'Enlace inválido o incompleto.' }, { status: 403 })
 
-    if (!id) {
-      return Response.json(
-        { datos: null, error: 'Falta el identificador unico del analisis.' },
-        { status: 400 }
-      )
-    }
+    const admin = clienteAdmin()
+    const { data: enlace, error: enlaceError } = await admin
+      .from('enlaces_compartidos')
+      .select('analisis_id, expira_en, revocado_en')
+      .eq('analisis_id', id)
+      .eq('token_hash', hashToken(token))
+      .is('revocado_en', null)
+      .gt('expira_en', new Date().toISOString())
+      .maybeSingle()
+    if (enlaceError || !enlace) return Response.json({ datos: null, error: 'El enlace no existe, caducó o fue revocado.' }, { status: 403 })
 
-    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-    if (!serviceRoleKey) {
-      console.error('Error: SUPABASE_SERVICE_ROLE_KEY no esta configurada en el servidor.')
-      return Response.json(
-        { datos: null, error: 'Configuracion de seguridad incompleta en el servidor.' },
-        { status: 500 }
-      )
-    }
-
-    // Inicializar cliente administrativo de Supabase para saltarse las politicas RLS del usuario
-    const supabaseAdmin = createClient(urlSupabase, serviceRoleKey)
-
-    // Consultar el analisis extrayendo unicamente columnas de interes publico del diagnostico
-    const { data: objAnalisis, error: dbError } = await supabaseAdmin
+    const { data: analisis, error } = await admin
       .from('analisis')
-      .select('id, imagen_url, plaga_detectada, confianza, severidad, descripcion, recomendacion, plaga_corregida, notas, modelo_version, creado_en')
+      .select('id, imagen_url, plaga_detectada, severidad, estado, observaciones, hipotesis, limitaciones, descripcion, recomendacion, modelo_version, prompt_version, requiere_revision_agronomica, creado_en, fuentes_analisis(documentos_fragmentos(pagina_inicio,pagina_fin,documentos_oficiales(titulo,entidad,url_oficial,version,fecha_consulta)))')
       .eq('id', id)
       .single()
-
-    if (dbError || !objAnalisis) {
-      console.warn(`No se encontro el analisis con ID: ${id}. Error DB:`, dbError?.message)
-      return Response.json(
-        { datos: null, error: 'El diagnostico solicitado no existe o no esta disponible.' },
-        { status: 404 }
-      )
-    }
-
-    // Retornar el diagnostico
-    return Response.json({ datos: objAnalisis, error: null })
-
+    if (error || !analisis) return Response.json({ datos: null, error: 'No se encontró el análisis compartido.' }, { status: 404 })
+    return Response.json({ datos: { ...analisis, imagen_url: crearUrlImagenTemporal(analisis.imagen_url, 600) }, error: null }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
-    console.error('Error critico en GET /api/analisis/compartido/[id]:', error)
-    return Response.json(
-      { datos: null, error: 'Ocurrio un error inesperado al recuperar el diagnostico compartido.' },
-      { status: 500 }
-    )
+    console.error('Error en enlace compartido:', error)
+    return Response.json({ datos: null, error: 'No se pudo recuperar el enlace compartido.' }, { status: 500 })
   }
+}
+
+export async function POST(request, { params }) {
+  try {
+    const autenticado = await autenticar(request)
+    if (!autenticado) return Response.json({ datos: null, error: 'No autorizado.' }, { status: 401 })
+    const { id } = await params
+    const { data: analisis } = await autenticado.cliente.from('analisis').select('id').eq('id', id).eq('usuario_id', autenticado.user.id).maybeSingle()
+    if (!analisis) return Response.json({ datos: null, error: 'El análisis no existe o no le pertenece.' }, { status: 404 })
+
+    const token = randomBytes(32).toString('base64url')
+    const horas = Math.min(Math.max(Number(process.env.SHARED_LINK_HOURS || 72), 1), 168)
+    const expiraEn = new Date(Date.now() + horas * 60 * 60 * 1000).toISOString()
+    const { error } = await autenticado.cliente.from('enlaces_compartidos').insert({
+      analisis_id: id,
+      usuario_id: autenticado.user.id,
+      token_hash: hashToken(token),
+      expira_en: expiraEn,
+    })
+    if (error) throw error
+    return Response.json({ datos: { token, expira_en: expiraEn }, error: null }, { status: 201 })
+  } catch (error) {
+    console.error('Error al crear enlace compartido:', error)
+    return Response.json({ datos: null, error: 'No se pudo crear el enlace compartido.' }, { status: 500 })
+  }
+}
+
+export async function DELETE(request, { params }) {
+  const autenticado = await autenticar(request)
+  if (!autenticado) return Response.json({ datos: null, error: 'No autorizado.' }, { status: 401 })
+  const { id } = await params
+  const { error } = await autenticado.cliente.from('enlaces_compartidos')
+    .update({ revocado_en: new Date().toISOString() })
+    .eq('analisis_id', id).eq('usuario_id', autenticado.user.id).is('revocado_en', null)
+  if (error) return Response.json({ datos: null, error: 'No se pudieron revocar los enlaces.' }, { status: 500 })
+  return Response.json({ datos: { id }, error: null })
 }

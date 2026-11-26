@@ -75,9 +75,9 @@ function ClsDashboardPage() {
 
   // Cargar estadisticas tras verificar autenticacion
   useEffect(() => {
-    if (objUsuario) {
-      cargarEstadisticas()
-    }
+    if (!objUsuario) return
+    const temporizador = setTimeout(() => { void cargarEstadisticas() }, 0)
+    return () => clearTimeout(temporizador)
   }, [objUsuario])
 
   // Carga inicial del usuario

@@ -1,51 +1,23 @@
-// ============================================================
-// NOMBRE OBJETO: components/analisis/AnalisisNivelSeveridad.jsx
-// FECHA CREACION: 2026-08-31
-// PROPIETARIO: Equipo de Desarrollo OlivoScan
-// REQUERIMIENTO: RF-03 (Diagnóstico completo y feedback del usuario)
-// DESCRIPCION: Badge interactivo para visualizar el grado de severidad
-//              fitosanitaria (leve, moderado, grave) de la hoja de olivo.
-// ============================================================
+import { AlertTriangle, CircleCheck, CircleHelp, ShieldAlert } from 'lucide-react'
 
-import React from 'react'
-
-const CONFIGURACION_SEVERIDAD = {
-  grave: {
-    etiqueta: 'Grave',
-    clasesBadge: 'bg-red-100 text-red-800 border-red-200 animate-pulse',
-    clasePunto: 'bg-red-600',
-  },
-  moderado: {
-    etiqueta: 'Moderado',
-    clasesBadge: 'bg-gold-100 text-earth-600 border-gold-200',
-    clasePunto: 'bg-earth-500',
-  },
-  leve: {
-    etiqueta: 'Leve',
-    clasesBadge: 'bg-olive-100 text-olive-800 border-olive-200',
-    clasePunto: 'bg-olive-600',
-  },
+const CONFIGURACION = {
+  leve: { etiqueta: 'Afectación visual leve', clases: 'bg-yellow-50 text-yellow-800 border-yellow-200', Icono: AlertTriangle },
+  moderado: { etiqueta: 'Afectación visual moderada', clases: 'bg-orange-50 text-orange-800 border-orange-200', Icono: ShieldAlert },
+  grave: { etiqueta: 'Posible afectación grave', clases: 'bg-red-50 text-red-800 border-red-200', Icono: ShieldAlert },
+  no_aplica: { etiqueta: 'Severidad no aplicable', clases: 'bg-green-50 text-green-800 border-green-200', Icono: CircleCheck },
+  no_evaluable: { etiqueta: 'Severidad no evaluable', clases: 'bg-slate-50 text-slate-700 border-slate-200', Icono: CircleHelp },
 }
 
-/**
- * Badge dinámico para representar el grado de severidad fitosanitaria detectada.
- *
- * @param {Object} props
- * @param {('leve'|'moderado'|'grave')} [props.severidad='leve'] - Nivel de severidad registrado.
- */
-export default function AnalisisNivelSeveridad({ severidad = 'leve' }) {
-  const clave = severidad?.toLowerCase() || 'leve'
-  const config = CONFIGURACION_SEVERIDAD[clave] || CONFIGURACION_SEVERIDAD.leve
-
+export default function AnalisisNivelSeveridad({ severidad = 'no_evaluable' }) {
+  const config = CONFIGURACION[severidad] || CONFIGURACION.no_evaluable
+  const Icono = config.Icono
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wider text-olive-800">
-        Nivel de Severidad:
-      </span>
-      <span className={`inline-flex items-center gap-1.5 px-3 py-1 border rounded-full text-xs font-semibold ${config.clasesBadge}`}>
-        <span className={`w-2 h-2 rounded-full ${config.clasePunto}`} />
-        {config.etiqueta}
-      </span>
+    <div className={`rounded-xl border px-4 py-3 flex items-center gap-3 ${config.clases}`}>
+      <Icono className="w-5 h-5 flex-shrink-0" />
+      <div>
+        <p className="text-sm font-bold">{config.etiqueta}</p>
+        <p className="text-[11px] mt-0.5">Estimación ordinal basada solo en lo visible; no es una medición de campo.</p>
+      </div>
     </div>
   )
 }

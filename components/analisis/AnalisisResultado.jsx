@@ -129,7 +129,7 @@ export default function AnalisisResultado({
         <div className="flex flex-col gap-6 w-full bg-white p-6 rounded-2xl border border-olive-100 shadow-glass">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-olive-400">
-              Resultado Detectado
+              Resultado orientativo
             </span>
             <h3 className="text-2xl font-bold text-olive-950">
               {datosAnalisis.plaga_detectada}
@@ -137,7 +137,7 @@ export default function AnalisisResultado({
           </div>
 
           <hr className="border-olive-100" />
-          <AnalisisNivelConfianza confianza={Number(datosAnalisis.confianza)} />
+          <AnalisisNivelConfianza estado={datosAnalisis.estado} />
 
           <hr className="border-olive-100" />
           <AnalisisNivelSeveridad severidad={datosAnalisis.severidad} />
@@ -147,9 +147,27 @@ export default function AnalisisResultado({
             <h4 className="text-xs font-semibold uppercase tracking-wider text-olive-800">
               Detalle y Síntomas del diagnóstico
             </h4>
-            <p className="text-sm text-olive-750 leading-relaxed bg-olive-50/50 p-4 rounded-xl border border-olive-100/50">
-              {datosAnalisis.descripcion || 'Sin síntomas observados o diagnóstico de hoja sana.'}
+            <p className="text-sm text-olive-750 leading-relaxed bg-olive-50/50 p-4 rounded-xl border border-olive-100/50 whitespace-pre-line">
+              {datosAnalisis.descripcion || 'No se registraron observaciones visuales.'}
             </p>
+            {Array.isArray(datosAnalisis.hipotesis) && datosAnalisis.hipotesis.length > 0 && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-amber-900">Hipótesis y diferenciales</h5>
+                <ul className="mt-2 space-y-2 text-xs text-amber-950">
+                  {datosAnalisis.hipotesis.map((item, indice) => (
+                    <li key={`${item.nombre}-${indice}`}><strong>{item.nombre}</strong>: {item.motivo}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {Array.isArray(datosAnalisis.limitaciones) && datosAnalisis.limitaciones.length > 0 && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800">Limitaciones</h5>
+                <ul className="mt-2 list-disc pl-4 space-y-1 text-xs text-slate-700">
+                  {datosAnalisis.limitaciones.map((item, indice) => <li key={indice}>{item}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </div>

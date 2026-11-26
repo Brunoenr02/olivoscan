@@ -1,171 +1,145 @@
-// ============================================================
-// NOMBRE OBJETO: app/api/analisis/route.js
-// FECHA CREACION: 2026-08-31
-// PROPIETARIO: Equipo de Desarrollo OlivoScan
-// REQUERIMIENTO: RF-01, RF-02, RF-03
-// DESCRIPCION: Controlador API Route (POST) que recibe el archivo binario
-//              de imagen de la hoja de olivo, valida autenticación y tipo
-//              MIME, sube a Cloudinary/local, invoca modelo de IA y
-//              persiste el resultado en Supabase.
-// ============================================================
-
 import { createClient } from '@supabase/supabase-js'
-import { subirImagen } from '@/lib/cloudinary'
-import { analizarImagenConGemini } from '@/lib/gemini'
+import { subirImagen, eliminarImagen, crearUrlImagenTemporal } from '@/lib/cloudinary'
+import { analizarImagenConGemini, fundamentarResultadoConGemini, GEMINI_MODEL, PROMPT_VERSION } from '@/lib/gemini'
+import { inspeccionarImagen, LIMITES_IMAGEN } from '@/lib/image-validation.mjs'
+import { consumirCuota } from '@/lib/rate-limit.mjs'
+import { recuperarEvidencia } from '@/lib/rag/retrieve'
 
-const CODIGOS_HTTP = {
-  OK: 200,
-  BAD_REQUEST: 400,
-  UNAUTHORIZED: 401,
-  INTERNAL_ERROR: 500,
+const MAXIMO_FORMULARIO = LIMITES_IMAGEN.bytesMaximos + 1024 * 1024
+
+function respuestaError(mensaje, status, detalles = null) {
+  return Response.json({ datos: detalles, error: mensaje }, { status })
 }
 
-const MODELO_VERSION_DEFECTO = 'gemini-3.1-flash-lite'
-
-function crearRespuestaError(mensaje, status = CODIGOS_HTTP.BAD_REQUEST) {
-  return Response.json({ datos: null, error: mensaje }, { status })
+function clienteAutenticado(token) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !anonKey) throw new Error('Supabase no está configurado en el servidor.')
+  return createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } } })
 }
 
-function crearRespuestaExitosa(datos, status = CODIGOS_HTTP.OK) {
-  return Response.json({ datos, error: null }, { status })
+function serializarResultado(resultado) {
+  const plaga = resultado.estado === 'sano'
+    ? 'Hoja Sana'
+    : resultado.estado === 'no_concluyente'
+      ? 'No concluyente'
+      : resultado.hipotesis[0]?.nombre || 'Sospecha no identificada'
+
+  const descripcion = [
+    ...resultado.observaciones,
+    ...resultado.limitaciones.map((item) => `Limitación: ${item}`),
+  ].join('\n')
+
+  const recomendacion = resultado.recomendaciones_no_quimicas.length
+    ? `#### Manejo no químico orientativo\n${resultado.recomendaciones_no_quimicas.map((item) => `- ${item}`).join('\n')}\n\n#### Tratamiento químico\n- No se muestran productos ni dosis sin una autorización vigente verificada para olivo y la hipótesis específica.`
+    : 'No hay una recomendación técnica verificable para esta muestra. Consulte a un ingeniero agrónomo.'
+
+  return { plaga, descripcion, recomendacion }
 }
 
-/**
- * Procesa la imagen foliar enviada por el agricultor, ejecuta inferencia de IA y almacena el análisis.
- * @param {Request} request - Petición HTTP entrante multipart/form-data con token Bearer.
- * @returns {Promise<Response>} Respuesta JSON con el registro del diagnóstico creado.
- */
 export async function POST(request) {
+  let urlImagen = null
   try {
-    // Fail Fast: Validación de cabecera de autorización
+    const contentLength = Number(request.headers.get('content-length') || 0)
+    if (contentLength > MAXIMO_FORMULARIO) return respuestaError('La solicitud supera el tamaño permitido.', 413)
+
     const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return crearRespuestaError('No autorizado. Se requiere token Bearer.', CODIGOS_HTTP.UNAUTHORIZED)
-    }
-
-    const token = authHeader.split(' ')[1]
-    const urlSupabase = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const claveAnonimaSupabase = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-    const userSupabase = createClient(urlSupabase, claveAnonimaSupabase, {
-      global: {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    })
-
+    if (!authHeader?.startsWith('Bearer ')) return respuestaError('No autorizado. Se requiere una sesión válida.', 401)
+    const token = authHeader.slice(7).trim()
+    const userSupabase = clienteAutenticado(token)
     const { data: { user }, error: authError } = await userSupabase.auth.getUser()
-    if (authError || !user) {
-      return crearRespuestaError('Token inválido o sesión expirada.', CODIGOS_HTTP.UNAUTHORIZED)
+    if (authError || !user) return respuestaError('Token inválido o sesión expirada.', 401)
+
+    const cuotaUsuario = consumirCuota(`analisis:usuario:${user.id}`, {
+      maximo: Number(process.env.ANALYSIS_RATE_LIMIT_PER_HOUR || 10),
+      ventanaMs: 60 * 60 * 1000,
+    })
+    const cuotaProyecto = consumirCuota('analisis:proyecto', {
+      maximo: Number(process.env.ANALYSIS_PROJECT_LIMIT_PER_HOUR || 100),
+      ventanaMs: 60 * 60 * 1000,
+    })
+    if (!cuotaUsuario.permitido || !cuotaProyecto.permitido) {
+      return respuestaError('Se alcanzó la cuota temporal de análisis. Intente más tarde.', 429)
     }
 
-    // Fail Fast: Validación de archivo en FormData
     const formData = await request.formData()
-    const archivoImagen = formData.get('imagen')
+    const archivo = formData.get('imagen')
+    if (!archivo || !(archivo instanceof File)) return respuestaError('Debe adjuntar una imagen.', 400)
 
-    if (!archivoImagen || !(archivoImagen instanceof File)) {
-      return crearRespuestaError('No se subió ninguna imagen válida.', CODIGOS_HTTP.BAD_REQUEST)
+    const buffer = Buffer.from(await archivo.arrayBuffer())
+    const imagen = inspeccionarImagen(buffer, archivo.type)
+
+    const resultadoVisual = await analizarImagenConGemini(buffer, imagen.mime)
+    if (resultadoVisual.estado === 'no_olivo') {
+      return respuestaError('La imagen no parece corresponder a un olivo. No se guardó ningún diagnóstico.', 422, resultadoVisual)
     }
 
-    const arrayBuffer = await archivoImagen.arrayBuffer()
-    const bufferArchivo = Buffer.from(arrayBuffer)
-    const tipoMime = archivoImagen.type
+    const fragmentos = await recuperarEvidencia(userSupabase, resultadoVisual)
+    const resultado = await fundamentarResultadoConGemini(resultadoVisual, fragmentos)
+    const legado = serializarResultado(resultado)
 
-    // Subir imagen a Cloudinary o almacenamiento local
-    const urlImagen = await subirImagen(bufferArchivo, tipoMime)
-
-    // Analizar la imagen con Gemini IA
-    const diagnosticoIA = await analizarImagenConGemini(bufferArchivo, tipoMime)
-
-    // Fail Fast: Verificar si la imagen pertenece a la especie olivo
-    if (!diagnosticoIA.es_olivo) {
-      return crearRespuestaError(
-        diagnosticoIA.mensaje_error || 'La imagen no corresponde a una hoja, rama o fruto de olivo.',
-        CODIGOS_HTTP.BAD_REQUEST
-      )
-    }
-
-    const plagaDetectada = diagnosticoIA.tiene_plaga && diagnosticoIA.diagnostico?.plaga_nombre_comun
-      ? diagnosticoIA.diagnostico.plaga_nombre_comun
-      : 'Hoja Sana'
-
-    const confianzaVal = diagnosticoIA.diagnostico?.porcentaje_certeza !== undefined
-      ? diagnosticoIA.diagnostico.porcentaje_certeza
-      : 0
-
-    let severidadMapeada = 'leve'
-    const nivelSeveridad = diagnosticoIA.diagnostico?.nivel_severidad
-    if (nivelSeveridad === 'Moderado') {
-      severidadMapeada = 'moderado'
-    } else if (nivelSeveridad === 'Severo') {
-      severidadMapeada = 'grave'
-    }
-
-    const descripcionVal = diagnosticoIA.diagnostico?.sintomas_observados || 'Sin síntomas observados o diagnóstico de hoja sana.'
-
-    const cultural = diagnosticoIA.recomendaciones?.cultural_mecanico || 'No se detallan controles culturales específicos.'
-    const biologico = diagnosticoIA.recomendaciones?.biologico_ecologico || 'No se detallan controles biológicos específicos.'
-    const quimico = diagnosticoIA.recomendaciones?.quimico_senasa || 'No se justifica control químico sintético.'
-
-    const recomendacionMarkdown = `#### Tratamiento Organico y Preventivo
-- **Control Cultural y Mecánico**: ${cultural}
-- **Control Biológico y Ecológico**: ${biologico}
-
-#### Tratamiento Quimico
-- **Control Químico (SENASA)**: ${quimico}
-
-#### Advertencias y Seguridad
-- **Regulaciones y Seguridad**: Aplicar bajo supervisión de un agrónomo colegiado. Respetar los periodos de carencia e intervalos de seguridad vigentes establecidos por el Servicio Nacional de Sanidad Agraria (SENASA) de Perú. Usar equipo de protección.`
+    // Se almacena únicamente después de validar tanto la imagen como la salida estructurada.
+    urlImagen = await subirImagen(buffer, imagen.mime)
 
     const { data: nuevoAnalisis, error: dbError } = await userSupabase
       .from('analisis')
       .insert({
         usuario_id: user.id,
         imagen_url: urlImagen,
-        plaga_detectada: plagaDetectada,
-        confianza: confianzaVal,
-        severidad: severidadMapeada,
-        descripcion: descripcionVal,
-        recomendacion: recomendacionMarkdown,
-        modelo_version: MODELO_VERSION_DEFECTO,
+        plaga_detectada: legado.plaga,
+        confianza: 0,
+        severidad: resultado.severidad,
+        descripcion: legado.descripcion,
+        recomendacion: legado.recomendacion,
+        modelo_version: GEMINI_MODEL,
+        prompt_version: PROMPT_VERSION,
+        estado: resultado.estado,
+        observaciones: resultado.observaciones,
+        hipotesis: resultado.hipotesis,
+        limitaciones: resultado.limitaciones,
+        recomendaciones_no_quimicas: resultado.recomendaciones_no_quimicas,
+        requiere_revision_agronomica: resultado.requiere_revision_agronomica,
       })
       .select()
       .single()
 
-    if (dbError) {
-      return crearRespuestaError('No se pudo registrar el análisis en la base de datos.', CODIGOS_HTTP.INTERNAL_ERROR)
+    if (dbError || !nuevoAnalisis) {
+      await eliminarImagen(urlImagen)
+      urlImagen = null
+      console.error('No se pudo persistir el análisis:', dbError?.message)
+      return respuestaError('No se pudo registrar el análisis. La imagen cargada fue eliminada.', 500)
     }
 
-    // Insertar notificaciones asociadas
-    const notificaciones = [
-      {
-        usuario_id: user.id,
-        mensaje: `Análisis de salud foliar completado: se ha detectado ${plagaDetectada} con nivel de severidad ${severidadMapeada}.`,
-        tipo: 'analisis_completo',
-        leida: false,
-      },
-    ]
+    const fuentesUsadas = fragmentos.filter((item) => resultado.fuentes_ids.includes(item.id))
+    if (fuentesUsadas.length) {
+      const { error: fuentesError } = await userSupabase.from('fuentes_analisis').insert(
+        fuentesUsadas.map((item) => ({ analisis_id: nuevoAnalisis.id, fragmento_id: item.id }))
+      )
+      if (fuentesError) {
+        await userSupabase.from('analisis').delete().eq('id', nuevoAnalisis.id).eq('usuario_id', user.id)
+        await eliminarImagen(urlImagen)
+        urlImagen = null
+        console.error('No se pudieron persistir las fuentes del análisis:', fuentesError.message)
+        return respuestaError('No se pudo guardar la trazabilidad documental; el análisis fue descartado.', 500)
+      }
+    }
 
-    if (severidadMapeada === 'grave') {
-      notificaciones.push({
+    if (resultado.estado === 'sospecha') {
+      await userSupabase.from('notificaciones').insert({
         usuario_id: user.id,
-        mensaje: `Alerta de riesgo: se ha detectado la plaga ${plagaDetectada} con nivel de severidad grave. Tome medidas inmediatas.`,
-        tipo: 'alerta',
+        mensaje: `Análisis orientativo completado: ${legado.plaga}. Revise las limitaciones y fuentes antes de actuar.`,
+        tipo: resultado.severidad === 'grave' ? 'alerta' : 'analisis_completo',
         leida: false,
       })
     }
 
-    // Insertar notificaciones asociadas sin bloquear el resultado en caso de advertencia
-    try {
-      await userSupabase.from('notificaciones').insert(notificaciones)
-    } catch (errNotif) {
-      console.warn('Advertencia no bloqueante al registrar notificaciones:', errNotif)
-    }
-
-    return crearRespuestaExitosa(nuevoAnalisis)
+    urlImagen = null
+    return Response.json({ datos: { ...nuevoAnalisis, imagen_url: crearUrlImagenTemporal(nuevoAnalisis.imagen_url), fuentes: fuentesUsadas }, error: null }, { status: 200 })
   } catch (error) {
-    const mensaje = error instanceof Error ? error.message : 'Ocurrió un error inesperado al procesar el análisis.'
-    return crearRespuestaError(mensaje, CODIGOS_HTTP.INTERNAL_ERROR)
+    if (urlImagen) await eliminarImagen(urlImagen)
+    console.error('Error seguro en POST /api/analisis:', error)
+    const mensaje = error instanceof Error ? error.message : 'No se pudo completar el análisis.'
+    const esConfiguracion = mensaje.includes('no está configurado') || mensaje.includes('Falta GEMINI_API_KEY')
+    return respuestaError(mensaje, esConfiguracion ? 503 : 400)
   }
 }

@@ -8,7 +8,7 @@
 // ============================================================
 
 import { createClient } from '@supabase/supabase-js'
-import { eliminarImagen } from '@/lib/cloudinary'
+import { eliminarImagen, crearUrlImagenTemporal } from '@/lib/cloudinary'
 
 // GET /api/historial
 // Retorna la lista de diagnosticos del usuario autenticado ordenados por fecha descendente.
@@ -49,7 +49,7 @@ export async function GET(request) {
     // Filtramos por usuario_id (adicional a lo que RLS ya restringe) y ordenamos descendente para ver lo mas nuevo primero
     const { data: objAnalisisLista, error: dbError } = await userSupabase
       .from('analisis')
-      .select('*')
+      .select('*, fuentes_analisis(documentos_fragmentos(pagina_inicio,pagina_fin,documentos_oficiales(titulo,entidad,url_oficial,version,fecha_consulta)))')
       .eq('usuario_id', user.id)
       .order('creado_en', { ascending: false })
 
@@ -62,7 +62,8 @@ export async function GET(request) {
     }
 
     // 3. Retornar respuesta estructurada exitosa
-    return Response.json({ datos: objAnalisisLista, error: null })
+    const historialConUrlsTemporales = objAnalisisLista.map((item) => ({ ...item, imagen_url: crearUrlImagenTemporal(item.imagen_url) }))
+    return Response.json({ datos: historialConUrlsTemporales, error: null }, { headers: { 'Cache-Control': 'private, no-store' } })
 
   } catch (error) {
     console.error('Error critico en GET /api/historial:', error)

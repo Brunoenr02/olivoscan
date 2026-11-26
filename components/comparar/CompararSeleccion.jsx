@@ -127,7 +127,7 @@ function ClsCompararSeleccion({
                         {strFecha}
                       </span>
                       <span>
-                        Confianza: {Number(objAnalisis.confianza).toFixed(1)}%
+                        Estado: {objAnalisis.estado === 'sano' ? 'sin signos visibles' : objAnalisis.estado === 'sospecha' ? 'hipótesis' : 'no concluyente'}
                       </span>
                     </div>
 

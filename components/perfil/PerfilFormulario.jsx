@@ -27,10 +27,12 @@ function ClsPerfilFormulario({ objPerfil, actualizarPerfil }) {
 
   // Cargar datos actuales del perfil cuando esten disponibles
   useEffect(() => {
-    if (objPerfil) {
+    if (!objPerfil) return
+    const temporizador = setTimeout(() => {
       setNombre(objPerfil.nombre || '')
       setZonaGeografica(objPerfil.zona_geografica || '')
-    }
+    }, 0)
+    return () => clearTimeout(temporizador)
   }, [objPerfil])
 
   // Manejar el envio del formulario de actualizacion (abre el popup de confirmacion)

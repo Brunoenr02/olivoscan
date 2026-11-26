@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect, use } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { Sprout, AlertCircle, Info, ShieldAlert, Sparkles } from 'lucide-react'
 
 // Importaciones de componentes de UI compartidos
@@ -21,6 +22,8 @@ import ClsAnalisisRecomendacionTratamiento from '@/components/analisis/AnalisisR
 function ClsCompartidoPage({ params }) {
   // Desempaquetar la promesa de params requerida en Next.js 15+
   const { id } = use(params)
+  const searchParams = useSearchParams()
+  const tokenCompartido = searchParams.get('token')
 
   // Estados locales para el diagnostico compartido
   const [objAnalisis, setObjAnalisis] = useState(null)
@@ -36,7 +39,7 @@ function ClsCompartidoPage({ params }) {
         setCargando(true)
         setStrError(null)
 
-        const res = await fetch(`/api/analisis/compartido/${id}`, {
+        const res = await fetch(`/api/analisis/compartido/${id}?token=${encodeURIComponent(tokenCompartido || "")}`, {
           method: 'GET'
         })
 
@@ -56,7 +59,7 @@ function ClsCompartidoPage({ params }) {
     }
 
     cargarDiagnosticoPublico()
-  }, [id])
+  }, [id, tokenCompartido])
 
   if (cargando) {
     return (
@@ -155,7 +158,7 @@ function ClsCompartidoPage({ params }) {
             <hr className="border-olive-100" />
 
             {/* Confianza */}
-            <ClsAnalisisNivelConfianza confianza={Number(objAnalisis.confianza)} />
+            <ClsAnalisisNivelConfianza estado={objAnalisis.estado} />
 
             <hr className="border-olive-100" />
 

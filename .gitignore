@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -10,43 +8,39 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# testing and build output
 /coverage
-
-# next.js
 /.next/
 /out/
-
-# production
 /build
 
-# misc
+# local/system files
 .DS_Store
 *.pem
-
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# secrets (the documented template is intentionally tracked)
 .env*
 !.env.example
-
-# vercel
 .vercel
 
-# typescript
+# generated TypeScript files
 *.tsbuildinfo
 next-env.d.ts
 
-# agent and context files
+# local agent context
 .agent/
 CONTEXT.md
 CLAUDE.md
 AGENTS.md
-*.sql
 
-# documentation
+# SQL is ignored by default, except reviewed Supabase migrations.
+*.sql
+!supabase/migrations/*.sql
+
+# legacy documentation output
 documentacion/
+.local-backup/

@@ -128,7 +128,7 @@ export default function HistorialComparacion({
                   Severidad {analisisInicial.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(analisisInicial.confianza).toFixed(1)}%
+                  Estado: {analisisInicial.estado === 'sano' ? 'sin signos visibles' : analisisInicial.estado === 'sospecha' ? 'hipótesis' : 'no concluyente'}
                 </span>
               </div>
             </div>
@@ -180,7 +180,7 @@ export default function HistorialComparacion({
                   Severidad {analisisSeguimiento.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(analisisSeguimiento.confianza).toFixed(1)}%
+                  Estado: {analisisSeguimiento.estado === 'sano' ? 'sin signos visibles' : analisisSeguimiento.estado === 'sospecha' ? 'hipótesis' : 'no concluyente'}
                 </span>
               </div>
             </div>
@@ -202,10 +202,7 @@ export default function HistorialComparacion({
       <div className="bg-olive-50/50 px-6 py-4 border-t border-olive-100 flex items-center gap-3 text-xs text-olive-750">
         <AlertTriangle className="w-4 h-4 text-olive-650 flex-shrink-0" />
         <span>
-          Evaluando del <strong>{fechaInicialFormateada}</strong> al <strong>{fechaSeguimientoFormateada}</strong>: 
-          {analisisInicial.plaga_detectada === analisisSeguimiento.plaga_detectada 
-            ? ` La condición fitosanitaria se mantiene (${analisisInicial.plaga_detectada}). Verifique el cambio de severidad de ${analisisInicial.severidad.toUpperCase()} a ${analisisSeguimiento.severidad.toUpperCase()} para determinar la efectividad del tratamiento.` 
-            : ` Se observa transición de diagnóstico: varió de ${analisisInicial.plaga_detectada} a ${analisisSeguimiento.plaga_detectada}.`}
+          Estas muestras se tomaron el <strong>{fechaInicialFormateada}</strong> y el <strong>{fechaSeguimientoFormateada}</strong>. Sin un identificador coincidente de árbol o unidad agrícola, no se puede afirmar evolución ni eficacia del tratamiento.
         </span>
       </div>
     </div>

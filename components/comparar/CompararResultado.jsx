@@ -55,24 +55,13 @@ function ClsCompararResultado({
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   })
 
-  // Determinar la evolucion de severidad
-  const nivelesSeveridad = { leve: 1, moderado: 2, grave: 3 }
-  const nivelOriginal = nivelesSeveridad[objAnalisisOriginal.severidad] || 0
-  const nivelNuevo = nivelesSeveridad[objAnalisisNuevo.severidad] || 0
-
-  let mensajeEvolucion = ''
-  if (objAnalisisOriginal.plaga_detectada === objAnalisisNuevo.plaga_detectada) {
-    if (nivelNuevo < nivelOriginal) {
-      mensajeEvolucion = 'Se observa una mejoría en el estado del cultivo. El nivel de severidad ha disminuido.'
-    } else if (nivelNuevo > nivelOriginal) {
-      mensajeEvolucion = 'Se observa un empeoramiento en la severidad de la plaga. Se recomienda reforzar el tratamiento.'
-    } else {
-      mensajeEvolucion = 'El estado de la plaga se mantiene estable sin cambios en la severidad.'
-    }
-  } else {
-    mensajeEvolucion = `Se detecta una transición en el diagnóstico de la planta. Pasó de "${objAnalisisOriginal.plaga_detectada}" a "${objAnalisisNuevo.plaga_detectada}".`
-  }
-
+  const mismaUnidad = Boolean(
+    objAnalisisOriginal.unidad_agricola_id &&
+    objAnalisisOriginal.unidad_agricola_id === objAnalisisNuevo.unidad_agricola_id
+  )
+  const mensajeEvolucion = mismaUnidad
+    ? `Las etiquetas visuales cambiaron de "${objAnalisisOriginal.plaga_detectada}" a "${objAnalisisNuevo.plaga_detectada}". Esta comparación ordinal no demuestra por sí sola evolución ni eficacia de un tratamiento.`
+    : 'No se registró que ambas fotografías correspondan al mismo árbol o unidad agrícola. Se muestran lado a lado, pero no se puede afirmar una evolución.'
   // Confirmar el guardado y llamar al callback
   async function confirmarGuardado() {
     setMostrarConfirmacion(false)
@@ -142,7 +131,7 @@ function ClsCompararResultado({
                   Severidad {objAnalisisOriginal.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(objAnalisisOriginal.confianza).toFixed(1)}%
+                  Estado: {objAnalisisOriginal.estado === 'sano' ? 'sin signos visibles' : objAnalisisOriginal.estado === 'sospecha' ? 'hipótesis' : 'no concluyente'}
                 </span>
               </div>
             </div>
@@ -191,7 +180,7 @@ function ClsCompararResultado({
                   Severidad {objAnalisisNuevo.severidad}
                 </span>
                 <span className="text-[11px] text-olive-600 font-semibold">
-                  Confianza: {Number(objAnalisisNuevo.confianza).toFixed(1)}%
+                  Estado: {objAnalisisNuevo.estado === 'sano' ? 'sin signos visibles' : objAnalisisNuevo.estado === 'sospecha' ? 'hipótesis' : 'no concluyente'}
                 </span>
               </div>
             </div>

@@ -12,7 +12,7 @@
 
 @theme {
   /* Definir Roboto como fuente predeterminada para font-sans */
-  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Paleta de colores personalizados inspirados en el olivar */
   --color-olive-50: #f4f6f0;

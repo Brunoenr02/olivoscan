@@ -48,10 +48,12 @@ function ClsLoginPageContent() {
     const recoveryParam = searchParams.get('recovery')
 
     if (tabParam === 'registro') {
-      setPestanaActiva('registro')
+      queueMicrotask(() => setPestanaActiva('registro'))
     } else if (recoveryParam === 'true') {
-      setMensajeExito('Enlace de restablecimiento de contrasena verificado. Ahora puede actualizar su contrasena en su perfil.')
-      setPestanaActiva('login')
+      queueMicrotask(() => {
+        setMensajeExito('Enlace de restablecimiento de contrasena verificado. Ahora puede actualizar su contrasena en su perfil.')
+        setPestanaActiva('login')
+      })
     }
   }, [searchParams])
 
